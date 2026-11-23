@@ -31,7 +31,6 @@
       </fieldset>
       <div class="opts" data-for="pushfold">
         <label>Effective stack (bb) <input type="number" id="stack" min="5" max="20" step="1" value="10" required></label>
-        <label class="check"><input type="checkbox" id="fresh"> Fresh model (ignore my earlier sessions at this stack)</label>
       </div>
       <div class="opts" data-for="holdem" hidden>
         <label>Table <select id="players"><option value="6">6-max (you + 5)</option><option value="2">Heads-up</option></select></label>
@@ -39,6 +38,7 @@
         <label id="engine-row" hidden>Exploit slot <select id="engine"></select></label>
         <p id="engine-desc" class="note" hidden></p>
       </div>
+      <label class="check"><input type="checkbox" id="fresh"> Fresh model (start without my earlier hands)</label>
       <label>Seed <input type="number" id="seed" min="0" placeholder="random" inputmode="numeric"></label>
       <button type="submit" class="primary">Start <kbd>Enter</kbd></button>
     </form>

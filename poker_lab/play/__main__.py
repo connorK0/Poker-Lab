@@ -17,10 +17,15 @@ def main(argv: list[str] | None = None) -> None:
         help="where your hands go (default: POKER_LAB_PLAY_DIR or %%LOCALAPPDATA%%/poker_lab/play)",
     )
     ap.add_argument("--no-browser", action="store_true", help="do not open a browser tab")
+    ap.add_argument(
+        "--require-token", action="store_true", help="require this launch's URL for API access"
+    )
     args = ap.parse_args(argv)
     data = DataDir(args.data_dir)
-    server = make_server(args.port, data)
+    server = make_server(args.port, data, require_token=args.require_token)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
+    if server.launch_token:
+        url += f"#token={server.launch_token}"
     print(
         f"Poker-Lab play: {url}  (Ctrl+C to stop)\nYour hands and reports: {data.root}", flush=True
     )

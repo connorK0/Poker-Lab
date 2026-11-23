@@ -22,7 +22,7 @@ from poker_lab.play.channel import StaleDecision
 from poker_lab.play.data import REPO_ROOT, DataDir
 from poker_lab.play.server import Handler, PlayServer
 from poker_lab.play.session import Session, Settings
-from poker_lab.schema import FULL_DECK, CardObservation, HandHistory, HoleCards
+from poker_lab.schema import FULL_DECK, CardObservation, HandHistory, HandStatus, HoleCards
 from poker_lab.strategy import PushFoldStrategy, StrategyAgent, fixed_ranges
 from tests.helpers import reachable_card_strings
 
@@ -279,6 +279,69 @@ def test_settings_validation():
             Settings.parse(bad)
 
 
+def test_holdem_reloads_only_the_owner_at_matching_tables(cache_dir, tmp_path, monkeypatch):
+    data = DataDir(tmp_path)
+    rows = holdem.training_rows(CLF, DataDir(cache_dir).cache)
+    monkeypatch.setattr(holdem, "training_rows", lambda *args: rows)
+    settings = Settings("holdem", players=2, opponents="advisor", seed=98)
+    old = Session(settings, data, **KW)
+    try:
+        _play(old, 3, lambda t: {"action": "check" if t["legal"]["can_check"] else "fold"})
+    finally:
+        old.end()
+    hands = list(data.earlier_hands("nl"))
+    assert len(hands) == 3
+    expected = old.model.store.profile(holdem.HUMAN_ID)
+    last = hands[-1]
+    # Duplicate, other owner, wrong settings, and a live record in the local hand file.
+    data.append_hand(old.id, last)
+    other_seats = tuple(
+        dataclasses.replace(p, player_id="someone") if p.seat == YOU else p for p in last.seats
+    )
+    for i, changes in enumerate(
+        (
+            {"seats": other_seats},
+            {"metadata": {**last.metadata, "opponents": "bots"}},
+            {"metadata": {**last.metadata, "players": "6"}},
+            {
+                "status": HandStatus.IN_PROGRESS,
+                "hole_cards": (),
+                "showdown": (),
+                "payouts": (),
+                "uncalled_returns": (),
+                "rake": 0,
+            },
+        )
+    ):
+        data.append_hand(
+            old.id, dataclasses.replace(last, hand_id=f"{old.id}-{i + 100:06d}", **changes)
+        )
+
+    from poker_lab.profiling import profile_store
+
+    count = profile_store.hand_counters
+    observed = set()
+
+    def check_public(hand):
+        assert hand.is_complete
+        assert all(hc.shown or hc.cards is None for hc in hand.hole_cards)
+        observed.add(hand.hand_id)
+        return count(hand)
+
+    monkeypatch.setattr(profile_store, "hand_counters", check_public)
+    for fresh in (False, True):
+        resumed = Session(dataclasses.replace(settings, fresh=fresh), data, start=False, **KW)
+        resumed._prepare()
+        n = 0 if fresh else 3
+        assert resumed.read["hands"] == resumed.read["earlier_hands"] == n
+        assert resumed.hands == 0
+        for store in (resumed.model.store, resumed.agents[0].store):
+            assert store.players() == ([] if fresh else [holdem.HUMAN_ID])
+            if not fresh:
+                assert store.profile(holdem.HUMAN_ID).counters == expected.counters
+    assert observed == {h.hand_id for h in hands}
+
+
 def test_data_folder_must_be_outside_the_repository(tmp_path):
     with pytest.raises(ValueError, match="inside the repository"):
         DataDir(REPO_ROOT / "my-hands")
@@ -339,6 +402,26 @@ def test_static_files_and_headers(server):
     assert _req(server, "GET", "/../poker_lab/play/server.py")[0] == 404
     assert _req(server, "GET", "/static/app.js")[0] == 404
     assert _req(server, "GET", "/", headers={"Host": "evil.example:80"})[0] == 403
+
+
+def test_optional_launch_token(tmp_path):
+    srv = PlayServer(0, DataDir(tmp_path), require_token=True)
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        assert srv.launch_token
+        assert srv.launch_token.encode() not in _req(srv, "GET", "/")[1]
+        for token in ("", "wrong", srv.launch_token):
+            headers = {"X-Play-Token": token}
+            allowed = token == srv.launch_token
+            assert _req(srv, "GET", "/api/state", headers=headers)[0] == (200 if allowed else 403)
+            assert _req(srv, "GET", "/api/options", headers=headers)[0] == (200 if allowed else 403)
+            assert _req(srv, "POST", "/api/end", {}, headers=headers)[0] == (
+                409 if allowed else 403
+            )
+    finally:
+        srv.shutdown()
+        srv.server_close()
 
 
 def test_post_validation(server):

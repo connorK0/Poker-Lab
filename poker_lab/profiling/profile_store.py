@@ -99,8 +99,8 @@ class ProfileStore:
         self.duplicates_skipped = 0
 
     # ------------------------------------------------------------------ ingestion
-    def ingest(self, hand: HandHistory) -> bool:
-        """Add one completed hand. Returns False if the hand id was already ingested."""
+    def ingest(self, hand: HandHistory, *, only_player: str | None = None) -> bool:
+        """Count a completed hand once, optionally carrying over just one player's counters."""
         if not isinstance(hand, HandHistory):
             raise TypeError("ProfileStore ingests HandHistory objects")
         if hand.status is not HandStatus.COMPLETE:
@@ -113,6 +113,8 @@ class ProfileStore:
         public = redact_hole_cards(hand)
         half = hand_half(hand.hand_id)
         for player_id, row in hand_counters(public):
+            if only_player is not None and player_id != only_player:
+                continue
             if player_id not in self._counters:
                 self._counters[player_id] = np.zeros((2, N_COUNTERS), dtype=np.int64)
             self._counters[player_id][half] += row

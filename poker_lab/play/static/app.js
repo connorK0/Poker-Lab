@@ -8,6 +8,8 @@ let state = null;     // last /api/state
 let shownToken = null; // turn token whose controls are on screen
 let busy = false;
 let pollTimer = null;
+let pollGeneration = 0;
+const launchToken = new URLSearchParams(location.hash.slice(1)).get("token");
 let showSetup = false; // after a session ends: report first, setup on request
 
 function h(tag, attrs, ...kids) {
@@ -40,6 +42,7 @@ const cls = (x) => (x > 0 ? "pos" : x < 0 ? "neg" : "");
 
 async function api(path, body) {
   const init = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  if (launchToken) init.headers = { ...init.headers, "X-Play-Token": launchToken };
   const res = await fetch(path, init);
   const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -64,22 +67,30 @@ function syncSetup() {
 }
 async function start(ev) {
   if (ev) ev.preventDefault();
-  const s = { mode: mode() };
-  if (s.mode === "pushfold") { s.stack_bb = parseInt($("stack").value, 10); s.fresh = $("fresh").checked; }
+  const s = { mode: mode(), fresh: $("fresh").checked };
+  if (s.mode === "pushfold") s.stack_bb = parseInt($("stack").value, 10);
   else { s.players = parseInt($("players").value, 10); s.opponents = $("opponents").value; if (s.opponents === "advisor") s.engine = $("engine").value; }
   if ($("seed").value !== "") s.seed = parseInt($("seed").value, 10);
-  try { shownToken = null; showSetup = false; render(await api("/api/new", s)); } catch (e) { setStatus(e.message, true); }
+  shownToken = null; showSetup = false;
+  await mutate("/api/new", s);
 }
 
 // ---------------------------------------------------------------- actions
+async function mutate(path, body) {
+  if (busy) return;
+  busy = true;
+  ++pollGeneration;
+  clearTimeout(pollTimer);
+  try { render(await api(path, body)); }
+  catch (e) { setStatus(e.message, true); }
+  finally { busy = false; schedule(); }
+}
 async function send(action, amount) {
   const t = state && state.turn;
   if (!t || busy) return;
-  busy = true;
   const body = { token: t.token, action };
   if (amount !== undefined) body.amount = amount;
-  try { render(await api("/api/act", body)); } catch (e) { setStatus(e.message, true); }
-  finally { busy = false; }
+  await mutate("/api/act", body);
 }
 function sendRaise() {
   const t = state && state.turn; if (!t) return;
@@ -94,7 +105,7 @@ function sendRaise() {
 }
 async function nextHand() {
   if (!state || !state.session || state.session.status !== "hand_over") return;
-  try { render(await api("/api/next", {})); } catch (e) { setStatus(e.message, true); }
+  await mutate("/api/next", {});
 }
 let endArmed = 0;
 async function endSession() {
@@ -107,11 +118,11 @@ async function endSession() {
   }
   endArmed = 0;
   $("end-btn").firstChild.textContent = "End session ";
-  try { render(await api("/api/end", {})); } catch (e) { setStatus(e.message, true); }
+  await mutate("/api/end", {});
 }
 async function toggleRead(on) {
   if (!state || !state.session) return;
-  try { render(await api("/api/read", { on })); } catch (e) { setStatus(e.message, true); }
+  await mutate("/api/read", { on });
 }
 
 // ---------------------------------------------------------------- render
@@ -273,7 +284,7 @@ function renderPushFoldRead(el, r) {
 function renderHoldemRead(el, r) {
   const ex = r.exploit;
   fill(el, 
-    h("p", { text: `Profile from ${r.hands} completed hand${r.hands === 1 ? "" : "s"} (public information only; your unshown cards are never used).` }),
+    h("p", { text: `Profile from ${r.hands} completed hand${r.hands === 1 ? "" : "s"}, including ${r.earlier_hands || 0} from earlier sessions at matching tables. Only public information enters the profile.` }),
     h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Stat", "Estimate", "95% interval", "Chances"].map((x) => h("th", { text: x })))),
       h("tbody", {}, r.stats.map((s) => h("tr", {}, h("td", { text: s.label }), h("td", { text: s.rate ? pct(s.value) : s.value.toFixed(2) }),
         h("td", { text: s.interval ? `${pct(s.interval[0])}–${pct(s.interval[1])}` : "—" }), h("td", { text: s.opportunities ?? "—" })))))),
@@ -308,7 +319,16 @@ function schedule() {
   pollTimer = setTimeout(poll, waiting ? 2000 : 300);
 }
 async function poll() {
-  try { render(await api("/api/state")); } catch (e) { setStatus(`Lost the server: ${e.message}`, true); pollTimer = setTimeout(poll, 3000); }
+  if (busy) return;
+  const generation = ++pollGeneration;
+  try {
+    const snapshot = await api("/api/state");
+    if (generation === pollGeneration) render(snapshot);
+  } catch (e) {
+    if (generation !== pollGeneration) return;
+    setStatus(`Lost the server: ${e.message}`, true);
+    pollTimer = setTimeout(poll, 3000);
+  }
 }
 
 document.addEventListener("keydown", (e) => {
@@ -352,6 +372,6 @@ $("read-toggle").addEventListener("change", (e) => toggleRead(e.target.checked))
     $("stack").min = options.stack[0]; $("stack").max = options.stack[1];
     $("engine").replaceChildren(...options.engines.map((e) => h("option", { value: e.name, selected: e.name === options.default_engine }, `${e.name.replaceAll("_", " ")} (${e.kind})`)));
     syncSetup();
-    render(await api("/api/state"));
+    await poll();
   } catch (e) { setStatus(e.message, true); }
 })();

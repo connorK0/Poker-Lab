@@ -878,9 +878,9 @@ python -m experiments.run_phase1 --seed 2026          # full run: 5 seeds x 150k
 python -m experiments.run_phase1 --seed 2026 --quick  # smoke test, ~1 min (not for reporting)
 
 # Reproduce every Phase 2 experiment (Deep CFR is skipped if PyTorch is missing)
-python -m experiments.run_phase2 --seed 2026          # ~40 min on 16 logical processors
+python -m experiments.run_phase2 --seed 2026
 python -m experiments.run_phase2 --seed 2026 --quick  # smoke test (not for reporting)
-python -m experiments.run_phase2 --seed 2026 --only exploit   # one step: cfr, deep_cfr, exploit, aivat or duplicate
+python -m experiments.run_phase2 --seed 2026 --only exploit   # choose from cfr, deep_cfr, exploit, aivat, duplicate, randomness, misspec, lbr
 python -m experiments.phase2_lbr --seed 2026          # local best response for hold'em (P2.8b), ~19 min on 4 workers
 
 # Reproduce every Phase 3 experiment: push/fold solved and checked (1 min), opponents modeled
@@ -923,6 +923,8 @@ A local web page (Python's standard library, vanilla JS, nothing loaded from out
   fit checks once (a minute or two) and caches them.
 * **No-limit hold'em,** heads-up or six-handed, against Phase 1's archetype bots or advisors. The
   model profiles you (shrunk stats, archetype probabilities from the bot-trained classifier). The
+  read and advisor seats remember your completed hands at the same table size and opponent type.
+  Select **Fresh model** to start a session from the prior. Earlier hands stay saved. The
   advisors' exploit slot holds a fold-equity rule of thumb, labeled as a heuristic; the slot takes
   any `ExploitEngine`, so another engine plugs in without changing the page. The advisors' baseline
   (pot odds) loses at least 6.9 bb/hand to local best response (Phase 2, section 7), the yardstick
@@ -934,6 +936,9 @@ against your estimated one. Every session ends with a report, with results in ch
 EV. Your hands are saved as JSON Lines outside the repository (`POKER_LAB_PLAY_DIR`, default
 `%LOCALAPPDATA%/poker_lab/play`). It is a practice game against the program: nothing in it reads
 hands from another site or app. Design and math: `docs/BUILD_LOG.md`, Step 44.
+
+For a private launch URL, use `python -m poker_lab.play --require-token` and open the
+link printed in the terminal. The token changes each time the server starts.
 
 ## How it fits together
 

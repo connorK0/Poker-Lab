@@ -22,6 +22,7 @@ import traceback
 from dataclasses import dataclass
 from typing import Any
 
+from poker_lab.advisor import AdvisorAgent
 from poker_lab.engine import SeatedPlayer, TableSimulator
 from poker_lab.engine.agent import Decision, DecisionKind, IllegalActionError
 from poker_lab.play import holdem, pushfold
@@ -45,7 +46,7 @@ class Settings:
     players: int = 6  # hold'em: 2 or 6
     opponents: str = "bots"  # hold'em
     engine: str = DEFAULT  # hold'em advisors' exploit engine
-    fresh: bool = False  # push/fold: ignore your earlier sessions
+    fresh: bool = False  # ignore earlier sessions when fitting the model
     seed: int | None = None
 
     @classmethod
@@ -173,6 +174,7 @@ class Session:
         self.agents: list[Any] = []
         self.revealed: dict[str, dict[str, str]] = {}
         self.skipped_lines = 0  # unreadable lines in earlier sessions' files
+        self.earlier_hands = 0
         self._end_lock = threading.Lock()  # one report, however many callers end the session
         self.thread = threading.Thread(target=self._run, name=f"session-{self.id}", daemon=True)
         if start:
@@ -235,6 +237,28 @@ class Session:
             )
             self.agents = [a for _, a, _ in opps]
             self.revealed = {pid: info for pid, _, info in opps}
+            if not s.fresh:
+                self._progress("Loading your earlier hold'em hands at matching tables")
+                stores = [
+                    self.model.store,
+                    *(a.store for a in self.agents if isinstance(a, AdvisorAgent)),
+                ]
+                for hand in self.data.earlier_hands("nl", exclude=self.id):
+                    self._progress("Loading your earlier hold'em hands at matching tables")
+                    if (
+                        hand.is_complete
+                        and hand.metadata.get("mode") == "holdem"
+                        and hand.metadata.get("opponents") == s.opponents
+                        and hand.metadata.get("players") == str(s.players)
+                        and len(hand.seats) == s.players
+                        and any(
+                            p.seat == YOU and p.player_id == holdem.HUMAN_ID for p in hand.seats
+                        )
+                    ):
+                        for store in stores:
+                            store.ingest(hand, only_player=holdem.HUMAN_ID)
+                self.earlier_hands = self.model.store.hands_ingested
+                self.skipped_lines = self.data.skipped_lines
             table = holdem.table(s.players)
             players = [SeatedPlayer(YOU, holdem.HUMAN_ID, human)] + [
                 SeatedPlayer(i + 1, pid, agent) for i, (pid, agent, _) in enumerate(opps)
@@ -257,6 +281,7 @@ class Session:
             read = self.model.read()
         else:
             read = self.model.read(self.settings.players)
+            read["earlier_hands"] = self.earlier_hands
             read["exploit"] = holdem.exploit_summary(self.agents, self.settings.engine)
         with self.lock:
             self.read = read

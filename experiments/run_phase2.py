@@ -1,6 +1,6 @@
 """Reproduce every Phase 2 experiment from one master seed.
 
-    python -m experiments.run_phase2 --seed 2026            # full run (~40 min, 16 threads)
+    python -m experiments.run_phase2 --seed 2026            # full run
     python -m experiments.run_phase2 --seed 2026 --quick    # smoke test
 
 Steps (each writes JSON with seed, config, git commit and package versions, a markdown
@@ -20,6 +20,7 @@ summary and light/dark figures under ``experiments/results/<name>/``):
    randomness shared between the tables in turn: how the shortfall divides (P2.11c).
 7. ``misspec``: the bots of ``exploit`` against opponents outside the model, static and adaptive,
    evaluated exactly (P2.12).
+8. ``lbr``: a local best response lower bound for heads-up no-limit hold'em (P2.8b).
 """
 
 from __future__ import annotations

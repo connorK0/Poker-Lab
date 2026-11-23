@@ -20,6 +20,7 @@ session's state is 409; a forbidden origin or host is 403.
 from __future__ import annotations
 
 import json
+import secrets
 import threading
 import traceback
 from http import HTTPStatus
@@ -56,11 +57,20 @@ class BadRequest(ValueError):
 class PlayServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, port: int, data: DataDir, *, host: str = HOST, **session_kw: Any) -> None:
+    def __init__(
+        self,
+        port: int,
+        data: DataDir,
+        *,
+        host: str = HOST,
+        require_token: bool = False,
+        **session_kw: Any,
+    ) -> None:
         if host != HOST:
             raise ValueError("the play server binds 127.0.0.1 only")
         super().__init__((host, port), Handler)
         self.data = data
+        self.launch_token = secrets.token_urlsafe(32) if require_token else None
         self.session_kw = session_kw
         self.session: Session | None = None
         self.session_lock = threading.Lock()
@@ -72,6 +82,10 @@ class PlayServer(ThreadingHTTPServer):
         with self.session_lock:
             session = self.session
         return session.end() if session is not None else None  # outside the lock: may wait
+
+    def current_state(self) -> dict[str, Any]:
+        with self.session_lock:
+            return self.session.state() if self.session is not None else {"session": None}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -105,6 +119,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host") not in self.server.hosts:
             raise BadRequest("unknown host", HTTPStatus.FORBIDDEN)
 
+    def _check_token(self) -> None:
+        token = self.server.launch_token
+        given = self.headers.get("X-Play-Token", "")
+        if token is not None and not secrets.compare_digest(given.encode(), token.encode()):
+            raise BadRequest("open the play URL printed by this launch", HTTPStatus.FORBIDDEN)
+
     # ------------------------------------------------------------------ GET
     def do_GET(self) -> None:
         try:
@@ -121,9 +141,9 @@ class Handler(BaseHTTPRequestHandler):
         if path in FILES:
             name, ctype = FILES[path]
             return self._send(HTTPStatus.OK, (STATIC / name).read_bytes(), ctype)
+        self._check_token()
         if path == "/api/state":
-            s = self.server.session
-            return self._json(HTTPStatus.OK, {"session": None} if s is None else s.state())
+            return self._json(HTTPStatus.OK, self.server.current_state())
         if path == "/api/options":
             return self._json(
                 HTTPStatus.OK,
@@ -143,6 +163,7 @@ class Handler(BaseHTTPRequestHandler):
     # ------------------------------------------------------------------ POST
     def _body(self) -> Any:
         self._check_host()
+        self._check_token()
         origin = self.headers.get("Origin")
         if origin is not None and origin not in self.server.origins:
             raise BadRequest("cross-origin request", HTTPStatus.FORBIDDEN)
@@ -189,29 +210,34 @@ class Handler(BaseHTTPRequestHandler):
             settings = Settings.parse(body)
             with srv.session_lock:
                 old, srv.session = srv.session, Session(settings, srv.data, **srv.session_kw)
-                new = srv.session
             if old is not None:
                 old.end()  # outside the lock; idempotent, and waits only briefly
-            return new.state()
+            return srv.current_state()
         if path not in ("/api/act", "/api/next", "/api/read", "/api/end"):
             raise BadRequest("not found", HTTPStatus.NOT_FOUND)
-        session = srv.session
-        if session is None:
-            raise Conflict("no session: start one first")
-        if path == "/api/act":
-            session.submit(body)
-        elif path == "/api/read":
-            if not isinstance(body, dict) or set(body) != {"on"} or type(body["on"]) is not bool:
-                raise BadRequest('expected {"on": true|false}')
-            session.set_read(body["on"])
-        else:
-            if body != {}:
-                raise BadRequest("expected an empty JSON object")
-            if path == "/api/next":
-                session.next_hand()
+        with srv.session_lock:
+            session = srv.session
+            if session is None:
+                raise Conflict("no session: start one first")
+            if path == "/api/act":
+                session.submit(body)
+            elif path == "/api/read":
+                if (
+                    not isinstance(body, dict)
+                    or set(body) != {"on"}
+                    or type(body["on"]) is not bool
+                ):
+                    raise BadRequest('expected {"on": true|false}')
+                session.set_read(body["on"])
             else:
-                session.end()
-        return session.state()
+                if body != {}:
+                    raise BadRequest("expected an empty JSON object")
+                if path == "/api/next":
+                    session.next_hand()
+            if path != "/api/end":
+                return session.state()
+        session.end()  # may wait for the engine
+        return srv.current_state()
 
 
 def make_server(port: int, data: DataDir, **session_kw: Any) -> PlayServer:

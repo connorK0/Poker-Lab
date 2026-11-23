@@ -79,6 +79,7 @@ $B(a,b)$ the beta function.
   * [Step 42: Where six copies' shortfall comes from](#step-42-where-six-copies-shortfall-comes-from-p211c)
   * [Step 43: Exploitation when the model is wrong](#step-43-exploitation-when-the-model-is-wrong-p212)
   * [Step 45: How exploitable are the hold'em strategies? Local best response](#step-45-how-exploitable-are-the-holdem-strategies-local-best-response-p28b)
+  * [Step 46: Remembering a hold'em player across practice sessions](#step-46-remembering-a-holdem-player-across-practice-sessions)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7005,6 +7006,25 @@ a big blind per hand, and knowing the opponent's range is what makes the beating
   its times are not.
 
 ---
+
+## Step 46: Remembering a hold'em player across practice sessions
+
+The play page now restores the human seat's profile before dealing the first hand. It
+streams completed local hold'em records for the same table size and opponent type (bots
+or advisors). A seat named `bot1` can belong to a different player on the next launch,
+so only the human seat's counters carry over. The read and each advisor use the same
+observations. Hand IDs prevent double counting, and the session scoreboard starts at zero.
+
+For a rate such as VPIP, replay adds past successes and opportunities to this session's
+counts. With a Beta prior, the posterior mean after observing $k$ successes in $n$
+opportunities is $(k+\alpha)/(n+\alpha+\beta)$. Pooling those counts gives a short
+session its proper weight. **Fresh model** starts with zero historical counts and the
+same prior. The store removes unshown cards before extracting any counter.
+
+The local server takes a consistent session snapshot under its lock. The page discards
+polls superseded by an action, including failed polls that would otherwise overwrite a
+successful move. The optional `--require-token` launch link puts the secret in its URL
+fragment. The browser sends it in a header on local API requests.
 
 # Part C: cross-cutting engineering
 
