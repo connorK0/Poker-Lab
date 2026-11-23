@@ -25,9 +25,11 @@ from poker_lab.exploit.lbr.equity import (
 )
 from poker_lab.exploit.lbr.match import lbr_match
 from poker_lab.exploit.lbr.models import (
+    EqualMixtureModel,
     ParametricBotModel,
     PotOddsModel,
     PushFoldModel,
+    RangeModelStrategy,
     Situation,
     StrategyRangeModel,
     likelihood,
@@ -192,6 +194,25 @@ def _model_kinds(model, view, cache):
     for d, v in model.table(s):
         out[d.kind] += v[k]
     return out
+
+
+def test_mixture_keeps_each_concrete_raise_and_merges_shared_actions():
+    tag = ParametricBotModel(mean_params(Archetype.TAG))
+    nit = ParametricBotModel(mean_params(Archetype.NIT))
+    components = [RangeModelStrategy(m, flop_sample=24) for m in (tag, nit)]
+    mix = RangeModelStrategy(EqualMixtureModel(tag, nit), flop_sample=24)
+    saw_distinct_sizes = False
+    for view in _views(CallingAgent, n_hands=18, seed=98):
+        expected = {}
+        for strategy in components:
+            for option in strategy.action_distribution(view).options:
+                d = option.decision
+                expected[d] = expected.get(d, 0.0) + option.probability / 2
+        actual = mix.action_distribution(view)
+        actual.validate_against(view.legal)
+        assert {o.decision: o.probability for o in actual.options} == pytest.approx(expected)
+        saw_distinct_sizes |= sum(d.kind == DecisionKind.BET_RAISE for d in expected) > 1
+    assert saw_distinct_sizes
 
 
 @pytest.mark.parametrize("archetype", [Archetype.TAG, Archetype.MANIAC])
