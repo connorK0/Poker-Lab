@@ -215,6 +215,23 @@ def test_mixture_keeps_each_concrete_raise_and_merges_shared_actions():
     assert saw_distinct_sizes
 
 
+def test_range_model_strategy_accepts_postflop_residual_roundoff():
+    views = []
+    players = [SeatedPlayer(i, str(i), _Recorder(views)) for i in range(2)]
+    sim = TableSimulator(TableConfig("dev", 2, 1, 2), players, seed=98, starting_stack=200)
+    for _ in range(4):
+        sim.play_hand()
+    view = next(
+        v for v in views if v.public.board == ("5s", "8c", "As") and v.legal.call_amount == 19
+    )
+    view = replace(view, hole_cards=("2h", "Jd"))
+    strategy = RangeModelStrategy(ParametricBotModel(mean_params(Archetype.NIT)), flop_sample=24)
+    dist = strategy.action_distribution(view)
+    dist.validate_against(view.legal)
+    assert dist.probability_of(DecisionKind.FOLD) == pytest.approx(1)
+    assert dist.probability_of(DecisionKind.CHECK_CALL) == 0
+
+
 @pytest.mark.parametrize("archetype", [Archetype.TAG, Archetype.MANIAC])
 def test_bot_model_matches_the_bot_on_average(archetype):
     params = mean_params(archetype)
