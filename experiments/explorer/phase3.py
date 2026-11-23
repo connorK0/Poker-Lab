@@ -37,6 +37,7 @@ PRIORS = "experiments/results/phase3/priors/priors.json"
 SEQUENCE = "experiments/results/phase3/sequence/sequence.json"
 HOLDEM_ACTIONS = "experiments/results/phase3/holdem_action_learning/action_learning.json"
 HOLDEM_SCALE = "experiments/results/phase3/holdem_action_scaling/action_scaling.json"
+HOLDEM_OPPONENT_FIT = "experiments/results/phase3/holdem_opponent_fit/report.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3246,6 +3247,94 @@ def scaled_holdem_actions(r: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_opponent_fit(result: dict[str, Any]) -> dict[str, Any]:
+    cohorts = [("archetypes", "Archetype opponents"), ("off_family", "Control policies")]
+    models = [
+        ("range", "Bayesian range model", "c1"),
+        ("tree", "Boosted tree", "c2"),
+        ("compact", "Compact MLP", "c3"),
+    ]
+    histories = result["metadata"]["config"]["histories"]
+    response = result["response"]
+    views = {}
+    for cohort, _ in cohorts:
+        scores = result["scores"][cohort]
+        support = result["details"][cohort]["support_median"]
+        loss = line_chart(
+            "Predicting the next action",
+            axis("Earlier hands", fmt="int"),
+            axis("Log loss (nats/decision)", lo=0),
+            [
+                series(label, color, [
+                    [n, scores[str(n)]["models"][model]["loss"]["estimate"]] for n in histories
+                ])
+                for model, label, color in models
+            ],
+            subtitle="Each point uses the same held-out hands. Lower is better.",
+        )
+        concentration = line_chart(
+            "Posterior concentration",
+            axis("Earlier hands", fmt="int"),
+            axis("Median effective number of parameter vectors", lo=0),
+            [series("Bayesian range model", "c1", list(zip(histories, support, strict=True)))],
+        )
+        charts = [loss, concentration]
+        if cohort == "archetypes":
+            charts.append(line_chart(
+                "Recovering the hidden opponent parameters",
+                axis("Earlier hands", fmt="int"),
+                axis("Mean absolute error (prior SD units)", lo=0),
+                [series(
+                    "Posterior mean", "c4",
+                    list(zip(histories, result["parameter_mae"], strict=True)),
+                )],
+            ))
+            comparisons = [
+                ("fitted_minus_prior", "Fitted parameters vs. prior"),
+                ("oracle_minus_fitted", "True parameters vs. fitted"),
+                ("oracle_minus_prior", "True parameters vs. prior"),
+            ]
+            charts.append(dots_chart(
+                "Paired local best response probe",
+                [label for _, label in comparisons],
+                axis("Win-rate difference (bb/100)", fmt="signed"),
+                [dot_series("Mean and 95% interval", "c5", [
+                    [response[key][x] for x in ("estimate", "lower", "upper")]
+                    for key, _ in comparisons
+                ])],
+                refs=[ref(0, "Equal win rate", axis_name="x")],
+                subtitle="Same deals in each comparison. Intervals are across opponents.",
+            ))
+        views[cohort] = view(*charts)
+
+    checks = ", ".join(
+        f"{key} {'held' if passed else 'failed'}" for key, passed in result["predictions"].items()
+    )
+    gain = result["adaptation_gain"]
+    fitted = response["fitted_minus_prior"]
+    last = histories[-1]
+    return section(
+        "holdem-opponent-fit",
+        "Fitting a heads-up opponent from hand histories",
+        "A finite Bayesian model learns how the opponent plays with different cards. "
+        "Its forecasts and simulated chip outcomes are measured separately.",
+        sources=[HOLDEM_OPPONENT_FIT],
+        controls=[control("cohort", "Opponent cohort", cohorts)],
+        views=views,
+        takeaways=[
+            f"At {last} hands, log-loss gain over the prior was "
+            f"{gain['archetypes']['estimate']:+.3f} on archetype bots and "
+            f"{gain['off_family']['estimate']:+.3f} on controls.",
+            f"Fitted vs. prior local best response gained {fitted['estimate']:+.1f} bb/100 "
+            f"(95% interval {fitted['lower']:+.1f} to {fitted['upper']:+.1f}).",
+            checks + ".",
+        ],
+        method="Fit on completed synthetic hands, summing over compatible unknown cards. "
+        "Forecast each action using earlier actions, the visible board and the hero’s cards. "
+        "The paired response probe uses separate deals.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3260,6 +3349,7 @@ def build(load) -> dict[str, Any]:
     ad = load(ADAPTIVE)
     ha = load(HOLDEM_ACTIONS)
     hs = load(HOLDEM_SCALE)
+    hf = load(HOLDEM_OPPONENT_FIT)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3282,6 +3372,7 @@ def build(load) -> dict[str, Any]:
             provenance(ADAPTIVE, ad),
             provenance(HOLDEM_ACTIONS, ha),
             provenance(HOLDEM_SCALE, hs),
+            provenance(HOLDEM_OPPONENT_FIT, hf),
         ],
         "sections": [
             charts(r),
@@ -3318,6 +3409,7 @@ def build(load) -> dict[str, Any]:
             adaptive_example(ad),
             holdem_actions(ha),
             scaled_holdem_actions(hs),
+            holdem_opponent_fit(hf),
         ],
     }
 

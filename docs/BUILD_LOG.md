@@ -83,6 +83,7 @@ $B(a,b)$ the beta function.
   * [Step 47: Choosing a heads-up advisor baseline (E1)](#step-47-choosing-a-heads-up-advisor-baseline-e1)
   * [Step 48: Predicting actions in full no-limit hold'em](#step-48-predicting-actions-in-full-no-limit-holdem)
   * [Step 49: Larger hold'em predictors on CUDA](#step-49-larger-holdem-predictors-on-cuda)
+  * [Step 50: Fitting a heads-up opponent](#step-50-fitting-a-heads-up-opponent)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7225,6 +7226,102 @@ machine, use the separate interpreter for the scaling experiment.
 $pokerGpuPython = "$env:LOCALAPPDATA\poker_lab\gpu-env-2.14.1-cu130\Scripts\python.exe"
 & $pokerGpuPython -m experiments.holdem_action_scaling --seed 2026 --out experiments/cache/holdem_action_scaling/reproduction
 ```
+
+## Step 50: Fitting a heads-up opponent
+
+Step 50 fits an opponent before deciding whether to change the hero's play.
+Each simulated hero plays the E1 pot-odds policy at 100 bb. The test players
+are 15 draws from the five Phase 1 archetypes and nine controls drawn from
+always-call, pot-odds and uniform-random policies. The first 0, 30, 100 or 300
+hands form the nested histories. Every fit predicts the same final 100 hands
+against that opponent. Independently drawn synthetic leagues train and
+temperature-calibrate the boosted tree and compact MLP.
+
+The prior assigns equal weight to 65 parameter vectors, the center and 12
+draws from each archetype. For a completed hand, let $C$ be the opponent
+combinations consistent with the hero's cards and the final public board.
+A shown hand reduces $C$ to one combination. Let $s_t$ be the information
+available at the opponent's decision $t$. The policy likelihood is
+
+$$
+L(\theta) = \frac{1}{|C|}\sum_{c\in C}\prod_t
+  \pi_\theta(a_t\mid c,s_t).
+$$
+
+The product uses one fixed opponent hand across all streets. Summing the log
+likelihoods over completed hands and taking a softmax gives the posterior
+weights $w_i$ on the finite prior. The underlying bot policy uses approximate
+postflop strength buckets. Computing their probabilities once per board and
+facing-bet state shares the expensive equity work across all parameter vectors.
+The observation model spreads each proposed raise over legal integer chip
+amounts using a rounded, clipped log-normal kernel. A 3% lapse mixture puts
+positive mass on every legal action and a uniform size if it raises.
+
+During a held-out hand, a joint distribution over parameter vectors and card
+combinations starts at the fit from the earlier hands. It removes blockers as
+cards appear, predicts fold, check/call or bet/raise, then updates on the
+observed action and size before the next prediction. A future board card or
+the showdown cards cannot enter the current forecast. Completed-hand training
+uses visible showdown cards to constrain the range and does not model the
+card-revelation process separately.
+
+We score target-level log loss and use paired differences across independent
+opponents for intervals. Effective support $1 / \sum_i w_i^2$ is the number
+of equally weighted vectors that would yield the observed concentration.
+Parameter error averages the absolute difference from the simulated truth
+after dividing each parameter by its prior standard deviation. The response
+probe uses 48 new duplicate deals per in-family bot with all-in adjustment.
+Local best response uses the same action menu with the prior mean, the fitted
+mean, or the simulator's true parameter vector. It evaluates a one-step
+look-ahead, so true parameters provide a reference policy rather than an
+upper bound on its win rate. The registered protocol is in commit `7ca4532`.
+
+**Seed-2026 held-out log loss at 300 earlier hands.**
+
+| Cohort | Decisions | Bayesian range model | Boosted tree | Compact MLP |
+|---|---:|---:|---:|---:|
+| Archetypes | 3,871 | 0.6195 | 0.6668 | 0.6322 |
+| Controls | 3,500 | 0.7456 | 0.7179 | 0.6712 |
+
+The archetype range model improved from 0.6884 with no history to 0.6222
+at 30 hands, 0.6186 at 100, and 0.6195 at 300. Its paired 300-hand gain over
+the tree was 0.0474 nats per decision [0.0205, 0.0742]. The controls gained
+0.0574 [−0.0988, 0.2137] from fitting versus the prior, with a wide interval
+across the different policy families. The compact MLP led on controls at
+300. The baselines used 16,000 training hands and 4,000 calibration hands.
+
+The prior-scaled mean absolute parameter error fell from 0.837 to 0.344,
+a 58.9% reduction. The 30-hand error was 0.345. Median effective support
+fell from 65 to about one at 300 hands in both cohorts. The fixed bank can
+assign nearly all probability to a nearby or imperfect policy. Drawing
+additional samples from that same posterior repeats its dominant vector
+and gives little information about model uncertainty.
+
+| Paired response difference | bb/100 | 95% interval |
+|---|---:|---:|
+| Fitted minus prior | −55.1 | [−131.6, +21.5] |
+| True parameters minus fitted | +56.5 | [+8.0, +104.9] |
+| True parameters minus prior | +1.4 | [−51.4, +54.2] |
+
+The fitted response's point estimate fell below the prior's, and the
+interval includes zero. The true-parameter reference's improvement over
+the prior is also uncertain. A retained-gain ratio would divide by an
+estimated gain close to zero. Forecasts reflect the situations reached
+by a pot-odds hero, while the response changes which situations arise
+and depends on the predicted folds after actions the hero considers.
+
+**Registered predictions.** P1 and P2 held for archetype prediction and
+parameter error. P3 held by the comparison of point estimates. P4 failed
+because the fitted response fell below the prior mean. P5 held for
+posterior concentration in both cohorts. The artifact at
+`experiments/results/phase3/holdem_opponent_fit/report.json` records the
+clean commit, per-player scores and diagnostics.
+
+**Post hoc follow-up.** Compare a denser prior and a regularized posterior
+on independent simulated targets before relying on posterior quantiles.
+Evaluate candidate values across policies and compare the result with the
+actual baseline distribution on paired deals. Keep the stable E1 pot-odds
+policy available when the prediction or value estimates are unreliable.
 
 # Part C: cross-cutting engineering
 
