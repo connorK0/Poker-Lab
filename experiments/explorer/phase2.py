@@ -40,6 +40,7 @@ DUPLICATE_POSTHOC = "experiments/results/phase2/duplicate/duplicate_posthoc.json
 RANDOMNESS = "experiments/results/phase2/randomness/randomness.json"
 MISSPEC = "experiments/results/phase2/misspec/misspec.json"
 LBR = "experiments/results/phase2/lbr/lbr.json"
+BASELINES = "experiments/results/phase2/holdem_baselines/baselines.json"
 SOURCES = (
     CFR,
     DEEP,
@@ -2196,6 +2197,69 @@ def misspec(r: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_baselines(result: dict[str, Any]) -> dict[str, Any]:
+    rows = result["rows"]
+    labels = {"pot_odds": "Pot odds", "tag": "Tight-aggressive", "nit": "Nit", "mix": "TAG/nit mix"}
+    names = list(labels.values())
+    pop = dots_chart(
+        "Win rate against the bot population",
+        names,
+        axis("Hero win rate (bb/100, 95% CI)", fmt="signed"),
+        [
+            dot_series(
+                "Duplicate all-in EV", "c1", [_lbr_triple(rows[k]["population"]) for k in labels]
+            )
+        ],
+    )
+    response = dots_chart(
+        "Win rate of local best response",
+        names,
+        axis("LBR wins (bb/100, 95% CI)"),
+        [dot_series("Four-action LBR", "c3", [_lbr_triple(rows[k]["lbr"]) for k in labels])],
+        subtitle="An estimate of a lower bound on exploitability. Smaller values mean this "
+        "responder found less to win.",
+    )
+    differences = dots_chart(
+        "Population gain over pot odds on the same deals",
+        names[1:],
+        axis("Gain (bb/100, pointwise 95% CI)", fmt="signed"),
+        [
+            dot_series(
+                "Paired gain",
+                "c1",
+                [_lbr_triple(rows[k]["population_difference"]) for k in list(labels)[1:]],
+            )
+        ],
+    )
+    eligible = ", ".join(labels[k] for k in result["eligible"])
+    takeaways = [
+        f"The pre-registered rule selected {labels[result['selected']]}. "
+        + (
+            f"Candidates that passed both simultaneous bounds: {eligible}."
+            if eligible
+            else "All alternatives missed at least one simultaneous bound."
+        ),
+        "Pre-registered predictions: "
+        + ", ".join(
+            f"{k} {'passed' if passed else 'failed'}" for k, passed in result["predictions"].items()
+        )
+        + ".",
+    ]
+    return section(
+        "holdem-baselines",
+        "Choosing a heads-up advisor baseline (E1)",
+        "Four policies played at 100 bb on duplicate deals. A replacement needs evidence "
+        "of a higher win rate against the bot population and a lower loss to local best response.",
+        sources=[BASELINES],
+        views={"": view(pop, response, differences)},
+        takeaways=takeaways,
+        method="Each of 256 independent blocks draws one bot from each of five archetypes. "
+        "Candidates share deals, rotate seats and score all-ins at their expectation. "
+        "Intervals use block means. The selection rule applies a Bonferroni correction "
+        "across six paired one-sided bounds.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     cfr = load(CFR)
     deep = load(DEEP)
@@ -2207,6 +2271,7 @@ def build(load) -> dict[str, Any]:
     rnd = load(RANDOMNESS)
     mis = load(MISSPEC)
     lbr_r = load(LBR)
+    baselines = load(BASELINES)
     head = overview(cfr, deep, ex, av, dup, rnd, mis)
     return {
         "id": "phase2",
@@ -2228,6 +2293,7 @@ def build(load) -> dict[str, Any]:
                 (RANDOMNESS, rnd),
                 (MISSPEC, mis),
                 (LBR, lbr_r),
+                (BASELINES, baselines),
             )
         ],
         "sections": [
@@ -2248,6 +2314,7 @@ def build(load) -> dict[str, Any]:
             randomness(rnd),
             misspec(mis),
             lbr(lbr_r),
+            holdem_baselines(baselines),
         ],
     }
 

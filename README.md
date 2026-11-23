@@ -930,6 +930,12 @@ A local web page (Python's standard library, vanilla JS, nothing loaded from out
   (pot odds) loses at least 6.9 bb/hand to local best response (Phase 2, section 7), the yardstick
   a computed engine will be measured against.
 
+The heads-up baseline comparison at 100 bb retained pot odds. It won 65.8 bb/100 against
+an equal-weight synthetic bot population. TAG, nit and their 50/50 mix each conceded less
+to local best response, but all three won less against the same population. The registered
+rule required improvement on both measures. See Step 47 in `docs/BUILD_LOG.md` and the
+heads-up advisor baseline section of the results explorer.
+
 The model's read of you is a switch, off by default: in push/fold, your estimated ranges, the
 response it chose with its gain interval, the fit checks and the exact value of its strategy
 against your estimated one. Every session ends with a report, with results in chips and in all-in

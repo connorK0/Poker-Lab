@@ -80,6 +80,7 @@ $B(a,b)$ the beta function.
   * [Step 43: Exploitation when the model is wrong](#step-43-exploitation-when-the-model-is-wrong-p212)
   * [Step 45: How exploitable are the hold'em strategies? Local best response](#step-45-how-exploitable-are-the-holdem-strategies-local-best-response-p28b)
   * [Step 46: Remembering a hold'em player across practice sessions](#step-46-remembering-a-holdem-player-across-practice-sessions)
+  * [Step 47: Choosing a heads-up advisor baseline (E1)](#step-47-choosing-a-heads-up-advisor-baseline-e1)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7025,6 +7026,61 @@ The local server takes a consistent session snapshot under its lock. The page di
 polls superseded by an action, including failed polls that would otherwise overwrite a
 successful move. The optional `--require-token` launch link puts the secret in its URL
 fragment. The browser sends it in a header on local API requests.
+
+## Step 47: Choosing a heads-up advisor baseline (E1)
+
+The practice advisor needs a policy to fall back on when it has little information about the
+human player. We compared pot odds, tight-aggressive (TAG), nit, and a per-decision 50/50
+TAG/nit mix at 100 bb and 1/2 blinds. The bot-based policies play the averaged action
+distributions at the archetype means. The mixture assigns each concrete action probability
+$(p_{\mathrm{TAG}}+p_{\mathrm{nit}})/2$. Distinct legal raise amounts remain distinct actions.
+The averaged policies use 24 board-seeded flop runouts, all turn runouts, and the river board.
+
+The two axes measure different things. The first measures all-in EV against an equal-weight
+mixture of the five synthetic archetypes. The second measures how much a four-action local best
+response wins against the candidate. The responder's expected win lower-bounds the exact
+exploitability at this game setup. The sample estimates that expected win, which depends on the
+responder's action set, look-ahead and range model. A small value can also arise from an opponent
+that folds too often, so a switch needs evidence of improvement on both axes.
+
+Each block draws one opponent per archetype from the Phase 1 parameter distributions. Every
+candidate plays eight shared deals in both seats against each draw. The LBR axis uses its own
+eight shared deals per block. At a heads-up all-in before the river, a side's expected chip result
+is its showdown equity times the contested pot minus the chips it contributed. Remaining boards
+are enumerated from the flop and sampled preflop as in Step 45. Average the two seat outcomes,
+scale to bb/100, and average the games and archetypes within a block. Taking differences on
+matched blocks lets shared card luck cancel when the outcomes are correlated. The estimate
+is the mean over 256 block values and its standard error is their sample standard deviation
+divided by $\sqrt{256}$. Report pointwise 95% Student $t$ intervals. For selection, use
+one-sided bounds at $1-0.05/6$ on the two differences for each of the three challengers.
+A switch requires the population gain bound above zero and the LBR change bound below zero.
+
+Development used seeds 98 and 99. The plan and predictions were committed in `2145aa9`.
+The first seed-2026 attempt aborted before writing scores when a mathematically zero call weight
+rounded slightly below zero. The fix in `18670de` removes only roundoff-sized negative weights at
+the strategy sampler boundary. A seed-98 regression test reproduces the original numerical case.
+The completed seed-2026 run used that clean commit with the registered thresholds and selection
+rule. Only synthetic hands entered this benchmark.
+
+**Seed-2026 results.** All units are bb/100. Brackets give pointwise 95% confidence intervals.
+
+| Strategy | Bot population win | LBR wins | Paired population gain over pot odds |
+|---|---:|---:|---:|
+| Pot odds | +65.8 [36.0, 95.6] | 711.6 [647.7, 775.5] | — |
+| TAG | +21.9 [7.5, 36.3] | 115.0 [91.4, 138.7] | −43.9 [−78.7, −9.0] |
+| Nit | −5.4 [−14.5, 3.8] | 88.1 [72.2, 103.9] | −71.2 [−103.9, −38.5] |
+| TAG/nit mix | +0.6 [−9.3, 10.5] | 94.1 [74.4, 113.8] | −65.2 [−97.8, −32.6] |
+
+P1 and P2 held. LBR won over 400 against pot odds and under 250 against each challenger.
+P3 failed. The nit was predicted to gain more than 10 over pot odds against the bot population
+and lost 71.2 relative to it. P4 failed because every challenger passed the LBR bound and
+missed the population bound. The registered rule therefore selected pot odds. This is a
+decision about the practice baseline under this synthetic benchmark. Local best response still
+won an estimated 711.6 bb/100 against the selected policy.
+
+The raw block means, simultaneous bounds, and seed and commit provenance are in
+`experiments/results/phase2/holdem_baselines/baselines.json`. The explorer charts both
+axes and the paired population differences.
 
 # Part C: cross-cutting engineering
 
