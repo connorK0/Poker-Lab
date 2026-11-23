@@ -45,30 +45,48 @@
     <p class="note">Local only: this page talks to 127.0.0.1 and nothing else. Your hands are saved in <code id="data-dir"></code>.</p>
   </section>
 
-  <section id="game" class="panel" hidden aria-labelledby="table-h">
-    <h2 id="table-h" class="sr-only">Table</h2>
-    <div class="board-row">
-      <div><div class="label">Board</div><div id="board" class="cards"></div></div>
-      <div class="pot"><div class="label">Pot</div><div id="pot" class="big"></div></div>
+  <section id="game" class="panel game-panel" hidden aria-labelledby="table-h">
+    <header class="game-header">
+      <div>
+        <h2 id="table-h">Table</h2>
+        <p id="table-meta" class="note"></p>
+      </div>
+      <ol id="streets" class="streets" aria-label="Betting rounds"></ol>
+    </header>
+    <div class="game-layout">
+      <div class="game-table">
+        <div id="table-stage" class="table-stage" hidden>
+          <div class="felt" aria-hidden="true"></div>
+          <div class="table-center">
+            <div class="pot"><span class="chip-stack" aria-hidden="true"></span><span id="pot-label"></span><strong id="pot"></strong></div>
+            <div id="board" class="cards board" aria-label="Community cards"></div>
+          </div>
+          <ul id="seats" class="seats" aria-label="Table seats"></ul>
+        </div>
+        <div id="decision-bar" class="decision-bar" hidden>
+          <div>
+            <p id="position-name" class="position-name"></p>
+            <p id="decision-context" class="decision-context"></p>
+          </div>
+          <div id="actions" class="actions" aria-label="Your options"></div>
+        </div>
+        <div id="raise-box" class="raise" hidden>
+          <label for="raise-amount">Raise to (bb)</label>
+          <input type="number" id="raise-amount" step="0.5">
+          <span id="raise-range" class="note"></span>
+          <div class="presets" id="presets"></div>
+          <button id="raise-go" class="primary">Raise <kbd>Enter</kbd></button>
+        </div>
+        <div id="hand-over" class="hand-over" hidden>
+          <div id="hand-result" class="result"></div>
+          <button id="next-btn" class="primary">Next hand <kbd>3</kbd></button>
+        </div>
+      </div>
+      <section id="action-history" class="action-history" aria-labelledby="action-heading" hidden>
+        <h3 id="action-heading">Hand actions</h3>
+        <div id="action-log"></div>
+      </section>
     </div>
-    <ul id="seats" class="seats"></ul>
-    <div class="you-row">
-      <div><div class="label">Your cards</div><div id="your-cards" class="cards big-cards"></div></div>
-      <div id="actions" class="actions" aria-label="Your options"></div>
-    </div>
-    <div id="raise-box" class="raise" hidden>
-      <label for="raise-amount">Raise to (bb)</label>
-      <input type="number" id="raise-amount" step="0.5">
-      <span id="raise-range" class="note"></span>
-      <div class="presets" id="presets"></div>
-      <button id="raise-go" class="primary">Raise <kbd>Enter</kbd></button>
-    </div>
-    <div id="hand-over" class="hand-over" hidden>
-      <div id="hand-result" class="result"></div>
-      <button id="next-btn" class="primary">Next hand <kbd>3</kbd></button>
-    </div>
-    <ol id="action-log" class="lines"></ol>
-    <p class="keys note">Keys: <kbd>1</kbd> push or all-in, <kbd>2</kbd> fold, <kbd>3</kbd> next hand, <kbd>C</kbd> check or call, <kbd>R</kbd> raise (letters <kbd>P</kbd>, <kbd>A</kbd>, <kbd>F</kbd>, <kbd>N</kbd> still work), <kbd>M</kbd> model's read, <kbd>E</kbd> twice to end.</p>
   </section>
 
   <section id="results" class="panel" hidden aria-labelledby="results-h">

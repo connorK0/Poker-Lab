@@ -22,7 +22,14 @@ from poker_lab.play.channel import StaleDecision
 from poker_lab.play.data import REPO_ROOT, DataDir
 from poker_lab.play.server import Handler, PlayServer
 from poker_lab.play.session import Session, Settings
-from poker_lab.schema import FULL_DECK, CardObservation, HandHistory, HandStatus, HoleCards
+from poker_lab.schema import (
+    FULL_DECK,
+    ActionType,
+    CardObservation,
+    HandHistory,
+    HandStatus,
+    HoleCards,
+)
 from poker_lab.strategy import PushFoldStrategy, StrategyAgent, fixed_ranges
 from tests.helpers import reachable_card_strings
 
@@ -237,14 +244,44 @@ def test_holdem_session_loop(cache_dir, opponents, players):
         {"mode": "holdem", "players": players, "opponents": opponents, "seed": 9}
     )
     s = Session(settings, data, **KW)
+    turns = []
 
     def choose(turn):
+        turns.append(turn)
         legal = turn["legal"]
         if legal["can_raise"] and turn["street"] == "preflop":
             return {"action": "raise", "amount": legal["min_raise_to"]}
         return {"action": "check" if legal["can_check"] else "call"}
 
     _play(s, 5, choose)
+    hands = {h.hand_id: h for h in data.earlier_hands("nl") if h.hand_id.startswith(s.id + "-")}
+    assert any(e["kind"] == "raise" for t in turns for e in t["events"])
+    for turn in turns:
+        hand = hands[turn["hand_id"]]
+        assert [seat["seat"] for seat in turn["seats"] if seat["actor"]] == [YOU]
+        assert [seat["seat"] for seat in turn["seats"] if seat["button"]] == [hand.button_seat]
+        assert all("cards" not in seat for seat in turn["seats"])
+        for event, action in zip(turn["events"], hand.actions[: len(turn["events"])], strict=True):
+            assert (event["seat"], event["street"], event["kind"]) == (
+                action.seat,
+                action.street.value,
+                action.action_type.value,
+            )
+            assert event["amount"] == (
+                action.total_bet if action.action_type is ActionType.RAISE else action.amount
+            )
+            assert event["all_in"] is action.is_all_in
+    last = s.state()["last_hand"]
+    hand = hands[last["hand_id"]]
+    assert last["pot"] == sum(award.amount for award in hand.payouts)
+    for seat in last["seats"]:
+        hc = hand.hole_cards_of(seat["seat"])
+        assert seat["paid"] == sum(
+            award.amount for award in hand.payouts if award.seat == seat["seat"]
+        )
+        assert seat["button"] == (seat["seat"] == hand.button_seat)
+        if not seat["you"] and not hc.shown:
+            assert seat["cards"] is None
     s.set_read(True)
     read = s.state()["read"]
     assert read["hands"] == 5

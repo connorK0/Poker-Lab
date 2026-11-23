@@ -63,6 +63,19 @@ def action_lines(
     return lines
 
 
+def _table_events(actions: tuple[Action, ...]) -> list[dict[str, Any]]:
+    return [
+        {
+            "seat": a.seat,
+            "street": a.street.value,
+            "kind": a.action_type.value,
+            "amount": a.total_bet if a.action_type is ActionType.RAISE else a.amount,
+            "all_in": a.is_all_in,
+        }
+        for a in actions
+    ]
+
+
 def describe_view(view: SeatView, token: int, mode: str) -> dict[str, Any]:
     """The decision waiting for you."""
     pub = view.public
@@ -119,6 +132,7 @@ def describe_view(view: SeatView, token: int, mode: str) -> dict[str, Any]:
         },
         "buttons": buttons,
         "actions": action_lines(pub.actions, pub.board, pub.seats, view.seat, big),
+        "events": _table_events(pub.actions),
     }
 
 
@@ -130,6 +144,10 @@ def describe_hand(hand: HandHistory, you: int) -> dict[str, Any]:
     lines = action_lines(hand.actions, board, hand.seats, you, big)
     by_seat = {s.seat: s for s in hand.seats}
     last_street = hand.actions[-1].street if hand.actions else Street.PREFLOP
+    folded = {a.seat for a in hand.actions if a.action_type is ActionType.FOLD}
+    paid = {s.seat: 0 for s in hand.seats}
+    for award in hand.payouts:
+        paid[award.seat] += award.amount
     if len(board) > last_street.board_size:  # all-in: the rest of the board ran out
         lines.append(f"Board runs out: {' '.join(board)}")
     seats = []
@@ -144,6 +162,10 @@ def describe_hand(hand: HandHistory, you: int) -> dict[str, Any]:
                 "seat": s.seat,
                 "player": "You" if s.seat == you else s.player_id,
                 "position": s.position,
+                "you": s.seat == you,
+                "button": s.seat == hand.button_seat,
+                "folded": s.seat in folded,
+                "paid": paid[s.seat],
                 "cards": cards,
                 "net": net[s.seat],
             }
@@ -154,9 +176,11 @@ def describe_hand(hand: HandHistory, you: int) -> dict[str, Any]:
     return {
         "hand_id": hand.hand_id,
         "board": board,
+        "pot": sum(paid.values()),
         "big_blind": big,
         "your_cards": [o.card for o in mine.cards] if mine and mine.cards else None,
         "seats": seats,
         "actions": lines,
+        "events": _table_events(hand.actions),
         "net": net[you],
     }

@@ -151,38 +151,139 @@ function render(s) {
   schedule();
 }
 
+const STREETS = ["preflop", "flop", "turn", "river"];
+const STREET_NAMES = ["Preflop", "Flop", "Turn", "River"];
+const POSITIONS = {
+  BTN: "Button", SB: "Small blind", BB: "Big blind", UTG: "Under the gun",
+  HJ: "Hijack", CO: "Cutoff",
+};
+const ACTION_LABELS = {
+  post_ante: "Ante", post_small_blind: "Posts SB", post_big_blind: "Posts BB",
+  post_straddle: "Straddles", fold: "Folds", check: "Checks",
+  call: "Calls", bet: "Bets", raise: "Raises to",
+};
+let tableSnapshot = null;
+
+const isAggression = (a) => a.kind === "bet" || a.kind === "raise";
+const seatPosition = (seat, headsUp) => headsUp && seat.button ? "BTN / SB" : seat.position;
+const fullPosition = (seat, headsUp) => headsUp && seat.button
+  ? "Button / small blind" : POSITIONS[seat.position] || seat.position;
+const chipsAsBB = (chips, big) => bbOf(chips, big) + " bb";
+
+function actionText(a, big) {
+  return ACTION_LABELS[a.kind] + (a.amount ? " " + chipsAsBB(a.amount, big) : "");
+}
+
+function actionBadge(a, big) {
+  return h("span", { class: "action-badge"
+      + (isAggression(a) ? " aggressive" : "") + (a.kind === "fold" ? " fold" : "") },
+    actionText(a, big), a.all_in ? h("span", { class: "all-in", text: "All-in" }) : null);
+}
+
+function renderSeat(seat, slot, headsUp, src, recent, aggression, active, over) {
+  const last = recent.get(seat.seat);
+  const cards = seat.you ? src.your_cards : seat.cards;
+  const activeSeat = active && seat.actor;
+  return h("li", {
+    class: ["table-seat", "seat-" + slot, seat.you && "you", seat.folded && "folded",
+      activeSeat && "actor", aggression?.seat === seat.seat && "aggressor"].filter(Boolean).join(" "),
+  },
+  h("div", { class: "seat-heading" },
+    h("span", { class: "seat-name", text: seat.player }),
+    h("span", { class: "seat-position", title: fullPosition(seat, headsUp), text: seatPosition(seat, headsUp) }),
+    seat.button ? h("span", { class: "dealer", title: "Dealer button", "aria-label": "Dealer button", text: "D" }) : null),
+  h("div", { class: "seat-stack " + (over ? cls(seat.net) : ""),
+    text: over ? fmtBB(bbOf(seat.net, src.big_blind)) : chipsAsBB(seat.stack, src.big_blind) }),
+  !over && seat.bet ? h("span", { class: "seat-committed",
+    text: chipsAsBB(seat.bet, src.big_blind) + " in" }) : null,
+  cards ? h("div", { class: "cards seat-cards", "aria-label": seat.you ? "Your cards" : "Shown cards" },
+    ...cards.map((c) => card(c, !seat.you))) : null,
+  seat.paid ? h("span", { class: "action-badge paid", text: "Collects " + chipsAsBB(seat.paid, src.big_blind) })
+    : seat.folded ? h("span", { class: "action-badge fold", text: "Folded" })
+    : last ? actionBadge(last, src.big_blind)
+    : seat.stack === 0 ? h("span", { class: "action-badge all-in", text: "All-in" }) : null);
+}
+
+function renderActionHistory(src, bySeat) {
+  const groups = STREETS.map((street, index) => {
+    const actions = src.events.filter((a) => a.street === street);
+    if (actions.length === 0) return null;
+    return h("section", { class: "street-log", "aria-label": STREET_NAMES[index] },
+      h("h4", { text: STREET_NAMES[index] }),
+      h("ol", {}, ...actions.map((a) => {
+        const seat = bySeat.get(a.seat);
+        return h("li", { class: isAggression(a) ? "aggressive" : "" },
+          h("span", { class: "log-player" }, h("strong", { text: seat.player }),
+            h("span", { class: "log-position", text: seatPosition(seat, bySeat.size === 2) })),
+          actionBadge(a, src.big_blind));
+      })));
+  }).reverse();
+  fill($("action-log"), groups);
+  $("action-history").hidden = src.events.length === 0;
+}
+
 function renderTable(s) {
-  const t = s.turn, last = s.last_hand, sess = s.session;
-  const over = sess.status === "hand_over" && last;
-  const src = t || (over ? last : null);
-  $("board").replaceChildren(...(src ? src.board.map((c) => card(c)) : []));
-  $("pot").textContent = t ? `${bbOf(t.pot, t.big_blind)} bb` : "";
-  $("your-cards").replaceChildren(...((src && src.your_cards) || [null, null]).map((c) => card(c)));
-  // seats
-  const seats = $("seats");
-  if (t) {
-    seats.replaceChildren(...t.seats.map((x) => h("li", { class: [x.actor && "actor", x.folded && "folded", x.you && "you"].filter(Boolean).join(" ") },
-      h("div", {}, h("span", { class: "name", text: x.player }), " ", x.position, x.button ? h("span", { class: "btn", title: "button", text: "D" }) : null),
-      h("div", { text: `${bbOf(x.stack, t.big_blind)} bb` + (x.bet ? ` · bet ${bbOf(x.bet, t.big_blind)}` : "") + (x.folded ? " · folded" : "") }))));
-  } else if (over) {
-    seats.replaceChildren(...last.seats.map((x) => h("li", { class: x.player === "You" ? "you" : "" },
-      h("div", {}, h("span", { class: "name", text: x.player }), " ", x.position),
-      h("div", { class: "cards" }, ...(x.cards ? x.cards.map((c) => card(c, true)) : [card(null, true), card(null, true)])),
-      h("div", { class: cls(x.net), text: fmtBB(bbOf(x.net, last.big_blind)) }))));
-  } else seats.replaceChildren();
-  // log lines
-  const lines = t ? t.actions : over ? last.actions : [];
-  $("action-log").replaceChildren(...lines.map((l) => h("li", { text: l })));
-  // controls
+  const t = s.turn, sess = s.session;
+  const over = !t && sess.status === "hand_over" && s.last_hand;
+  if (t) tableSnapshot = { session: sess.id, turn: t };
+  else if (over || tableSnapshot?.session !== sess.id || sess.status !== "playing") tableSnapshot = null;
+  const src = t || over || tableSnapshot?.turn;
+  const gameName = sess.mode === "pushfold" ? "Push / fold" : "No-limit hold’em";
+  const players = sess.mode === "pushfold" ? 2 : sess.settings.players;
+  $("table-h").textContent = gameName;
+  const handNumber = over ? src.number : (s.results?.hands || 0) + 1;
+  $("table-meta").textContent = (players === 2 ? "Heads-up" : "6-max") + " · Hand " + handNumber;
+  $("table-stage").hidden = !src;
+  $("decision-bar").hidden = !src || !!over;
+  $("action-history").hidden = !src;
+  $("hand-over").hidden = !over;
+
+  if (src) {
+    const streetIndex = src.street ? STREETS.indexOf(src.street) : Math.max(0, src.board.length - 2);
+    fill($("streets"), STREET_NAMES.map((name, index) => h("li", {
+      class: index === streetIndex ? "current" : index < streetIndex ? "seen" : "",
+      "aria-current": index === streetIndex ? "step" : null, text: name,
+    })));
+    const seats = [...src.seats].sort((a, b) => a.seat - b.seat);
+    const heroIndex = seats.findIndex((seat) => seat.you);
+    const clockwise = [...seats.slice(heroIndex), ...seats.slice(0, heroIndex)];
+    const hero = clockwise[0];
+    const headsUp = seats.length === 2;
+    $("table-stage").classList.toggle("heads-up", headsUp);
+    const bySeat = new Map(seats.map((seat) => [seat.seat, seat]));
+    const street = STREETS[streetIndex];
+    const currentEvents = src.events.filter((a) => a.street === street);
+    const recent = new Map(currentEvents.map((a) => [a.seat, a]));
+    const aggression = currentEvents.findLast(isAggression);
+    fill($("seats"), clockwise.map((seat, i) => renderSeat(
+      seat, headsUp && i === 1 ? 3 : i, headsUp, src, recent, aggression, !!t, !!over)));
+    fill($("board"), Array.from({ length: 5 }, (_, i) => src.board[i] ? card(src.board[i])
+      : h("span", { class: "board-slot", "aria-hidden": "true" })));
+    $("pot-label").textContent = over ? "Pot awarded" : "Pot";
+    $("pot").textContent = chipsAsBB(src.pot, src.big_blind);
+    $("position-name").textContent = "You · " + fullPosition(hero, headsUp);
+    const aggressor = aggression && bySeat.get(aggression.seat);
+    const toCall = t && t.legal.call_amount;
+    const latest = aggressor && (aggressor.player + " (" + seatPosition(aggressor, headsUp) + ") "
+      + actionText(aggression, src.big_blind).replace(/^./, (c) => c.toLowerCase())
+      + (aggression.all_in ? " · all-in" : ""));
+    $("decision-context").textContent = !t ? "Waiting for the next action…"
+      : toCall ? chipsAsBB(toCall, src.big_blind) + " to call" + (latest ? " · " + latest : "")
+      : latest ? "You can check · " + latest : "You can check";
+    renderActionHistory(src, bySeat);
+  } else {
+    fill($("streets"));
+  }
+
   if (t) {
     if (shownToken !== t.token) { shownToken = t.token; renderControls(t, sess.mode); }
-  } else { shownToken = null; $("actions").replaceChildren(); $("raise-box").hidden = true; }
-  $("hand-over").hidden = !over || !!t;
+  } else { shownToken = null; fill($("actions")); $("raise-box").hidden = true; }
   if (over) {
-    const r = last;
-    fill($("hand-result"), 
-      h("span", { class: cls(r.net), text: `Hand ${r.number}: ${fmtBB(bbOf(r.net, r.big_blind))}` }),
-      r.adjusted ? h("span", { class: "note", text: ` · all-in EV ${fmtBB(bbOf(r.ev, r.big_blind))} (equity ${pct(r.equity)}, ${r.method === "exact" ? "exact" : "Monte Carlo"})` }) : null);
+    const r = over;
+    fill($("hand-result"),
+      h("strong", { class: cls(r.net), text: "Hand " + r.number + " · " + fmtBB(bbOf(r.net, r.big_blind)) }),
+      r.adjusted ? h("span", { class: "note", text: "All-in EV " + fmtBB(bbOf(r.ev, r.big_blind))
+        + " (equity " + pct(r.equity) + ", " + (r.method === "exact" ? "exact" : "Monte Carlo") + ")" }) : null);
     const nb = $("next-btn");
     if (document.activeElement === document.body || document.activeElement === null) nb.focus({ preventScroll: true });
   }
