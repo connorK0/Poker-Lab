@@ -89,6 +89,19 @@ class Target:
             return ParametricBot(self.params, equity_samples=EQUITY_SAMPLES)
         return ControlSpec(OPPONENT, self.name, self.seed).make_agent(equity_samples=EQUITY_SAMPLES)
 
+    def hands(self, count: int, *, hero_seed: int, hand_seed: int):
+        simulator = TableSimulator(
+            TABLE,
+            [
+                SeatedPlayer(0, HERO, StrategyAgent(PotOddsStrategy(seed=hero_seed))),
+                SeatedPlayer(1, OPPONENT, self.opponent()),
+            ],
+            seed=hand_seed,
+            starting_stack=STACK_BB * TABLE.big_blind,
+            validate=False,
+        )
+        return [redact_hole_cards(h, viewer_seat=0) for h in simulator.play(count)]
+
 
 @dataclass(frozen=True)
 class Job:
@@ -122,19 +135,7 @@ def evaluate_target(job: Job):
     target, histories = job.target, job.histories
     with threadpool_limits(limits=1):
         hero_seed, hand_seed, probe_seed = derive_seeds(target.seed, 3)
-        simulator = TableSimulator(
-            TABLE,
-            [
-                SeatedPlayer(0, HERO, StrategyAgent(PotOddsStrategy(seed=hero_seed))),
-                SeatedPlayer(1, OPPONENT, target.opponent()),
-            ],
-            seed=hand_seed,
-            starting_stack=STACK_BB * TABLE.big_blind,
-            validate=False,
-        )
-        hands = [
-            redact_hole_cards(h, viewer_seat=0) for h in simulator.play(histories[-1] + job.holdout)
-        ]
+        hands = target.hands(histories[-1] + job.holdout, hero_seed=hero_seed, hand_seed=hand_seed)
         counters = np.asarray([dict(hand_counters(h))[OPPONENT] for h in hands])
         fit = OpponentFit(job.atoms)
         posteriors = fit.posteriors(hands, 0, histories)
