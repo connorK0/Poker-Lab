@@ -102,6 +102,14 @@ MODELS = ("tree", "mlp", "gru", "shuffled_gru")
 STREETS = tuple(s.value for s in Street)
 CACHE = REPO_ROOT / "experiments" / "cache" / "holdem_action_learning"
 OUT = RESULTS_ROOT / "phase3" / "holdem_action_learning"
+LEAGUE_PLAN = (
+    ("train", 10, 2, 2),
+    ("calibration", 2, 2, 2),
+    ("archetypes", 8, 2, 2),
+    ("off_family", 8, 2, 0),
+    ("train6", 2, 6, 6),
+    ("calibration6", 1, 6, 6),
+)
 
 
 def board_texture(cards: tuple[str, ...]) -> tuple[float, ...]:
@@ -208,15 +216,7 @@ def pool_from_leagues(leagues: list[tuple]) -> Pool:
     return Pool(np.concatenate(rows), counters, players, np.asarray(groups), hands)
 
 
-def generate(seed: int, workers: int, quick: bool):
-    plan = (
-        ("train", 10, 2, 2),
-        ("calibration", 2, 2, 2),
-        ("archetypes", 8, 2, 2),
-        ("off_family", 8, 2, 0),
-        ("train6", 2, 6, 6),
-        ("calibration6", 1, 6, 6),
-    )
+def generate(seed: int, workers: int, quick: bool, *, plan: tuple = LEAGUE_PLAN):
     layout = [
         (split, i, seats, per)
         for split, n, seats, per in plan
@@ -381,10 +381,27 @@ def shuffle_prefix(prefix: np.ndarray, seed: int) -> np.ndarray:
     return np.take_along_axis(prefix, np.argsort(order, axis=1)[:, :, None], axis=1)
 
 
-def fit_and_predict(train, calibration, evaluate, model, seed, epochs):
+def fit_and_predict(
+    train,
+    calibration,
+    evaluate,
+    model,
+    seed,
+    epochs,
+    *,
+    device="cpu",
+    architecture="compact",
+    batch_size=512,
+    record_resources=False,
+):
     from poker_lab.profiling.action_model import ActionPredictor
     from poker_lab.profiling.neural_actions import NeuralActionPredictor, fit_temperature
 
+    resources = {}
+    if device.startswith("cuda"):
+        import torch
+
+        torch.cuda.reset_peak_memory_stats(device)
     started = time.perf_counter()
     if model == "tree":
 
@@ -402,8 +419,17 @@ def fit_and_predict(train, calibration, evaluate, model, seed, epochs):
                 return shuffle_prefix(d.prefix, seed)
             return d.prefix
 
-        fit = NeuralActionPredictor(recurrent=model.endswith("gru"), seed=seed, epochs=epochs)
+        fit = NeuralActionPredictor(
+            recurrent=model.endswith("gru"),
+            seed=seed,
+            epochs=epochs,
+            device=device,
+            architecture=architecture,
+            batch_size=batch_size,
+        )
         fit.fit(train.context, prefix(train), train.y)
+        if record_resources:
+            resources["parameters"] = sum(p.numel() for p in fit.net.parameters())
 
         def logits(d):
             return fit.logits(d.context, prefix(d))
@@ -411,10 +437,13 @@ def fit_and_predict(train, calibration, evaluate, model, seed, epochs):
     trained = time.perf_counter()
     temperature = fit_temperature(logits(calibration), calibration.y)
     scores = {key: softmax(logits(d) / temperature, axis=1) for key, d in evaluate.items()}
+    if device.startswith("cuda"):
+        resources["peak_allocated_mib"] = torch.cuda.max_memory_allocated(device) / 2**20
     return (
         scores,
         temperature,
         {
+            **resources,
             "train": trained - started,
             "calibrate_and_predict": time.perf_counter() - trained,
         },
@@ -456,8 +485,9 @@ def summarize(data: Examples, probabilities: dict[str, np.ndarray], players: lis
     if "mlp_half" in losses:
         gain, _ = _group_means(losses["mlp_half"] - losses["mlp"], data)
         rows["mlp"]["gain_vs_half"] = t_interval(gain).as_dict()
-    order, _ = _group_means(losses["shuffled_gru"] - losses["gru"], data)
-    rows["gru"]["gain_vs_shuffled"] = t_interval(order).as_dict()
+    if "gru" in losses and "shuffled_gru" in losses:
+        order, _ = _group_means(losses["shuffled_gru"] - losses["gru"], data)
+        rows["gru"]["gain_vs_shuffled"] = t_interval(order).as_dict()
     return {"decisions": len(data.y), "players": len(np.unique(data.player)), "models": rows}
 
 

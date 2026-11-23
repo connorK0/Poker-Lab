@@ -3,6 +3,7 @@
 from dataclasses import replace
 
 import numpy as np
+import pytest
 
 from experiments.holdem_action_learning import (
     N_SITUATION,
@@ -59,3 +60,21 @@ def test_frozen_profile_ignores_the_scored_hand_and_every_later_hand():
     assert np.any(warm.context[:, N_SITUATION:] != cold.context[:, N_SITUATION:])
     totals[0][2, C["hands"]] += 999
     np.testing.assert_array_equal(examples(pool, (0, 1, 2), seed=98, n=2).context, warm.context)
+
+
+def test_attention_ignores_actions_in_padding():
+    torch = pytest.importorskip("torch")
+    from poker_lab.profiling.neural_actions import AttentionActionNet
+
+    net = AttentionActionNet(3, (6, 7)).eval()
+    context = torch.ones((2, 3))
+    prefix = torch.zeros((2, 6, 7))
+    prefix[1, :2, 0] = 1
+    altered = prefix.clone()
+    altered[0, :, 1:] = 42
+    altered[1, 2:, 1:] = -32
+    with torch.inference_mode():
+        before, after = net(context, prefix), net(context, altered)
+    assert before.shape == (2, 3)
+    assert bool(torch.isfinite(before).all())
+    torch.testing.assert_close(before, after)
