@@ -38,6 +38,7 @@ SEQUENCE = "experiments/results/phase3/sequence/sequence.json"
 HOLDEM_ACTIONS = "experiments/results/phase3/holdem_action_learning/action_learning.json"
 HOLDEM_SCALE = "experiments/results/phase3/holdem_action_scaling/action_scaling.json"
 HOLDEM_OPPONENT_FIT = "experiments/results/phase3/holdem_opponent_fit/report.json"
+HOLDEM_FIT_FOLLOWUP = "experiments/results/phase3/holdem_fit_followup/report.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3335,6 +3336,98 @@ def holdem_opponent_fit(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_fit_followup(result: dict[str, Any]) -> dict[str, Any]:
+    cohorts = [("archetypes", "Archetype opponents"), ("off_family", "Control policies")]
+    fits = [
+        ("sparse", "65 vectors", "c1"),
+        ("dense", "165 vectors", "c2"),
+        ("sparse_regularized", "65 vectors, regularized", "c3"),
+        ("dense_regularized", "165 vectors, regularized", "c4"),
+    ]
+    response_labels = [
+        ("prior_mean", "Prior mean"),
+        ("sparse_mean", "Fitted mean, 65 vectors"),
+        ("regularized_mean", "Fitted mean, regularized"),
+        ("average", "Averaged action values"),
+        ("guarded", "Averaged values with fallback"),
+    ]
+    config = result["metadata"]["config"]
+    histories = config["histories"]
+    history = config["probe_history"]
+    views = {}
+    for cohort, _ in cohorts:
+        data = result["cohorts"][cohort]
+        forecasts = data["forecast"]
+        loss = line_chart(
+            "Held-out action prediction",
+            axis("Earlier hands", fmt="int"),
+            axis("Log loss (nats/decision)"),
+            [
+                series(
+                    label, color,
+                    [[n, forecasts[str(n)][name]["loss"]["estimate"]] for n in histories],
+                )
+                for name, label, color in fits
+            ],
+            subtitle="Each version predicts the same held-out hands. Lower is better.",
+        )
+        support = line_chart(
+            "How many candidate policies still carry weight",
+            axis("Earlier hands", fmt="int"),
+            axis("Median effective support", lo=0),
+            [
+                series(
+                    label, color,
+                    [[n, forecasts[str(n)][name]["support"]] for n in histories[1:]],
+                )
+                for name, label, color in fits
+            ],
+            subtitle="At zero hands, support equals the number of vectors in the prior.",
+        )
+        paired = data["response_gain"]
+        response = dots_chart(
+            f"Gain over pot odds after {history} hands",
+            [label for _, label in response_labels],
+            axis("Paired win-rate difference (bb/100)", fmt="signed"),
+            [
+                dot_series(
+                    "Mean and 95% interval", "c5",
+                    [[paired[name][k] for k in ("estimate", "lower", "upper")]
+                     for name, _ in response_labels],
+                )
+            ],
+            refs=[ref(0, "Pot odds", axis_name="x")],
+            subtitle="Each hero plays the same new deals in both seats against each opponent.",
+        )
+        views[cohort] = view(
+            loss, support, response,
+            notes=[
+                f"The guarded policy used pot odds on {data['fallback']['guarded']['rate']:.1%} "
+                "of decisions in this cohort.",
+            ],
+        )
+    checks = ", ".join(
+        f"{k} {'held' if v else 'failed'}" for k, v in result["predictions"].items()
+    )
+    advance = (
+        "The guarded policy passed the registered gate for a larger evaluation."
+        if result["advance_guarded"]
+        else "The guarded policy missed the registered gate for a larger evaluation."
+    )
+    return section(
+        "holdem-fit-followup",
+        "Broader opponent fits and a betting fallback",
+        "This follow-up changes the number of candidate policies and how strongly evidence "
+        "concentrates their weights. A separate match measures the impact on chip returns.",
+        sources=[HOLDEM_FIT_FOLLOWUP],
+        controls=[control("cohort", "Opponent cohort", cohorts)],
+        views=views,
+        takeaways=[checks + ".", advance],
+        method="Fit on completed hands. For a guarded decision, rank actions by mean value and "
+        "use pot odds when the fifth-percentile estimated gain is zero or lower.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3350,6 +3443,7 @@ def build(load) -> dict[str, Any]:
     ha = load(HOLDEM_ACTIONS)
     hs = load(HOLDEM_SCALE)
     hf = load(HOLDEM_OPPONENT_FIT)
+    hff = load(HOLDEM_FIT_FOLLOWUP)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3373,6 +3467,7 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_ACTIONS, ha),
             provenance(HOLDEM_SCALE, hs),
             provenance(HOLDEM_OPPONENT_FIT, hf),
+            provenance(HOLDEM_FIT_FOLLOWUP, hff),
         ],
         "sections": [
             charts(r),
@@ -3410,6 +3505,7 @@ def build(load) -> dict[str, Any]:
             holdem_actions(ha),
             scaled_holdem_actions(hs),
             holdem_opponent_fit(hf),
+            holdem_fit_followup(hff),
         ],
     }
 

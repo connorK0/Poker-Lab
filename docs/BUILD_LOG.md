@@ -84,6 +84,7 @@ $B(a,b)$ the beta function.
   * [Step 48: Predicting actions in full no-limit hold'em](#step-48-predicting-actions-in-full-no-limit-holdem)
   * [Step 49: Larger hold'em predictors on CUDA](#step-49-larger-holdem-predictors-on-cuda)
   * [Step 50: Fitting a heads-up opponent](#step-50-fitting-a-heads-up-opponent)
+  * [Step 51: Broader opponent fits and a betting fallback](#step-51-broader-opponent-fits-and-a-betting-fallback)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7322,6 +7323,111 @@ on independent simulated targets before relying on posterior quantiles.
 Evaluate candidate values across policies and compare the result with the
 actual baseline distribution on paired deals. Keep the stable E1 pot-odds
 policy available when the prediction or value estimates are unreliable.
+
+## Step 51: Broader opponent fits and a betting fallback
+
+Step 50 found that the finite Bayesian fit often concentrated on one
+candidate policy. This follow-up, chosen after Step 50, varies two things.
+The original-size bank contains 65 parameter vectors from the five
+archetypes. The larger bank keeps those vectors and adds 20 draws per
+archetype for a total of 165. Within each bank, compare the ordinary
+posterior with a tempered, prior-blended update. With cumulative
+log likelihood $\ell_i$ from completed hands, the regularized weight is
+
+$$
+w_i = (1-\lambda)
+  \frac{\exp(\ell_i/T)}{\sum_j\exp(\ell_j/T)} + \frac{\lambda}{N},
+\qquad T=4,\quad \lambda=0.10.
+$$
+
+Here $N$ is the bank size. Tempering shrinks differences in accumulated log
+likelihood. Blending the prior reserves some mass for alternatives even
+when the observed histories strongly favor one candidate. The two-by-two
+comparison separates these regularization choices as a group from the
+effect of adding candidate policies. Effective support retains the
+definition $1/\sum_i w_i^2$. The added mass is a modeling choice and the
+held-out scores test its consequences.
+
+Fifteen new archetype opponents and nine controls each play 400 hands
+against pot odds. Each of the four fits uses the first 0, 30, 100 or 300
+completed hands and scores the same final 100. We average action log loss,
+Brier score and top-label calibration error within an opponent, then
+compare paired differences across opponents. The 100-hand fits also face
+the same opponents on 64 separate duplicate deals each, at 100 bb with
+all-in adjustment. Each hero plays the same deal in each seat.
+
+The response pilot scores concrete actions with local best response (LBR).
+For each policy $i$, a range tracker updates from the public actions and
+the hero's blockers. It shares a hero-equity cache with the other trackers.
+An action $a$ has value $U_i(a)$ under that policy. For baseline distribution
+$\beta$, use the gain
+
+$$
+\Delta_i(a) = U_i(a) - \sum_b \beta(b) U_i(b).
+$$
+
+The averaged response uses 24 equally spaced probability quantiles of the
+fixed 100-hand posterior, combining repeated draws into a weight. It
+chooses the action with highest positive weighted mean gain. The guarded
+version also requires a positive fifth percentile of the gain for that
+action. Otherwise, it samples the full baseline distribution. The
+percentile measures risk under the fitted policies and LBR's one-step
+look-ahead. Paired chip returns measure the policy against actual simulated
+play. The registered advancement rule requires a positive lower paired 95%
+bound over pot odds in both opponent cohorts. The shared scoring changes
+reproduce Step 50's archived seed-98 scores, fit diagnostics and chip
+returns exactly. The pre-registration is commit `be59d5b`.
+
+**Seed-2026 forecast results at 100 earlier hands.**
+
+| Cohort | Measure | 65 vectors | 165 vectors | 65, regularized | 165, regularized |
+|---|---|---:|---:|---:|---:|
+| Archetypes | Log loss | 0.5981 | 0.5986 | 0.5989 | 0.5984 |
+| Archetypes | Median effective support | 1.48 | 1.95 | 4.64 | 11.36 |
+| Controls | Log loss | 0.7453 | 0.7319 | 0.7392 | 0.7201 |
+| Controls | Median effective support | 1.00 | 1.00 | 2.14 | 1.85 |
+
+On archetypes, the wider ordinary fit changed log loss by little. Its
+gain over the 65-vector fit was −0.0005 nats per decision
+[−0.0055, +0.0046]. On controls, the regularized 165-vector fit gained
+0.0251 [0.0125, 0.0378] over the original-size ordinary fit. Its gain over
+the ordinary 165-vector fit was 0.0118 [−0.0093, 0.0329]. Mean top-label
+calibration error went from 0.0560 to 0.0513 on archetypes and from 0.2218
+to 0.2037 on controls versus the original-size ordinary fit. Median
+effective support for the regularized wider fit fell to 2.56 and 1.80
+at 300 hands, respectively.
+
+| Response | Paired gain over pot odds, archetypes (bb/100) | Paired gain over pot odds, controls (bb/100) |
+|---|---:|---:|
+| Prior-mean response | +208.9 [129.7, 288.1] | +420.5 [−205.0, 1,046.0] |
+| Fitted mean, 65 vectors | +168.2 [86.4, 250.0] | +715.7 [−18.6, 1,450.0] |
+| Fitted mean, 165 regularized vectors | +202.4 [106.3, 298.6] | +681.2 [−83.7, 1,446.2] |
+| Averaged action values | +177.7 [100.1, 255.3] | +802.1 [46.5, 1,557.6] |
+| Averaged values with fallback | +207.0 [71.5, 342.5] | +601.4 [−39.1, 1,241.8] |
+
+The guarded policy used pot odds on 27.0% of archetype decisions and
+47.1% of control decisions. Its paired gain over unguarded averaging was
++29.3 [−44.7, +103.2] on archetypes and −200.7 [−388.7, −12.7] on
+controls. Both versions finished below pot odds against two of the nine
+controls. The guard missed its registered advancement rule because the
+control interval against pot odds included zero. The largest control
+gains came from the always-call opponents.
+
+**Registered predictions.** P1 held for effective support. P2 failed
+because the denser ordinary fit had slightly higher mean archetype log
+loss. P3 held by the sign of the control forecast gain. P4 held because
+the guard reduced mean chip returns on controls versus unguarded
+averaging. The full scores, intervals and per-opponent returns are in
+`experiments/results/phase3/holdem_fit_followup/report.json`.
+
+**Post hoc follow-up.** Unguarded averaging is a candidate for an
+independent comparison with both pot odds and prior-mean LBR. Break out
+always-call, random and pot-odds controls so gains against one policy
+family cannot conceal losses against another. Evaluate a fallback
+triggered by evidence of model mismatch or a change in the opponent's
+actions. Use development runs with stable opponents and known policy
+switches to measure false alarms and detection delay before freezing a
+new response test.
 
 # Part C: cross-cutting engineering
 
