@@ -35,6 +35,7 @@ CONFIRM = "experiments/results/phase3/confirm/confirm.json"
 IMPORT = "experiments/results/phase3/import/import.json"
 PRIORS = "experiments/results/phase3/priors/priors.json"
 SEQUENCE = "experiments/results/phase3/sequence/sequence.json"
+HOLDEM_ACTIONS = "experiments/results/phase3/holdem_action_learning/action_learning.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3056,6 +3057,108 @@ def sequence_transfer(sq: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_actions(result: dict[str, Any]) -> dict[str, Any]:
+    models = {
+        "tree": ("Boosted tree", "c1"),
+        "mlp": ("MLP", "c2"),
+        "gru": ("GRU", "c3"),
+        "shuffled_gru": ("GRU with shuffled actions", "c4"),
+        "mlp_half": ("MLP, half the training leagues", "c5"),
+    }
+    cohorts = [
+        ("archetypes", "Heads-up archetypes"),
+        ("off_family", "Heads-up unseen policy families"),
+        ("pluribus", "Six-player Pluribus professionals"),
+    ]
+    views = {}
+    for cohort, label in cohorts:
+        scores = result["scores"][cohort]
+        histories = sorted(map(int, scores))
+        at_100 = scores["100"]
+        names = list(at_100["models"])
+        loss = line_chart(
+            "Next-action log loss with more opponent history",
+            axis("Earlier hands in the opponent profile", fmt="int"),
+            axis("Log loss (nats/decision)"),
+            [
+                series(
+                    *models[name],
+                    [[n, scores[str(n)]["models"][name]["loss"]["estimate"]] for n in histories],
+                )
+                for name in names
+            ],
+            subtitle="The same later decisions are scored at every history budget.",
+        )
+        candidates = [name for name in names if name != "tree"]
+        paired = []
+        for name in candidates:
+            gain = at_100["models"][name]["gain_vs_tree"]
+            values = [gain["estimate"]]
+            if gain["lower"] is not None:
+                values.extend([gain["lower"], gain["upper"]])
+            paired.append(values)
+        gains = dots_chart(
+            "Log-loss gain over the boosted tree after 100 hands",
+            [models[name][0] for name in candidates],
+            axis("Gain (nats/decision)", fmt="signed"),
+            [dot_series("Paired gain", "c1", paired)],
+            refs=[ref(0, "Boosted tree", axis_name="x")],
+            subtitle=(
+                "Descriptive averages over professionals who shared tables."
+                if cohort == "pluribus"
+                else "Positive means lower log loss. 95% intervals pair independent leagues."
+            ),
+        )
+        street_labels = ["Preflop", "Flop", "Turn", "River"]
+        by_street = dots_chart(
+            "Log loss by street after 100 earlier hands",
+            street_labels,
+            axis("Pooled log loss (nats/decision)"),
+            [
+                dot_series(
+                    *models[name],
+                    [
+                        [at_100["models"][name]["by_street"][street.lower()]["loss"]]
+                        if street.lower() in at_100["models"][name]["by_street"]
+                        else None
+                        for street in street_labels
+                    ],
+                )
+                for name in names
+            ],
+        )
+        views[cohort] = view(
+            loss,
+            gains,
+            by_street,
+            notes=[
+                f"{label} contributes {at_100['decisions']:,} scored decisions from "
+                f"{at_100['players']} players at each history budget."
+            ],
+        )
+    checks = ", ".join(
+        f"{key} {'held' if passed else 'failed'}" for key, passed in result["predictions"].items()
+    )
+    followup = (
+        "The MLP passed the registered gate for an exploit comparison."
+        if result["advance_mlp"]
+        else "The MLP missed the registered gate for an exploit comparison."
+    )
+    return section(
+        "holdem-action-learning",
+        "Learning to predict full hold’em actions",
+        "A boosted tree, MLP and GRU predict fold, check/call or bet/raise from"
+        " public information and earlier completed hands.",
+        sources=[HOLDEM_ACTIONS],
+        controls=[control("cohort", "Test cohort", cohorts)],
+        views=views,
+        takeaways=[checks + ".", followup],
+        method="Heads-up synthetic leagues use disjoint players and deal seeds. "
+        "The separate six-player fit transfers from simulated bots to public Pluribus logs. "
+        "All models are temperature-calibrated on synthetic calibration leagues.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3068,6 +3171,7 @@ def build(load) -> dict[str, Any]:
     sq = load(SEQUENCE)
     sc = load(SCHEMA)
     ad = load(ADAPTIVE)
+    ha = load(HOLDEM_ACTIONS)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3088,6 +3192,7 @@ def build(load) -> dict[str, Any]:
             provenance(SEQUENCE, sq),
             provenance(SCHEMA, sc),
             provenance(ADAPTIVE, ad),
+            provenance(HOLDEM_ACTIONS, ha),
         ],
         "sections": [
             charts(r),
@@ -3122,6 +3227,7 @@ def build(load) -> dict[str, Any]:
             adaptive_gain(ad),
             adaptive_left(ad),
             adaptive_example(ad),
+            holdem_actions(ha),
         ],
     }
 

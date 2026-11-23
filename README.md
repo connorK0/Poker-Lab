@@ -800,6 +800,14 @@ windows and metrics, with two ablations and a test with five times the training 
   relative to bots), and the two bot-trained classifiers give a professional the same
   archetype in only 33-48% of windows (83-94% on bots). The logistic model stays the default.
 
+**Full hold'em next-action prediction (Step 48).** A CPU pilot generated 46,400 heads-up
+hands and evaluated a separate six-player fit on Pluribus. With 100 earlier hands, the
+MLP cut log loss by 0.0316 nats per decision against unseen heads-up policy families.
+Its smaller gain on held-out archetypes had a 95% interval spanning zero, and the
+boosted tree scored better on the six-player human benchmark. The MLP missed the
+pre-registered gate for an exploit comparison. The results explorer shows the history
+curves and street breakdowns.
+
 **Schema v2: big-blind antes, straddles and minimum bets (P3.10).** Schema v1 described a
 table's forced bets as two blinds and an ante for every seat. Modern tournaments use a big-blind
 ante (the big blind antes for the whole table), live games use straddles, and some records set

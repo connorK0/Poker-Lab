@@ -1,0 +1,5071 @@
+{
+ "meta": {
+  "seed": 2026,
+  "config": {
+   "quick": false,
+   "workers": 3,
+   "device": "cpu",
+   "stack_bb": 100,
+   "history": [
+    0,
+    30,
+    100,
+    300
+   ],
+   "epochs": 12,
+   "equity_samples": 80,
+   "prefix_length": 6
+  },
+  "git": {
+   "commit": "1aedf8621a25f896d8da1b70de0395a37b4de137",
+   "dirty": false
+  },
+  "timestamp_utc": "2026-11-23T06:39:39+00:00",
+  "python": "3.13.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+   "numpy": "2.4.6",
+   "pandas": "2.3.3",
+   "scipy": "1.18.0",
+   "scikit-learn": "1.9.0",
+   "matplotlib": "3.11.0",
+   "pokerkit": "0.7.7",
+   "phevaluator": "0.6.0",
+   "torch": "2.14.1"
+  }
+ },
+ "pluribus": {
+  "url": "https://github.com/uoftcprg/phh-dataset.git",
+  "commit": "e47fbd5816372360bade4de5d712346fe1bb70f6",
+  "sha256": "82a45b20a588904e13558d82bcd6ebba114bd15d01ff082290f6461777114c84",
+  "hands": 10000,
+  "human_players": 13
+ },
+ "data": {
+  "train": {
+   "hands": 20000,
+   "players": 100,
+   "decisions": 58553
+  },
+  "calibration": {
+   "hands": 4000,
+   "players": 20,
+   "decisions": 11790
+  },
+  "archetypes": {
+   "hands": 16000,
+   "players": 80,
+   "decisions": 49692
+  },
+  "off_family": {
+   "hands": 6400,
+   "players": 32,
+   "decisions": 48530
+  },
+  "train6": {
+   "hands": 4000,
+   "players": 60,
+   "decisions": 39494
+  },
+  "calibration6": {
+   "hands": 2000,
+   "players": 30,
+   "decisions": 20798
+  },
+  "train_half": {
+   "hands": 10000,
+   "players": 50,
+   "decisions": 29957
+  }
+ },
+ "scores": {
+  "archetypes": {
+   "0": {
+    "decisions": 12468,
+    "players": 80,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.8122758953837319,
+       "lower": 0.7975860399234799,
+       "upper": 0.8269657508439839,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4979783503778632,
+      "ece": 0.02390681691231462,
+      "by_player": {
+       "archetypes-0-509322a2": 1.0466017864841162,
+       "archetypes-0-20c735dd": 0.6222616320777409,
+       "archetypes-0-574c1bc1": 0.7409687432173403,
+       "archetypes-0-828e9900": 0.8446072938186565,
+       "archetypes-0-827fca54": 0.75978470826079,
+       "archetypes-0-6ef95975": 0.6815077881661653,
+       "archetypes-0-1be79a98": 0.7460326885205296,
+       "archetypes-0-3cd92b28": 1.1502255502287506,
+       "archetypes-0-8a18591e": 0.7707083592631743,
+       "archetypes-0-f0117fd3": 0.8509082958453558,
+       "archetypes-1-52405e66": 0.8211837779897234,
+       "archetypes-1-0f2dcc30": 0.9036684459240792,
+       "archetypes-1-da374e3e": 0.8155989125699402,
+       "archetypes-1-b8d5a365": 0.8291997873934608,
+       "archetypes-1-a3d8bb02": 0.6404910278360627,
+       "archetypes-1-8176a3c5": 0.6593821082619769,
+       "archetypes-1-d8d63c23": 0.7069160153572667,
+       "archetypes-1-c1be8b92": 0.8684543086979709,
+       "archetypes-1-56bed59d": 0.8262380110923904,
+       "archetypes-1-04142dbf": 0.8721424446009011,
+       "archetypes-2-5c2946d5": 0.7626039230702909,
+       "archetypes-2-3a45b4ae": 0.7974323702249967,
+       "archetypes-2-33c47df3": 0.7272083480250978,
+       "archetypes-2-63b99f03": 0.8755422848747512,
+       "archetypes-2-e8660b03": 0.7559662717128924,
+       "archetypes-2-727e4b0a": 0.826847477501017,
+       "archetypes-2-5da10a2e": 0.9219844303642829,
+       "archetypes-2-7cc0a2fd": 0.7602179334102851,
+       "archetypes-2-707ba1cc": 0.8279390864066477,
+       "archetypes-2-927b1941": 0.7734924543530346,
+       "archetypes-3-0a3605f6": 0.9937931614129725,
+       "archetypes-3-7f56d88d": 0.886424737803933,
+       "archetypes-3-64657341": 0.7647741908512835,
+       "archetypes-3-85969827": 0.6766665871573702,
+       "archetypes-3-8acde443": 0.8702982402164223,
+       "archetypes-3-19fcd21c": 0.5718213346124812,
+       "archetypes-3-2b9c29bf": 0.8062555986081829,
+       "archetypes-3-3f0f4bf3": 1.1841586718077137,
+       "archetypes-3-2fa7f1e4": 0.8987707821661896,
+       "archetypes-3-53729b90": 0.8417063528168659,
+       "archetypes-4-a7f600f6": 0.9689921196718361,
+       "archetypes-4-6467fb2f": 0.5945475109951699,
+       "archetypes-4-a757369b": 0.9609137794561837,
+       "archetypes-4-a7e412a3": 0.7067033512940872,
+       "archetypes-4-4297ef6f": 0.9892549357126829,
+       "archetypes-4-00160132": 0.7662986040822038,
+       "archetypes-4-73a5f358": 0.7248658161923437,
+       "archetypes-4-76f24d23": 0.8349036186129383,
+       "archetypes-4-4db72eb9": 0.8527435222224096,
+       "archetypes-4-bec0d28d": 0.5826758992894826,
+       "archetypes-5-cd10edbf": 1.0455958350788428,
+       "archetypes-5-b13706a6": 0.6743472985257539,
+       "archetypes-5-6acbdfc7": 0.9492614748170325,
+       "archetypes-5-518e8a51": 0.8882914099416342,
+       "archetypes-5-3b333c32": 0.8140757021111712,
+       "archetypes-5-c1d1c59e": 0.635998013306313,
+       "archetypes-5-4f125d60": 0.7414046852049663,
+       "archetypes-5-15537b9c": 0.6606523763077877,
+       "archetypes-5-91b09177": 0.9772557282309378,
+       "archetypes-5-43d0f1fc": 0.6756097106996679,
+       "archetypes-6-71a34eda": 0.7699410477265561,
+       "archetypes-6-62b6b1e6": 0.7084241921458208,
+       "archetypes-6-a4f96ead": 0.760216352412129,
+       "archetypes-6-43c03eef": 0.7172835328983966,
+       "archetypes-6-244e476f": 0.6725502499869193,
+       "archetypes-6-4010b448": 1.058383656364369,
+       "archetypes-6-0c645ab2": 0.7549908280325766,
+       "archetypes-6-63c81c78": 1.2209048712642305,
+       "archetypes-6-4148e0a9": 0.8894778292894912,
+       "archetypes-6-924b91b5": 0.6265307939226444,
+       "archetypes-7-e3d3fb51": 0.6558069166055132,
+       "archetypes-7-1d082e34": 0.7802713247897698,
+       "archetypes-7-88fe4fea": 1.1316123995525167,
+       "archetypes-7-3ff1d54f": 0.5788361272468553,
+       "archetypes-7-ce5b490a": 0.7425014596531989,
+       "archetypes-7-9ee2d283": 0.8168284829273701,
+       "archetypes-7-87337818": 0.8855845473778283,
+       "archetypes-7-e4d9ae81": 0.9942395099686702,
+       "archetypes-7-6feba48a": 0.7405947340736553,
+       "archetypes-7-40cce718": 0.7519154597034879
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.9389622734868116
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.662749127909842
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6513805670634264
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6440506669386177
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.8158563360571861,
+       "lower": 0.8007300639760395,
+       "upper": 0.8309826081383327,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.003580427894329348,
+       "lower": -0.005480468092048218,
+       "upper": -0.001680387696610479,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4989902449423401,
+      "ece": 0.026350861927389824,
+      "by_player": {
+       "archetypes-0-509322a2": 1.077986717224121,
+       "archetypes-0-20c735dd": 0.6033501029014587,
+       "archetypes-0-574c1bc1": 0.7427282929420471,
+       "archetypes-0-828e9900": 0.8577671647071838,
+       "archetypes-0-827fca54": 0.7695724368095398,
+       "archetypes-0-6ef95975": 0.6569510698318481,
+       "archetypes-0-1be79a98": 0.7361330986022949,
+       "archetypes-0-3cd92b28": 1.1637495756149292,
+       "archetypes-0-8a18591e": 0.7692704796791077,
+       "archetypes-0-f0117fd3": 0.8731523752212524,
+       "archetypes-1-52405e66": 0.7957613468170166,
+       "archetypes-1-0f2dcc30": 0.9327287077903748,
+       "archetypes-1-da374e3e": 0.810888946056366,
+       "archetypes-1-b8d5a365": 0.8328805565834045,
+       "archetypes-1-a3d8bb02": 0.6392809152603149,
+       "archetypes-1-8176a3c5": 0.6567119359970093,
+       "archetypes-1-d8d63c23": 0.6946951150894165,
+       "archetypes-1-c1be8b92": 0.872215211391449,
+       "archetypes-1-56bed59d": 0.8533750176429749,
+       "archetypes-1-04142dbf": 0.896030068397522,
+       "archetypes-2-5c2946d5": 0.7653844356536865,
+       "archetypes-2-3a45b4ae": 0.7621851563453674,
+       "archetypes-2-33c47df3": 0.7184732556343079,
+       "archetypes-2-63b99f03": 0.8877904415130615,
+       "archetypes-2-e8660b03": 0.7518345713615417,
+       "archetypes-2-727e4b0a": 0.8357352614402771,
+       "archetypes-2-5da10a2e": 0.9407976865768433,
+       "archetypes-2-7cc0a2fd": 0.762584388256073,
+       "archetypes-2-707ba1cc": 0.8650978207588196,
+       "archetypes-2-927b1941": 0.7454065084457397,
+       "archetypes-3-0a3605f6": 1.0387201309204102,
+       "archetypes-3-7f56d88d": 0.8844267725944519,
+       "archetypes-3-64657341": 0.7726708054542542,
+       "archetypes-3-85969827": 0.6755101680755615,
+       "archetypes-3-8acde443": 0.8880574107170105,
+       "archetypes-3-19fcd21c": 0.5613774657249451,
+       "archetypes-3-2b9c29bf": 0.7668946385383606,
+       "archetypes-3-3f0f4bf3": 1.2233657836914062,
+       "archetypes-3-2fa7f1e4": 0.8890541195869446,
+       "archetypes-3-53729b90": 0.8344969749450684,
+       "archetypes-4-a7f600f6": 0.9839557409286499,
+       "archetypes-4-6467fb2f": 0.5866953730583191,
+       "archetypes-4-a757369b": 0.9940999746322632,
+       "archetypes-4-a7e412a3": 0.6905702352523804,
+       "archetypes-4-4297ef6f": 1.0002851486206055,
+       "archetypes-4-00160132": 0.7475823163986206,
+       "archetypes-4-73a5f358": 0.7292344570159912,
+       "archetypes-4-76f24d23": 0.8489421606063843,
+       "archetypes-4-4db72eb9": 0.8748107552528381,
+       "archetypes-4-bec0d28d": 0.5817515254020691,
+       "archetypes-5-cd10edbf": 1.0869853496551514,
+       "archetypes-5-b13706a6": 0.6725949048995972,
+       "archetypes-5-6acbdfc7": 0.9513728022575378,
+       "archetypes-5-518e8a51": 0.8816627264022827,
+       "archetypes-5-3b333c32": 0.8275781869888306,
+       "archetypes-5-c1d1c59e": 0.6295961737632751,
+       "archetypes-5-4f125d60": 0.7345882654190063,
+       "archetypes-5-15537b9c": 0.639010488986969,
+       "archetypes-5-91b09177": 0.9738112688064575,
+       "archetypes-5-43d0f1fc": 0.6697914004325867,
+       "archetypes-6-71a34eda": 0.76590895652771,
+       "archetypes-6-62b6b1e6": 0.7043454647064209,
+       "archetypes-6-a4f96ead": 0.7474132776260376,
+       "archetypes-6-43c03eef": 0.7212148904800415,
+       "archetypes-6-244e476f": 0.6673111319541931,
+       "archetypes-6-4010b448": 1.0979217290878296,
+       "archetypes-6-0c645ab2": 0.7724249362945557,
+       "archetypes-6-63c81c78": 1.2453923225402832,
+       "archetypes-6-4148e0a9": 0.9123809337615967,
+       "archetypes-6-924b91b5": 0.6157253980636597,
+       "archetypes-7-e3d3fb51": 0.6384373307228088,
+       "archetypes-7-1d082e34": 0.7898341417312622,
+       "archetypes-7-88fe4fea": 1.191929817199707,
+       "archetypes-7-3ff1d54f": 0.5643603801727295,
+       "archetypes-7-ce5b490a": 0.7372252941131592,
+       "archetypes-7-9ee2d283": 0.8221559524536133,
+       "archetypes-7-87337818": 0.872666597366333,
+       "archetypes-7-e4d9ae81": 1.02155601978302,
+       "archetypes-7-6feba48a": 0.7239643335342407,
+       "archetypes-7-40cce718": 0.7463257908821106
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.9411763548851013
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.659229040145874
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6507996916770935
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.655200719833374
+       }
+      },
+      "gain_vs_half": {
+       "estimate": 0.0010489432090253102,
+       "lower": -0.0015825223897091415,
+       "upper": 0.003680408807759762,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.8163002781569959,
+       "lower": 0.8004983501492403,
+       "upper": 0.8321022061647515,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.004024385141669884,
+       "lower": -0.0074801772563380265,
+       "upper": -0.0005685930270017416,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.49811046611770293,
+      "ece": 0.031151768533625914,
+      "by_player": {
+       "archetypes-0-509322a2": 1.1001592874526978,
+       "archetypes-0-20c735dd": 0.5957493185997009,
+       "archetypes-0-574c1bc1": 0.7445939183235168,
+       "archetypes-0-828e9900": 0.8623554110527039,
+       "archetypes-0-827fca54": 0.7721603512763977,
+       "archetypes-0-6ef95975": 0.6534891724586487,
+       "archetypes-0-1be79a98": 0.7252781987190247,
+       "archetypes-0-3cd92b28": 1.163232445716858,
+       "archetypes-0-8a18591e": 0.7567286491394043,
+       "archetypes-0-f0117fd3": 0.8722384572029114,
+       "archetypes-1-52405e66": 0.789125382900238,
+       "archetypes-1-0f2dcc30": 0.930932879447937,
+       "archetypes-1-da374e3e": 0.8163244128227234,
+       "archetypes-1-b8d5a365": 0.8202101588249207,
+       "archetypes-1-a3d8bb02": 0.6401578783988953,
+       "archetypes-1-8176a3c5": 0.6461018919944763,
+       "archetypes-1-d8d63c23": 0.6817826628684998,
+       "archetypes-1-c1be8b92": 0.8768588900566101,
+       "archetypes-1-56bed59d": 0.8497928380966187,
+       "archetypes-1-04142dbf": 0.8955608606338501,
+       "archetypes-2-5c2946d5": 0.777151882648468,
+       "archetypes-2-3a45b4ae": 0.7508046627044678,
+       "archetypes-2-33c47df3": 0.7114848494529724,
+       "archetypes-2-63b99f03": 0.8979301452636719,
+       "archetypes-2-e8660b03": 0.7484739422798157,
+       "archetypes-2-727e4b0a": 0.8420702815055847,
+       "archetypes-2-5da10a2e": 0.9494411945343018,
+       "archetypes-2-7cc0a2fd": 0.7721288204193115,
+       "archetypes-2-707ba1cc": 0.8593546748161316,
+       "archetypes-2-927b1941": 0.7258105278015137,
+       "archetypes-3-0a3605f6": 1.0515689849853516,
+       "archetypes-3-7f56d88d": 0.8954787254333496,
+       "archetypes-3-64657341": 0.7821618914604187,
+       "archetypes-3-85969827": 0.6684436202049255,
+       "archetypes-3-8acde443": 0.8967843055725098,
+       "archetypes-3-19fcd21c": 0.5469003319740295,
+       "archetypes-3-2b9c29bf": 0.7499032616615295,
+       "archetypes-3-3f0f4bf3": 1.2363139390945435,
+       "archetypes-3-2fa7f1e4": 0.8884161710739136,
+       "archetypes-3-53729b90": 0.8271503448486328,
+       "archetypes-4-a7f600f6": 0.9887193441390991,
+       "archetypes-4-6467fb2f": 0.5866228342056274,
+       "archetypes-4-a757369b": 1.0000749826431274,
+       "archetypes-4-a7e412a3": 0.6834264397621155,
+       "archetypes-4-4297ef6f": 1.0192408561706543,
+       "archetypes-4-00160132": 0.7401745915412903,
+       "archetypes-4-73a5f358": 0.7376084923744202,
+       "archetypes-4-76f24d23": 0.8591170310974121,
+       "archetypes-4-4db72eb9": 0.8821777105331421,
+       "archetypes-4-bec0d28d": 0.5789440274238586,
+       "archetypes-5-cd10edbf": 1.1062976121902466,
+       "archetypes-5-b13706a6": 0.6777589917182922,
+       "archetypes-5-6acbdfc7": 0.9612322449684143,
+       "archetypes-5-518e8a51": 0.8774466514587402,
+       "archetypes-5-3b333c32": 0.8221583366394043,
+       "archetypes-5-c1d1c59e": 0.6227880120277405,
+       "archetypes-5-4f125d60": 0.741894006729126,
+       "archetypes-5-15537b9c": 0.6284869909286499,
+       "archetypes-5-91b09177": 0.985614001750946,
+       "archetypes-5-43d0f1fc": 0.6637937426567078,
+       "archetypes-6-71a34eda": 0.7588441371917725,
+       "archetypes-6-62b6b1e6": 0.7114627957344055,
+       "archetypes-6-a4f96ead": 0.7437789440155029,
+       "archetypes-6-43c03eef": 0.7274066209793091,
+       "archetypes-6-244e476f": 0.6594387292861938,
+       "archetypes-6-4010b448": 1.1161730289459229,
+       "archetypes-6-0c645ab2": 0.7820499539375305,
+       "archetypes-6-63c81c78": 1.2598246335983276,
+       "archetypes-6-4148e0a9": 0.9150719046592712,
+       "archetypes-6-924b91b5": 0.6140497922897339,
+       "archetypes-7-e3d3fb51": 0.6371915936470032,
+       "archetypes-7-1d082e34": 0.7904861569404602,
+       "archetypes-7-88fe4fea": 1.1854581832885742,
+       "archetypes-7-3ff1d54f": 0.5574729442596436,
+       "archetypes-7-ce5b490a": 0.7263023853302002,
+       "archetypes-7-9ee2d283": 0.8197518587112427,
+       "archetypes-7-87337818": 0.8659944534301758,
+       "archetypes-7-e4d9ae81": 1.0328142642974854,
+       "archetypes-7-6feba48a": 0.7143116593360901,
+       "archetypes-7-40cce718": 0.7519556879997253
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.943975031375885
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.6586057543754578
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6421923637390137
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6465863585472107
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": 4.962562798027648e-06,
+       "lower": -0.0013747477074128789,
+       "upper": 0.0013846728330089342,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.8163052394986152,
+       "lower": 0.8003355074557752,
+       "upper": 0.8322749715414552,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.004029347644545093,
+       "lower": -0.007173555219394761,
+       "upper": -0.0008851400696954248,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4991480910549449,
+      "ece": 0.029777814134271746,
+      "by_player": {
+       "archetypes-0-509322a2": 1.0914568901062012,
+       "archetypes-0-20c735dd": 0.5996168255805969,
+       "archetypes-0-574c1bc1": 0.7348790168762207,
+       "archetypes-0-828e9900": 0.8536505699157715,
+       "archetypes-0-827fca54": 0.7770560383796692,
+       "archetypes-0-6ef95975": 0.6673528552055359,
+       "archetypes-0-1be79a98": 0.7261301875114441,
+       "archetypes-0-3cd92b28": 1.1662274599075317,
+       "archetypes-0-8a18591e": 0.7593178749084473,
+       "archetypes-0-f0117fd3": 0.877531111240387,
+       "archetypes-1-52405e66": 0.7955324649810791,
+       "archetypes-1-0f2dcc30": 0.9423384070396423,
+       "archetypes-1-da374e3e": 0.8158764839172363,
+       "archetypes-1-b8d5a365": 0.8211660981178284,
+       "archetypes-1-a3d8bb02": 0.6402369141578674,
+       "archetypes-1-8176a3c5": 0.6418247222900391,
+       "archetypes-1-d8d63c23": 0.6843054890632629,
+       "archetypes-1-c1be8b92": 0.8831894993782043,
+       "archetypes-1-56bed59d": 0.847300112247467,
+       "archetypes-1-04142dbf": 0.8938056230545044,
+       "archetypes-2-5c2946d5": 0.7710001468658447,
+       "archetypes-2-3a45b4ae": 0.7572742104530334,
+       "archetypes-2-33c47df3": 0.7123811841011047,
+       "archetypes-2-63b99f03": 0.8904476761817932,
+       "archetypes-2-e8660b03": 0.7446020245552063,
+       "archetypes-2-727e4b0a": 0.8394755125045776,
+       "archetypes-2-5da10a2e": 0.9490528106689453,
+       "archetypes-2-7cc0a2fd": 0.7757383584976196,
+       "archetypes-2-707ba1cc": 0.8636103868484497,
+       "archetypes-2-927b1941": 0.735145092010498,
+       "archetypes-3-0a3605f6": 1.0417892932891846,
+       "archetypes-3-7f56d88d": 0.8988657593727112,
+       "archetypes-3-64657341": 0.7805171012878418,
+       "archetypes-3-85969827": 0.6696318984031677,
+       "archetypes-3-8acde443": 0.9045595526695251,
+       "archetypes-3-19fcd21c": 0.5441411137580872,
+       "archetypes-3-2b9c29bf": 0.762238085269928,
+       "archetypes-3-3f0f4bf3": 1.2397745847702026,
+       "archetypes-3-2fa7f1e4": 0.8869752287864685,
+       "archetypes-3-53729b90": 0.827375590801239,
+       "archetypes-4-a7f600f6": 0.9819090366363525,
+       "archetypes-4-6467fb2f": 0.5839589238166809,
+       "archetypes-4-a757369b": 0.9981598854064941,
+       "archetypes-4-a7e412a3": 0.6858131885528564,
+       "archetypes-4-4297ef6f": 1.0125269889831543,
+       "archetypes-4-00160132": 0.7436466813087463,
+       "archetypes-4-73a5f358": 0.7291877269744873,
+       "archetypes-4-76f24d23": 0.8647024035453796,
+       "archetypes-4-4db72eb9": 0.8809864521026611,
+       "archetypes-4-bec0d28d": 0.5772335529327393,
+       "archetypes-5-cd10edbf": 1.102885365486145,
+       "archetypes-5-b13706a6": 0.6819803714752197,
+       "archetypes-5-6acbdfc7": 0.9567227363586426,
+       "archetypes-5-518e8a51": 0.8789882063865662,
+       "archetypes-5-3b333c32": 0.8279364705085754,
+       "archetypes-5-c1d1c59e": 0.6241138577461243,
+       "archetypes-5-4f125d60": 0.739709198474884,
+       "archetypes-5-15537b9c": 0.6389068365097046,
+       "archetypes-5-91b09177": 0.9853213429450989,
+       "archetypes-5-43d0f1fc": 0.6649349927902222,
+       "archetypes-6-71a34eda": 0.7641523480415344,
+       "archetypes-6-62b6b1e6": 0.7013280391693115,
+       "archetypes-6-a4f96ead": 0.740889847278595,
+       "archetypes-6-43c03eef": 0.726290762424469,
+       "archetypes-6-244e476f": 0.6585045456886292,
+       "archetypes-6-4010b448": 1.121539831161499,
+       "archetypes-6-0c645ab2": 0.765731930732727,
+       "archetypes-6-63c81c78": 1.2631484270095825,
+       "archetypes-6-4148e0a9": 0.9182605743408203,
+       "archetypes-6-924b91b5": 0.6147639155387878,
+       "archetypes-7-e3d3fb51": 0.6348066926002502,
+       "archetypes-7-1d082e34": 0.7802693843841553,
+       "archetypes-7-88fe4fea": 1.1832393407821655,
+       "archetypes-7-3ff1d54f": 0.5492457747459412,
+       "archetypes-7-ce5b490a": 0.7287082076072693,
+       "archetypes-7-9ee2d283": 0.8206559419631958,
+       "archetypes-7-87337818": 0.8602463006973267,
+       "archetypes-7-e4d9ae81": 1.0343523025512695,
+       "archetypes-7-6feba48a": 0.7168530225753784,
+       "archetypes-7-40cce718": 0.7484174966812134
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.9430964589118958
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.6595534682273865
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6477600336074829
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6503340005874634
+       }
+      }
+     },
+     "mlp_half": {
+      "loss": {
+       "estimate": 0.8169052705168725,
+       "lower": 0.8013999382558666,
+       "upper": 0.8324106027778783,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.004629371016189913,
+       "lower": -0.007665389143208113,
+       "upper": -0.0015933528891717138,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.5029544995208992,
+      "ece": 0.040100876030380414,
+      "by_player": {
+       "archetypes-0-509322a2": 1.102967619895935,
+       "archetypes-0-20c735dd": 0.5974922776222229,
+       "archetypes-0-574c1bc1": 0.7338327765464783,
+       "archetypes-0-828e9900": 0.8307450413703918,
+       "archetypes-0-827fca54": 0.777670681476593,
+       "archetypes-0-6ef95975": 0.668530285358429,
+       "archetypes-0-1be79a98": 0.7158102989196777,
+       "archetypes-0-3cd92b28": 1.1864559650421143,
+       "archetypes-0-8a18591e": 0.7308793663978577,
+       "archetypes-0-f0117fd3": 0.879700779914856,
+       "archetypes-1-52405e66": 0.8188841938972473,
+       "archetypes-1-0f2dcc30": 0.9554622173309326,
+       "archetypes-1-da374e3e": 0.798466145992279,
+       "archetypes-1-b8d5a365": 0.8247396945953369,
+       "archetypes-1-a3d8bb02": 0.6132550239562988,
+       "archetypes-1-8176a3c5": 0.6492200493812561,
+       "archetypes-1-d8d63c23": 0.7165314555168152,
+       "archetypes-1-c1be8b92": 0.8736410140991211,
+       "archetypes-1-56bed59d": 0.8768540024757385,
+       "archetypes-1-04142dbf": 0.8966435790061951,
+       "archetypes-2-5c2946d5": 0.7448030710220337,
+       "archetypes-2-3a45b4ae": 0.7840161323547363,
+       "archetypes-2-33c47df3": 0.662501871585846,
+       "archetypes-2-63b99f03": 0.8954334855079651,
+       "archetypes-2-e8660b03": 0.7330767512321472,
+       "archetypes-2-727e4b0a": 0.8151652216911316,
+       "archetypes-2-5da10a2e": 0.9536012411117554,
+       "archetypes-2-7cc0a2fd": 0.7603192329406738,
+       "archetypes-2-707ba1cc": 0.8943685293197632,
+       "archetypes-2-927b1941": 0.7778950929641724,
+       "archetypes-3-0a3605f6": 1.0434291362762451,
+       "archetypes-3-7f56d88d": 0.8920060992240906,
+       "archetypes-3-64657341": 0.7783654928207397,
+       "archetypes-3-85969827": 0.6776098012924194,
+       "archetypes-3-8acde443": 0.8933150768280029,
+       "archetypes-3-19fcd21c": 0.5452744960784912,
+       "archetypes-3-2b9c29bf": 0.7858405709266663,
+       "archetypes-3-3f0f4bf3": 1.2456077337265015,
+       "archetypes-3-2fa7f1e4": 0.9007523655891418,
+       "archetypes-3-53729b90": 0.8145857453346252,
+       "archetypes-4-a7f600f6": 1.0079610347747803,
+       "archetypes-4-6467fb2f": 0.5630791187286377,
+       "archetypes-4-a757369b": 1.0127413272857666,
+       "archetypes-4-a7e412a3": 0.7025589942932129,
+       "archetypes-4-4297ef6f": 1.019619107246399,
+       "archetypes-4-00160132": 0.7750816941261292,
+       "archetypes-4-73a5f358": 0.7188813090324402,
+       "archetypes-4-76f24d23": 0.8163946866989136,
+       "archetypes-4-4db72eb9": 0.8620619177818298,
+       "archetypes-4-bec0d28d": 0.5610248446464539,
+       "archetypes-5-cd10edbf": 1.1063854694366455,
+       "archetypes-5-b13706a6": 0.6694613695144653,
+       "archetypes-5-6acbdfc7": 0.9534720182418823,
+       "archetypes-5-518e8a51": 0.8838343024253845,
+       "archetypes-5-3b333c32": 0.841780960559845,
+       "archetypes-5-c1d1c59e": 0.5931952595710754,
+       "archetypes-5-4f125d60": 0.7235406041145325,
+       "archetypes-5-15537b9c": 0.6620771884918213,
+       "archetypes-5-91b09177": 0.9870913624763489,
+       "archetypes-5-43d0f1fc": 0.656956672668457,
+       "archetypes-6-71a34eda": 0.7804995179176331,
+       "archetypes-6-62b6b1e6": 0.6783310770988464,
+       "archetypes-6-a4f96ead": 0.7548941373825073,
+       "archetypes-6-43c03eef": 0.6861160397529602,
+       "archetypes-6-244e476f": 0.6455524563789368,
+       "archetypes-6-4010b448": 1.1276277303695679,
+       "archetypes-6-0c645ab2": 0.7518134117126465,
+       "archetypes-6-63c81c78": 1.2970051765441895,
+       "archetypes-6-4148e0a9": 0.8956484794616699,
+       "archetypes-6-924b91b5": 0.6093208193778992,
+       "archetypes-7-e3d3fb51": 0.6390001177787781,
+       "archetypes-7-1d082e34": 0.7813022136688232,
+       "archetypes-7-88fe4fea": 1.2293871641159058,
+       "archetypes-7-3ff1d54f": 0.5475142598152161,
+       "archetypes-7-ce5b490a": 0.7278864979743958,
+       "archetypes-7-9ee2d283": 0.832517683506012,
+       "archetypes-7-87337818": 0.8771706819534302,
+       "archetypes-7-e4d9ae81": 1.0578720569610596,
+       "archetypes-7-6feba48a": 0.7432683110237122,
+       "archetypes-7-40cce718": 0.7267449498176575
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.9457277655601501
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.660709798336029
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6593672037124634
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.665432870388031
+       }
+      }
+     }
+    }
+   },
+   "30": {
+    "decisions": 12468,
+    "players": 80,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.7044859975480816,
+       "lower": 0.6925267859351809,
+       "upper": 0.7164452091609823,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.42255364206331353,
+      "ece": 0.01702227339681946,
+      "by_player": {
+       "archetypes-0-509322a2": 0.9300535613484198,
+       "archetypes-0-20c735dd": 0.5430647997881519,
+       "archetypes-0-574c1bc1": 0.698859394122105,
+       "archetypes-0-828e9900": 0.8022796443906877,
+       "archetypes-0-827fca54": 0.7554452154476508,
+       "archetypes-0-6ef95975": 0.5016971544805189,
+       "archetypes-0-1be79a98": 0.5684841513371748,
+       "archetypes-0-3cd92b28": 1.0143297842054888,
+       "archetypes-0-8a18591e": 0.5133955327845439,
+       "archetypes-0-f0117fd3": 0.8449881115399037,
+       "archetypes-1-52405e66": 0.6226902283153248,
+       "archetypes-1-0f2dcc30": 0.701363672659246,
+       "archetypes-1-da374e3e": 0.7626511310206235,
+       "archetypes-1-b8d5a365": 0.8244848505675357,
+       "archetypes-1-a3d8bb02": 0.5100054230996773,
+       "archetypes-1-8176a3c5": 0.6458978083928023,
+       "archetypes-1-d8d63c23": 0.5276204813439581,
+       "archetypes-1-c1be8b92": 0.8373167189906551,
+       "archetypes-1-56bed59d": 0.7266397772237486,
+       "archetypes-1-04142dbf": 0.8856033511256941,
+       "archetypes-2-5c2946d5": 0.6938788980482778,
+       "archetypes-2-3a45b4ae": 0.6964233708318293,
+       "archetypes-2-33c47df3": 0.47833501371438003,
+       "archetypes-2-63b99f03": 0.8132709356306873,
+       "archetypes-2-e8660b03": 0.6409576192537837,
+       "archetypes-2-727e4b0a": 0.8946166284392378,
+       "archetypes-2-5da10a2e": 0.8095084545677415,
+       "archetypes-2-7cc0a2fd": 0.7098243744074569,
+       "archetypes-2-707ba1cc": 0.7526253692739456,
+       "archetypes-2-927b1941": 0.5958864010132057,
+       "archetypes-3-0a3605f6": 0.7534352794752084,
+       "archetypes-3-7f56d88d": 0.8832721039585607,
+       "archetypes-3-64657341": 0.7015913250435365,
+       "archetypes-3-85969827": 0.6391752266295329,
+       "archetypes-3-8acde443": 0.8003442623110072,
+       "archetypes-3-19fcd21c": 0.40138782287810115,
+       "archetypes-3-2b9c29bf": 0.6510783099249574,
+       "archetypes-3-3f0f4bf3": 0.8734670859133035,
+       "archetypes-3-2fa7f1e4": 0.7039912654272155,
+       "archetypes-3-53729b90": 0.7375782881072022,
+       "archetypes-4-a7f600f6": 0.8160514677836869,
+       "archetypes-4-6467fb2f": 0.5898177254468118,
+       "archetypes-4-a757369b": 0.7014728349595544,
+       "archetypes-4-a7e412a3": 0.398245387499945,
+       "archetypes-4-4297ef6f": 0.8888591732095878,
+       "archetypes-4-00160132": 0.7382351095105484,
+       "archetypes-4-73a5f358": 0.703268352068683,
+       "archetypes-4-76f24d23": 0.8241399933111704,
+       "archetypes-4-4db72eb9": 0.8729015118759235,
+       "archetypes-4-bec0d28d": 0.467667970733103,
+       "archetypes-5-cd10edbf": 0.8490717654115205,
+       "archetypes-5-b13706a6": 0.6560488029568267,
+       "archetypes-5-6acbdfc7": 0.9178587696126175,
+       "archetypes-5-518e8a51": 0.8579138137789407,
+       "archetypes-5-3b333c32": 0.797395683969528,
+       "archetypes-5-c1d1c59e": 0.47948631810409004,
+       "archetypes-5-4f125d60": 0.7607759457854183,
+       "archetypes-5-15537b9c": 0.4881432679481323,
+       "archetypes-5-91b09177": 0.7424073195620596,
+       "archetypes-5-43d0f1fc": 0.6472248307520131,
+       "archetypes-6-71a34eda": 0.5841969516149526,
+       "archetypes-6-62b6b1e6": 0.6042758351425463,
+       "archetypes-6-a4f96ead": 0.7508122927608363,
+       "archetypes-6-43c03eef": 0.5217247370402865,
+       "archetypes-6-244e476f": 0.48201805513632345,
+       "archetypes-6-4010b448": 0.877286392275157,
+       "archetypes-6-0c645ab2": 0.7785390902055495,
+       "archetypes-6-63c81c78": 0.8477502859382351,
+       "archetypes-6-4148e0a9": 0.9293327264360783,
+       "archetypes-6-924b91b5": 0.5808919156778963,
+       "archetypes-7-e3d3fb51": 0.5031551664725568,
+       "archetypes-7-1d082e34": 0.6835954830181877,
+       "archetypes-7-88fe4fea": 0.8521264130162081,
+       "archetypes-7-3ff1d54f": 0.37040902029729916,
+       "archetypes-7-ce5b490a": 0.6402829673429893,
+       "archetypes-7-9ee2d283": 0.7762681230330043,
+       "archetypes-7-87337818": 0.8813569711376943,
+       "archetypes-7-e4d9ae81": 0.7857675145780586,
+       "archetypes-7-6feba48a": 0.5888073215929974,
+       "archetypes-7-40cce718": 0.6757776698164283
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7638576025880551
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.6090338007193004
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6063472948258275
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.611548739761895
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.6983344800770284,
+       "lower": 0.6873237914577387,
+       "upper": 0.709345168696318,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.006151511658714661,
+       "lower": -0.0016922203154654692,
+       "upper": 0.013995243632894791,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.41840694785010585,
+      "ece": 0.021135055604350486,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8492510318756104,
+       "archetypes-0-20c735dd": 0.5423493981361389,
+       "archetypes-0-574c1bc1": 0.695637047290802,
+       "archetypes-0-828e9900": 0.7944128513336182,
+       "archetypes-0-827fca54": 0.796987771987915,
+       "archetypes-0-6ef95975": 0.4693712592124939,
+       "archetypes-0-1be79a98": 0.56654292345047,
+       "archetypes-0-3cd92b28": 0.9921904802322388,
+       "archetypes-0-8a18591e": 0.5259640216827393,
+       "archetypes-0-f0117fd3": 0.8631547093391418,
+       "archetypes-1-52405e66": 0.6125478744506836,
+       "archetypes-1-0f2dcc30": 0.7003569006919861,
+       "archetypes-1-da374e3e": 0.7415992021560669,
+       "archetypes-1-b8d5a365": 0.778566300868988,
+       "archetypes-1-a3d8bb02": 0.520453929901123,
+       "archetypes-1-8176a3c5": 0.6367902755737305,
+       "archetypes-1-d8d63c23": 0.5286943316459656,
+       "archetypes-1-c1be8b92": 0.845737636089325,
+       "archetypes-1-56bed59d": 0.7968646883964539,
+       "archetypes-1-04142dbf": 0.86244797706604,
+       "archetypes-2-5c2946d5": 0.682886004447937,
+       "archetypes-2-3a45b4ae": 0.6878361701965332,
+       "archetypes-2-33c47df3": 0.4897409975528717,
+       "archetypes-2-63b99f03": 0.8321654200553894,
+       "archetypes-2-e8660b03": 0.6328223347663879,
+       "archetypes-2-727e4b0a": 0.8907540440559387,
+       "archetypes-2-5da10a2e": 0.7826767563819885,
+       "archetypes-2-7cc0a2fd": 0.6999523639678955,
+       "archetypes-2-707ba1cc": 0.7583603858947754,
+       "archetypes-2-927b1941": 0.575943112373352,
+       "archetypes-3-0a3605f6": 0.7713642120361328,
+       "archetypes-3-7f56d88d": 0.8408013582229614,
+       "archetypes-3-64657341": 0.7005714774131775,
+       "archetypes-3-85969827": 0.6475009322166443,
+       "archetypes-3-8acde443": 0.8498143553733826,
+       "archetypes-3-19fcd21c": 0.3818551301956177,
+       "archetypes-3-2b9c29bf": 0.6185856461524963,
+       "archetypes-3-3f0f4bf3": 0.8949083685874939,
+       "archetypes-3-2fa7f1e4": 0.7034525275230408,
+       "archetypes-3-53729b90": 0.7624961137771606,
+       "archetypes-4-a7f600f6": 0.8202398419380188,
+       "archetypes-4-6467fb2f": 0.5297387838363647,
+       "archetypes-4-a757369b": 0.6775394082069397,
+       "archetypes-4-a7e412a3": 0.3580628037452698,
+       "archetypes-4-4297ef6f": 0.8966619968414307,
+       "archetypes-4-00160132": 0.667998731136322,
+       "archetypes-4-73a5f358": 0.7188360691070557,
+       "archetypes-4-76f24d23": 0.8214228749275208,
+       "archetypes-4-4db72eb9": 0.824161171913147,
+       "archetypes-4-bec0d28d": 0.47841405868530273,
+       "archetypes-5-cd10edbf": 0.848182201385498,
+       "archetypes-5-b13706a6": 0.6560781598091125,
+       "archetypes-5-6acbdfc7": 0.933375895023346,
+       "archetypes-5-518e8a51": 0.6988086700439453,
+       "archetypes-5-3b333c32": 0.7957496047019958,
+       "archetypes-5-c1d1c59e": 0.4902174770832062,
+       "archetypes-5-4f125d60": 0.7589933276176453,
+       "archetypes-5-15537b9c": 0.4842682480812073,
+       "archetypes-5-91b09177": 0.7288375496864319,
+       "archetypes-5-43d0f1fc": 0.6133161187171936,
+       "archetypes-6-71a34eda": 0.6040424108505249,
+       "archetypes-6-62b6b1e6": 0.6165950894355774,
+       "archetypes-6-a4f96ead": 0.7147004008293152,
+       "archetypes-6-43c03eef": 0.5356736183166504,
+       "archetypes-6-244e476f": 0.5034728050231934,
+       "archetypes-6-4010b448": 0.749305009841919,
+       "archetypes-6-0c645ab2": 0.773223876953125,
+       "archetypes-6-63c81c78": 0.858259916305542,
+       "archetypes-6-4148e0a9": 0.9748621582984924,
+       "archetypes-6-924b91b5": 0.600207507610321,
+       "archetypes-7-e3d3fb51": 0.48750966787338257,
+       "archetypes-7-1d082e34": 0.740395188331604,
+       "archetypes-7-88fe4fea": 0.8707429766654968,
+       "archetypes-7-3ff1d54f": 0.42777901887893677,
+       "archetypes-7-ce5b490a": 0.6212327480316162,
+       "archetypes-7-9ee2d283": 0.772599458694458,
+       "archetypes-7-87337818": 0.8818336129188538,
+       "archetypes-7-e4d9ae81": 0.7564655542373657,
+       "archetypes-7-6feba48a": 0.5886268019676208,
+       "archetypes-7-40cce718": 0.6639192700386047
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7609360218048096
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5943825840950012
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.5926142334938049
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6081929802894592
+       }
+      },
+      "gain_vs_half": {
+       "estimate": 0.00595546372460376,
+       "lower": 0.002000081288937014,
+       "upper": 0.009910846160270506,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.6968995906412601,
+       "lower": 0.6843786992034482,
+       "upper": 0.7094204820790719,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.007586418631363382,
+       "lower": -0.00033471360861815017,
+       "upper": 0.015507550871344915,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.41785635930836046,
+      "ece": 0.01340293869457451,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8449041247367859,
+       "archetypes-0-20c735dd": 0.5414055585861206,
+       "archetypes-0-574c1bc1": 0.7024279236793518,
+       "archetypes-0-828e9900": 0.7926713824272156,
+       "archetypes-0-827fca54": 0.7940355539321899,
+       "archetypes-0-6ef95975": 0.47135603427886963,
+       "archetypes-0-1be79a98": 0.5599891543388367,
+       "archetypes-0-3cd92b28": 0.9939163327217102,
+       "archetypes-0-8a18591e": 0.5315973162651062,
+       "archetypes-0-f0117fd3": 0.8655425906181335,
+       "archetypes-1-52405e66": 0.6133682727813721,
+       "archetypes-1-0f2dcc30": 0.6970235705375671,
+       "archetypes-1-da374e3e": 0.752036452293396,
+       "archetypes-1-b8d5a365": 0.7720105648040771,
+       "archetypes-1-a3d8bb02": 0.5110955834388733,
+       "archetypes-1-8176a3c5": 0.6349296569824219,
+       "archetypes-1-d8d63c23": 0.5269785523414612,
+       "archetypes-1-c1be8b92": 0.8330446481704712,
+       "archetypes-1-56bed59d": 0.7830024361610413,
+       "archetypes-1-04142dbf": 0.8537979125976562,
+       "archetypes-2-5c2946d5": 0.678748369216919,
+       "archetypes-2-3a45b4ae": 0.6856781840324402,
+       "archetypes-2-33c47df3": 0.47661617398262024,
+       "archetypes-2-63b99f03": 0.824011504650116,
+       "archetypes-2-e8660b03": 0.6424462795257568,
+       "archetypes-2-727e4b0a": 0.8975304365158081,
+       "archetypes-2-5da10a2e": 0.783200740814209,
+       "archetypes-2-7cc0a2fd": 0.7006528377532959,
+       "archetypes-2-707ba1cc": 0.7588227987289429,
+       "archetypes-2-927b1941": 0.5774636268615723,
+       "archetypes-3-0a3605f6": 0.770534873008728,
+       "archetypes-3-7f56d88d": 0.8420387506484985,
+       "archetypes-3-64657341": 0.7060792446136475,
+       "archetypes-3-85969827": 0.6444395780563354,
+       "archetypes-3-8acde443": 0.8753151893615723,
+       "archetypes-3-19fcd21c": 0.3787253201007843,
+       "archetypes-3-2b9c29bf": 0.6117184162139893,
+       "archetypes-3-3f0f4bf3": 0.9403761029243469,
+       "archetypes-3-2fa7f1e4": 0.7125046849250793,
+       "archetypes-3-53729b90": 0.731681764125824,
+       "archetypes-4-a7f600f6": 0.7846940159797668,
+       "archetypes-4-6467fb2f": 0.5384330749511719,
+       "archetypes-4-a757369b": 0.6893638968467712,
+       "archetypes-4-a7e412a3": 0.3506333529949188,
+       "archetypes-4-4297ef6f": 0.8913362622261047,
+       "archetypes-4-00160132": 0.6686820387840271,
+       "archetypes-4-73a5f358": 0.706926167011261,
+       "archetypes-4-76f24d23": 0.8259096741676331,
+       "archetypes-4-4db72eb9": 0.8730730414390564,
+       "archetypes-4-bec0d28d": 0.4669315814971924,
+       "archetypes-5-cd10edbf": 0.8697139620780945,
+       "archetypes-5-b13706a6": 0.6413457989692688,
+       "archetypes-5-6acbdfc7": 0.917553722858429,
+       "archetypes-5-518e8a51": 0.7069071531295776,
+       "archetypes-5-3b333c32": 0.787543535232544,
+       "archetypes-5-c1d1c59e": 0.4624484181404114,
+       "archetypes-5-4f125d60": 0.7839387655258179,
+       "archetypes-5-15537b9c": 0.4791046380996704,
+       "archetypes-5-91b09177": 0.722858726978302,
+       "archetypes-5-43d0f1fc": 0.6158092021942139,
+       "archetypes-6-71a34eda": 0.5953042507171631,
+       "archetypes-6-62b6b1e6": 0.5951128005981445,
+       "archetypes-6-a4f96ead": 0.7169123888015747,
+       "archetypes-6-43c03eef": 0.5302598476409912,
+       "archetypes-6-244e476f": 0.5067955255508423,
+       "archetypes-6-4010b448": 0.7558186054229736,
+       "archetypes-6-0c645ab2": 0.7752936482429504,
+       "archetypes-6-63c81c78": 0.8576887845993042,
+       "archetypes-6-4148e0a9": 0.9549447298049927,
+       "archetypes-6-924b91b5": 0.5991796851158142,
+       "archetypes-7-e3d3fb51": 0.48833417892456055,
+       "archetypes-7-1d082e34": 0.7408097982406616,
+       "archetypes-7-88fe4fea": 0.8521793484687805,
+       "archetypes-7-3ff1d54f": 0.4060521423816681,
+       "archetypes-7-ce5b490a": 0.6142612099647522,
+       "archetypes-7-9ee2d283": 0.76579749584198,
+       "archetypes-7-87337818": 0.8890924453735352,
+       "archetypes-7-e4d9ae81": 0.7712911367416382,
+       "archetypes-7-6feba48a": 0.578324019908905,
+       "archetypes-7-40cce718": 0.6615896821022034
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7610467672348022
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5928338170051575
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.5917606949806213
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6033772230148315
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": 0.001471790064374545,
+       "lower": -0.00025823878808134914,
+       "upper": 0.003201818916830439,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.6983713634312152,
+       "lower": 0.6844513692955808,
+       "upper": 0.7122913575668496,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.006114628652800567,
+       "lower": -0.0027721655419887655,
+       "upper": 0.015001422847589898,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4188223665200021,
+      "ece": 0.01464914048391157,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8524307012557983,
+       "archetypes-0-20c735dd": 0.5495612025260925,
+       "archetypes-0-574c1bc1": 0.7001960277557373,
+       "archetypes-0-828e9900": 0.7781893610954285,
+       "archetypes-0-827fca54": 0.7999874353408813,
+       "archetypes-0-6ef95975": 0.4795277714729309,
+       "archetypes-0-1be79a98": 0.5571061968803406,
+       "archetypes-0-3cd92b28": 0.9933640956878662,
+       "archetypes-0-8a18591e": 0.5353858470916748,
+       "archetypes-0-f0117fd3": 0.8733008503913879,
+       "archetypes-1-52405e66": 0.614162266254425,
+       "archetypes-1-0f2dcc30": 0.7048590779304504,
+       "archetypes-1-da374e3e": 0.7466798424720764,
+       "archetypes-1-b8d5a365": 0.7761557102203369,
+       "archetypes-1-a3d8bb02": 0.5154818892478943,
+       "archetypes-1-8176a3c5": 0.6319460272789001,
+       "archetypes-1-d8d63c23": 0.5255405902862549,
+       "archetypes-1-c1be8b92": 0.8525140285491943,
+       "archetypes-1-56bed59d": 0.7806052565574646,
+       "archetypes-1-04142dbf": 0.8615883588790894,
+       "archetypes-2-5c2946d5": 0.6767066717147827,
+       "archetypes-2-3a45b4ae": 0.6872565746307373,
+       "archetypes-2-33c47df3": 0.4773115813732147,
+       "archetypes-2-63b99f03": 0.8205831050872803,
+       "archetypes-2-e8660b03": 0.638706624507904,
+       "archetypes-2-727e4b0a": 0.9071319103240967,
+       "archetypes-2-5da10a2e": 0.7807748317718506,
+       "archetypes-2-7cc0a2fd": 0.7006756067276001,
+       "archetypes-2-707ba1cc": 0.756885290145874,
+       "archetypes-2-927b1941": 0.5768820643424988,
+       "archetypes-3-0a3605f6": 0.7897274494171143,
+       "archetypes-3-7f56d88d": 0.8450574278831482,
+       "archetypes-3-64657341": 0.703546941280365,
+       "archetypes-3-85969827": 0.6548072695732117,
+       "archetypes-3-8acde443": 0.883642315864563,
+       "archetypes-3-19fcd21c": 0.38410502672195435,
+       "archetypes-3-2b9c29bf": 0.6200723052024841,
+       "archetypes-3-3f0f4bf3": 0.9341076016426086,
+       "archetypes-3-2fa7f1e4": 0.7142603397369385,
+       "archetypes-3-53729b90": 0.7352526783943176,
+       "archetypes-4-a7f600f6": 0.7904290556907654,
+       "archetypes-4-6467fb2f": 0.5424096584320068,
+       "archetypes-4-a757369b": 0.6888241767883301,
+       "archetypes-4-a7e412a3": 0.34820911288261414,
+       "archetypes-4-4297ef6f": 0.8939670324325562,
+       "archetypes-4-00160132": 0.6667918562889099,
+       "archetypes-4-73a5f358": 0.7048048377037048,
+       "archetypes-4-76f24d23": 0.8247654438018799,
+       "archetypes-4-4db72eb9": 0.8624419569969177,
+       "archetypes-4-bec0d28d": 0.4642994999885559,
+       "archetypes-5-cd10edbf": 0.8701539635658264,
+       "archetypes-5-b13706a6": 0.6466354131698608,
+       "archetypes-5-6acbdfc7": 0.9185479879379272,
+       "archetypes-5-518e8a51": 0.7164297103881836,
+       "archetypes-5-3b333c32": 0.7897167801856995,
+       "archetypes-5-c1d1c59e": 0.457983136177063,
+       "archetypes-5-4f125d60": 0.7648428082466125,
+       "archetypes-5-15537b9c": 0.4796486794948578,
+       "archetypes-5-91b09177": 0.734540581703186,
+       "archetypes-5-43d0f1fc": 0.6216713786125183,
+       "archetypes-6-71a34eda": 0.5978000164031982,
+       "archetypes-6-62b6b1e6": 0.5951678156852722,
+       "archetypes-6-a4f96ead": 0.7186974883079529,
+       "archetypes-6-43c03eef": 0.5428302884101868,
+       "archetypes-6-244e476f": 0.5069408416748047,
+       "archetypes-6-4010b448": 0.7673689723014832,
+       "archetypes-6-0c645ab2": 0.767071545124054,
+       "archetypes-6-63c81c78": 0.8560875654220581,
+       "archetypes-6-4148e0a9": 0.961819052696228,
+       "archetypes-6-924b91b5": 0.5915722250938416,
+       "archetypes-7-e3d3fb51": 0.48927873373031616,
+       "archetypes-7-1d082e34": 0.7210769653320312,
+       "archetypes-7-88fe4fea": 0.8703662157058716,
+       "archetypes-7-3ff1d54f": 0.41149064898490906,
+       "archetypes-7-ce5b490a": 0.6177642941474915,
+       "archetypes-7-9ee2d283": 0.7603104114532471,
+       "archetypes-7-87337818": 0.8831111788749695,
+       "archetypes-7-e4d9ae81": 0.7638996243476868,
+       "archetypes-7-6feba48a": 0.5794042944908142,
+       "archetypes-7-40cce718": 0.6644616723060608
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7610860466957092
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5959360003471375
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.5952374935150146
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6076586842536926
+       }
+      }
+     },
+     "mlp_half": {
+      "loss": {
+       "estimate": 0.7042899422347546,
+       "lower": 0.6935596156284031,
+       "upper": 0.7150202688411061,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.00019604764717760228,
+       "lower": -0.009747165378610414,
+       "upper": 0.01013926067296562,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4232601080197241,
+      "ece": 0.015415526037324032,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8285080194473267,
+       "archetypes-0-20c735dd": 0.5357135534286499,
+       "archetypes-0-574c1bc1": 0.6982991099357605,
+       "archetypes-0-828e9900": 0.7930887937545776,
+       "archetypes-0-827fca54": 0.794573187828064,
+       "archetypes-0-6ef95975": 0.4925053119659424,
+       "archetypes-0-1be79a98": 0.5579210519790649,
+       "archetypes-0-3cd92b28": 1.0332913398742676,
+       "archetypes-0-8a18591e": 0.5134024620056152,
+       "archetypes-0-f0117fd3": 0.8698989748954773,
+       "archetypes-1-52405e66": 0.6352241039276123,
+       "archetypes-1-0f2dcc30": 0.7328048348426819,
+       "archetypes-1-da374e3e": 0.7258079648017883,
+       "archetypes-1-b8d5a365": 0.7928406000137329,
+       "archetypes-1-a3d8bb02": 0.5013502836227417,
+       "archetypes-1-8176a3c5": 0.6406148076057434,
+       "archetypes-1-d8d63c23": 0.5292780995368958,
+       "archetypes-1-c1be8b92": 0.82193523645401,
+       "archetypes-1-56bed59d": 0.773578941822052,
+       "archetypes-1-04142dbf": 0.8588840365409851,
+       "archetypes-2-5c2946d5": 0.6849231123924255,
+       "archetypes-2-3a45b4ae": 0.6761142015457153,
+       "archetypes-2-33c47df3": 0.4596715271472931,
+       "archetypes-2-63b99f03": 0.8518931269645691,
+       "archetypes-2-e8660b03": 0.6557481288909912,
+       "archetypes-2-727e4b0a": 0.8961092829704285,
+       "archetypes-2-5da10a2e": 0.797818660736084,
+       "archetypes-2-7cc0a2fd": 0.723457396030426,
+       "archetypes-2-707ba1cc": 0.7821436524391174,
+       "archetypes-2-927b1941": 0.6032117605209351,
+       "archetypes-3-0a3605f6": 0.7591885328292847,
+       "archetypes-3-7f56d88d": 0.8600128889083862,
+       "archetypes-3-64657341": 0.7220302820205688,
+       "archetypes-3-85969827": 0.6636967658996582,
+       "archetypes-3-8acde443": 0.8550935387611389,
+       "archetypes-3-19fcd21c": 0.38561689853668213,
+       "archetypes-3-2b9c29bf": 0.639423668384552,
+       "archetypes-3-3f0f4bf3": 0.9537547826766968,
+       "archetypes-3-2fa7f1e4": 0.686881959438324,
+       "archetypes-3-53729b90": 0.7433621883392334,
+       "archetypes-4-a7f600f6": 0.8465101718902588,
+       "archetypes-4-6467fb2f": 0.5328369140625,
+       "archetypes-4-a757369b": 0.6762701272964478,
+       "archetypes-4-a7e412a3": 0.36811575293540955,
+       "archetypes-4-4297ef6f": 0.9251124262809753,
+       "archetypes-4-00160132": 0.6822320222854614,
+       "archetypes-4-73a5f358": 0.7064982652664185,
+       "archetypes-4-76f24d23": 0.8043892979621887,
+       "archetypes-4-4db72eb9": 0.8514013886451721,
+       "archetypes-4-bec0d28d": 0.4645749032497406,
+       "archetypes-5-cd10edbf": 0.8714186549186707,
+       "archetypes-5-b13706a6": 0.6431937217712402,
+       "archetypes-5-6acbdfc7": 0.9503343105316162,
+       "archetypes-5-518e8a51": 0.6895450353622437,
+       "archetypes-5-3b333c32": 0.8061984181404114,
+       "archetypes-5-c1d1c59e": 0.48259681463241577,
+       "archetypes-5-4f125d60": 0.7317436337471008,
+       "archetypes-5-15537b9c": 0.4960312843322754,
+       "archetypes-5-91b09177": 0.751413881778717,
+       "archetypes-5-43d0f1fc": 0.6228415369987488,
+       "archetypes-6-71a34eda": 0.6372759938240051,
+       "archetypes-6-62b6b1e6": 0.5945818424224854,
+       "archetypes-6-a4f96ead": 0.7280657887458801,
+       "archetypes-6-43c03eef": 0.5315879583358765,
+       "archetypes-6-244e476f": 0.5035819411277771,
+       "archetypes-6-4010b448": 0.7653430104255676,
+       "archetypes-6-0c645ab2": 0.7940881848335266,
+       "archetypes-6-63c81c78": 0.870552659034729,
+       "archetypes-6-4148e0a9": 0.9525719285011292,
+       "archetypes-6-924b91b5": 0.5899593234062195,
+       "archetypes-7-e3d3fb51": 0.49409058690071106,
+       "archetypes-7-1d082e34": 0.7465764284133911,
+       "archetypes-7-88fe4fea": 0.9107509851455688,
+       "archetypes-7-3ff1d54f": 0.4284211993217468,
+       "archetypes-7-ce5b490a": 0.6211426258087158,
+       "archetypes-7-9ee2d283": 0.7840254306793213,
+       "archetypes-7-87337818": 0.9244741201400757,
+       "archetypes-7-e4d9ae81": 0.7942280173301697,
+       "archetypes-7-6feba48a": 0.5819582343101501,
+       "archetypes-7-40cce718": 0.6569874882698059
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7698161005973816
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.594179630279541
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6024602055549622
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6206319332122803
+       }
+      }
+     }
+    }
+   },
+   "100": {
+    "decisions": 12468,
+    "players": 80,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.691472013179087,
+       "lower": 0.6805530372455557,
+       "upper": 0.7023909891126183,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.41530884654196915,
+      "ece": 0.01704740895214195,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8537102215230854,
+       "archetypes-0-20c735dd": 0.514525703812043,
+       "archetypes-0-574c1bc1": 0.7120544234383553,
+       "archetypes-0-828e9900": 0.7945704375832136,
+       "archetypes-0-827fca54": 0.750151925781554,
+       "archetypes-0-6ef95975": 0.5016334846288146,
+       "archetypes-0-1be79a98": 0.5495088511664291,
+       "archetypes-0-3cd92b28": 0.9760821825359016,
+       "archetypes-0-8a18591e": 0.5080366126913427,
+       "archetypes-0-f0117fd3": 0.8252194994127291,
+       "archetypes-1-52405e66": 0.6020555826362635,
+       "archetypes-1-0f2dcc30": 0.7055612994762253,
+       "archetypes-1-da374e3e": 0.7490978645281765,
+       "archetypes-1-b8d5a365": 0.7877816024323193,
+       "archetypes-1-a3d8bb02": 0.5000631768255954,
+       "archetypes-1-8176a3c5": 0.6238034070230557,
+       "archetypes-1-d8d63c23": 0.5271646591897892,
+       "archetypes-1-c1be8b92": 0.8380933611829398,
+       "archetypes-1-56bed59d": 0.7270530271956825,
+       "archetypes-1-04142dbf": 0.8888422668255246,
+       "archetypes-2-5c2946d5": 0.7492328220202483,
+       "archetypes-2-3a45b4ae": 0.6873671551120826,
+       "archetypes-2-33c47df3": 0.44057345482764954,
+       "archetypes-2-63b99f03": 0.8195988995782902,
+       "archetypes-2-e8660b03": 0.652404764845251,
+       "archetypes-2-727e4b0a": 0.7643171284434316,
+       "archetypes-2-5da10a2e": 0.801173484426387,
+       "archetypes-2-7cc0a2fd": 0.6636097116933158,
+       "archetypes-2-707ba1cc": 0.7817937295909452,
+       "archetypes-2-927b1941": 0.5954260102278105,
+       "archetypes-3-0a3605f6": 0.7760902764402201,
+       "archetypes-3-7f56d88d": 0.8040402608373721,
+       "archetypes-3-64657341": 0.6987173164110649,
+       "archetypes-3-85969827": 0.6446601575008769,
+       "archetypes-3-8acde443": 0.8117600486348996,
+       "archetypes-3-19fcd21c": 0.4087526285147892,
+       "archetypes-3-2b9c29bf": 0.6148312101937421,
+       "archetypes-3-3f0f4bf3": 0.8787051593343825,
+       "archetypes-3-2fa7f1e4": 0.7103771179224174,
+       "archetypes-3-53729b90": 0.7332768692548095,
+       "archetypes-4-a7f600f6": 0.8012864722324338,
+       "archetypes-4-6467fb2f": 0.5490428958956707,
+       "archetypes-4-a757369b": 0.6999584786823934,
+       "archetypes-4-a7e412a3": 0.39077354402518016,
+       "archetypes-4-4297ef6f": 0.8941012615355703,
+       "archetypes-4-00160132": 0.6945577512285448,
+       "archetypes-4-73a5f358": 0.6995593798763756,
+       "archetypes-4-76f24d23": 0.7747408130946577,
+       "archetypes-4-4db72eb9": 0.9024917568668608,
+       "archetypes-4-bec0d28d": 0.4477091570583187,
+       "archetypes-5-cd10edbf": 0.8298709052195055,
+       "archetypes-5-b13706a6": 0.6510627675534058,
+       "archetypes-5-6acbdfc7": 0.917710450804192,
+       "archetypes-5-518e8a51": 0.7210339120648538,
+       "archetypes-5-3b333c32": 0.7761689870152139,
+       "archetypes-5-c1d1c59e": 0.4105018106826489,
+       "archetypes-5-4f125d60": 0.7229474595901313,
+       "archetypes-5-15537b9c": 0.5437357043989054,
+       "archetypes-5-91b09177": 0.7351496596234496,
+       "archetypes-5-43d0f1fc": 0.6257463558260163,
+       "archetypes-6-71a34eda": 0.598368233050212,
+       "archetypes-6-62b6b1e6": 0.5838167259173335,
+       "archetypes-6-a4f96ead": 0.7252988764108173,
+       "archetypes-6-43c03eef": 0.5390213124364956,
+       "archetypes-6-244e476f": 0.5047089633896712,
+       "archetypes-6-4010b448": 0.8548220183881754,
+       "archetypes-6-0c645ab2": 0.7308631221930507,
+       "archetypes-6-63c81c78": 0.8902693672900456,
+       "archetypes-6-4148e0a9": 0.9363080145166314,
+       "archetypes-6-924b91b5": 0.561940363374756,
+       "archetypes-7-e3d3fb51": 0.48971135235780056,
+       "archetypes-7-1d082e34": 0.6803622171517947,
+       "archetypes-7-88fe4fea": 0.77195285024419,
+       "archetypes-7-3ff1d54f": 0.38760459540920555,
+       "archetypes-7-ce5b490a": 0.6340278461229453,
+       "archetypes-7-9ee2d283": 0.7702236246349794,
+       "archetypes-7-87337818": 0.8692529430239829,
+       "archetypes-7-e4d9ae81": 0.7959056381619771,
+       "archetypes-7-6feba48a": 0.5826926452099483,
+       "archetypes-7-40cce718": 0.6507430260696031
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7439997992695195
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5989783610672175
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6065202229836855
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6129643625533525
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.687950710207224,
+       "lower": 0.6765114082625534,
+       "upper": 0.6993900121518946,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0035213039652487316,
+       "lower": -0.002840221229359008,
+       "upper": 0.009882829159856471,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4126967174719191,
+      "ece": 0.017720795673057402,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8232443928718567,
+       "archetypes-0-20c735dd": 0.5239039659500122,
+       "archetypes-0-574c1bc1": 0.694259524345398,
+       "archetypes-0-828e9900": 0.7841293811798096,
+       "archetypes-0-827fca54": 0.7472279667854309,
+       "archetypes-0-6ef95975": 0.4835192561149597,
+       "archetypes-0-1be79a98": 0.542732834815979,
+       "archetypes-0-3cd92b28": 0.9946070313453674,
+       "archetypes-0-8a18591e": 0.5718971490859985,
+       "archetypes-0-f0117fd3": 0.852720320224762,
+       "archetypes-1-52405e66": 0.599187433719635,
+       "archetypes-1-0f2dcc30": 0.7097039818763733,
+       "archetypes-1-da374e3e": 0.7395623922348022,
+       "archetypes-1-b8d5a365": 0.7796875834465027,
+       "archetypes-1-a3d8bb02": 0.5006722807884216,
+       "archetypes-1-8176a3c5": 0.65629643201828,
+       "archetypes-1-d8d63c23": 0.5277612805366516,
+       "archetypes-1-c1be8b92": 0.845231294631958,
+       "archetypes-1-56bed59d": 0.7702223062515259,
+       "archetypes-1-04142dbf": 0.8683515787124634,
+       "archetypes-2-5c2946d5": 0.6907563209533691,
+       "archetypes-2-3a45b4ae": 0.678980827331543,
+       "archetypes-2-33c47df3": 0.48823538422584534,
+       "archetypes-2-63b99f03": 0.8309644460678101,
+       "archetypes-2-e8660b03": 0.6263654232025146,
+       "archetypes-2-727e4b0a": 0.7949535250663757,
+       "archetypes-2-5da10a2e": 0.7787392139434814,
+       "archetypes-2-7cc0a2fd": 0.6683746576309204,
+       "archetypes-2-707ba1cc": 0.7650383114814758,
+       "archetypes-2-927b1941": 0.5756332278251648,
+       "archetypes-3-0a3605f6": 0.7856578230857849,
+       "archetypes-3-7f56d88d": 0.794950544834137,
+       "archetypes-3-64657341": 0.700019896030426,
+       "archetypes-3-85969827": 0.6342194080352783,
+       "archetypes-3-8acde443": 0.7852307558059692,
+       "archetypes-3-19fcd21c": 0.38094738125801086,
+       "archetypes-3-2b9c29bf": 0.5987033843994141,
+       "archetypes-3-3f0f4bf3": 0.9202084541320801,
+       "archetypes-3-2fa7f1e4": 0.6959801912307739,
+       "archetypes-3-53729b90": 0.7333921194076538,
+       "archetypes-4-a7f600f6": 0.7567426562309265,
+       "archetypes-4-6467fb2f": 0.5375014543533325,
+       "archetypes-4-a757369b": 0.6727849841117859,
+       "archetypes-4-a7e412a3": 0.35288602113723755,
+       "archetypes-4-4297ef6f": 0.9156728982925415,
+       "archetypes-4-00160132": 0.6799625754356384,
+       "archetypes-4-73a5f358": 0.70751953125,
+       "archetypes-4-76f24d23": 0.7940623760223389,
+       "archetypes-4-4db72eb9": 0.8319717645645142,
+       "archetypes-4-bec0d28d": 0.46604132652282715,
+       "archetypes-5-cd10edbf": 0.8509270548820496,
+       "archetypes-5-b13706a6": 0.6507073640823364,
+       "archetypes-5-6acbdfc7": 0.9203503131866455,
+       "archetypes-5-518e8a51": 0.6636667251586914,
+       "archetypes-5-3b333c32": 0.7891514301300049,
+       "archetypes-5-c1d1c59e": 0.511527419090271,
+       "archetypes-5-4f125d60": 0.7087468504905701,
+       "archetypes-5-15537b9c": 0.49036428332328796,
+       "archetypes-5-91b09177": 0.7151762843132019,
+       "archetypes-5-43d0f1fc": 0.6079176068305969,
+       "archetypes-6-71a34eda": 0.5939083099365234,
+       "archetypes-6-62b6b1e6": 0.6131898164749146,
+       "archetypes-6-a4f96ead": 0.7159064412117004,
+       "archetypes-6-43c03eef": 0.5622577667236328,
+       "archetypes-6-244e476f": 0.495571494102478,
+       "archetypes-6-4010b448": 0.7485749125480652,
+       "archetypes-6-0c645ab2": 0.7191030979156494,
+       "archetypes-6-63c81c78": 0.8585036396980286,
+       "archetypes-6-4148e0a9": 0.9192256927490234,
+       "archetypes-6-924b91b5": 0.562225878238678,
+       "archetypes-7-e3d3fb51": 0.48115065693855286,
+       "archetypes-7-1d082e34": 0.7176322937011719,
+       "archetypes-7-88fe4fea": 0.7861002683639526,
+       "archetypes-7-3ff1d54f": 0.3956778049468994,
+       "archetypes-7-ce5b490a": 0.624745786190033,
+       "archetypes-7-9ee2d283": 0.7631862759590149,
+       "archetypes-7-87337818": 0.8833773732185364,
+       "archetypes-7-e4d9ae81": 0.7808891534805298,
+       "archetypes-7-6feba48a": 0.5880312919616699,
+       "archetypes-7-40cce718": 0.6608482599258423
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7445418238639832
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5897294282913208
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.5884960293769836
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6103780269622803
+       }
+      },
+      "gain_vs_half": {
+       "estimate": 0.00462808422598755,
+       "lower": 0.0014216767404016243,
+       "upper": 0.007834491711573476,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.68662279099226,
+       "lower": 0.6738435374753012,
+       "upper": 0.6994020445092187,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.004849225125231968,
+       "lower": -0.001077877702160378,
+       "upper": 0.010776327952624313,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.41199941029632986,
+      "ece": 0.015985679143145193,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8449450135231018,
+       "archetypes-0-20c735dd": 0.5127270817756653,
+       "archetypes-0-574c1bc1": 0.6921232342720032,
+       "archetypes-0-828e9900": 0.779653787612915,
+       "archetypes-0-827fca54": 0.7377066612243652,
+       "archetypes-0-6ef95975": 0.481531023979187,
+       "archetypes-0-1be79a98": 0.5346111059188843,
+       "archetypes-0-3cd92b28": 0.9806606769561768,
+       "archetypes-0-8a18591e": 0.5564510226249695,
+       "archetypes-0-f0117fd3": 0.843515932559967,
+       "archetypes-1-52405e66": 0.6082717776298523,
+       "archetypes-1-0f2dcc30": 0.712213397026062,
+       "archetypes-1-da374e3e": 0.7545441389083862,
+       "archetypes-1-b8d5a365": 0.7698121666908264,
+       "archetypes-1-a3d8bb02": 0.4965841770172119,
+       "archetypes-1-8176a3c5": 0.6392642259597778,
+       "archetypes-1-d8d63c23": 0.5288150906562805,
+       "archetypes-1-c1be8b92": 0.837171196937561,
+       "archetypes-1-56bed59d": 0.7619326710700989,
+       "archetypes-1-04142dbf": 0.8737829923629761,
+       "archetypes-2-5c2946d5": 0.673778772354126,
+       "archetypes-2-3a45b4ae": 0.6822476387023926,
+       "archetypes-2-33c47df3": 0.47401145100593567,
+       "archetypes-2-63b99f03": 0.8312888741493225,
+       "archetypes-2-e8660b03": 0.637485682964325,
+       "archetypes-2-727e4b0a": 0.832963764667511,
+       "archetypes-2-5da10a2e": 0.7868030667304993,
+       "archetypes-2-7cc0a2fd": 0.6883482933044434,
+       "archetypes-2-707ba1cc": 0.7741615176200867,
+       "archetypes-2-927b1941": 0.5716468095779419,
+       "archetypes-3-0a3605f6": 0.7869212031364441,
+       "archetypes-3-7f56d88d": 0.8051796555519104,
+       "archetypes-3-64657341": 0.6998283267021179,
+       "archetypes-3-85969827": 0.6452116966247559,
+       "archetypes-3-8acde443": 0.7853495478630066,
+       "archetypes-3-19fcd21c": 0.3741728365421295,
+       "archetypes-3-2b9c29bf": 0.6122559309005737,
+       "archetypes-3-3f0f4bf3": 0.9322871565818787,
+       "archetypes-3-2fa7f1e4": 0.6829560399055481,
+       "archetypes-3-53729b90": 0.738905668258667,
+       "archetypes-4-a7f600f6": 0.7425574660301208,
+       "archetypes-4-6467fb2f": 0.5368356108665466,
+       "archetypes-4-a757369b": 0.6914153695106506,
+       "archetypes-4-a7e412a3": 0.3526434898376465,
+       "archetypes-4-4297ef6f": 0.9452330470085144,
+       "archetypes-4-00160132": 0.67738938331604,
+       "archetypes-4-73a5f358": 0.7010015249252319,
+       "archetypes-4-76f24d23": 0.7805207967758179,
+       "archetypes-4-4db72eb9": 0.8138033747673035,
+       "archetypes-4-bec0d28d": 0.4502212107181549,
+       "archetypes-5-cd10edbf": 0.8635389804840088,
+       "archetypes-5-b13706a6": 0.6406297087669373,
+       "archetypes-5-6acbdfc7": 0.9285945296287537,
+       "archetypes-5-518e8a51": 0.6926829814910889,
+       "archetypes-5-3b333c32": 0.7838024497032166,
+       "archetypes-5-c1d1c59e": 0.40973132848739624,
+       "archetypes-5-4f125d60": 0.7146066427230835,
+       "archetypes-5-15537b9c": 0.49246203899383545,
+       "archetypes-5-91b09177": 0.724661111831665,
+       "archetypes-5-43d0f1fc": 0.6167824268341064,
+       "archetypes-6-71a34eda": 0.5989256501197815,
+       "archetypes-6-62b6b1e6": 0.6014184355735779,
+       "archetypes-6-a4f96ead": 0.7081053256988525,
+       "archetypes-6-43c03eef": 0.5624893307685852,
+       "archetypes-6-244e476f": 0.5000321865081787,
+       "archetypes-6-4010b448": 0.7479130029678345,
+       "archetypes-6-0c645ab2": 0.7310547828674316,
+       "archetypes-6-63c81c78": 0.8582488894462585,
+       "archetypes-6-4148e0a9": 0.9063031673431396,
+       "archetypes-6-924b91b5": 0.5651574730873108,
+       "archetypes-7-e3d3fb51": 0.48040008544921875,
+       "archetypes-7-1d082e34": 0.720624566078186,
+       "archetypes-7-88fe4fea": 0.7888090014457703,
+       "archetypes-7-3ff1d54f": 0.38785871863365173,
+       "archetypes-7-ce5b490a": 0.6202989816665649,
+       "archetypes-7-9ee2d283": 0.7451286315917969,
+       "archetypes-7-87337818": 0.8547306656837463,
+       "archetypes-7-e4d9ae81": 0.7905612587928772,
+       "archetypes-7-6feba48a": 0.5773184895515442,
+       "archetypes-7-40cce718": 0.663209855556488
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.745241105556488
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.587016224861145
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.5908613801002502
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6035585403442383
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": 0.001462841230431877,
+       "lower": -6.891874588473403e-05,
+       "upper": 0.002994601206748488,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.6880856238305568,
+       "lower": 0.6743041474112442,
+       "upper": 0.7018671002498694,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0033863839634670776,
+       "lower": -0.002624083361861807,
+       "upper": 0.009396851288795962,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.41332647075833884,
+      "ece": 0.019868936854599,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8327935338020325,
+       "archetypes-0-20c735dd": 0.515099287033081,
+       "archetypes-0-574c1bc1": 0.6950121521949768,
+       "archetypes-0-828e9900": 0.7644141912460327,
+       "archetypes-0-827fca54": 0.745012104511261,
+       "archetypes-0-6ef95975": 0.4893760085105896,
+       "archetypes-0-1be79a98": 0.5364325642585754,
+       "archetypes-0-3cd92b28": 0.9754363894462585,
+       "archetypes-0-8a18591e": 0.559420108795166,
+       "archetypes-0-f0117fd3": 0.8604889512062073,
+       "archetypes-1-52405e66": 0.6114223599433899,
+       "archetypes-1-0f2dcc30": 0.7265907526016235,
+       "archetypes-1-da374e3e": 0.7522863149642944,
+       "archetypes-1-b8d5a365": 0.7724319696426392,
+       "archetypes-1-a3d8bb02": 0.4995812475681305,
+       "archetypes-1-8176a3c5": 0.6376479864120483,
+       "archetypes-1-d8d63c23": 0.5282019972801208,
+       "archetypes-1-c1be8b92": 0.8494517207145691,
+       "archetypes-1-56bed59d": 0.7557516694068909,
+       "archetypes-1-04142dbf": 0.8730184435844421,
+       "archetypes-2-5c2946d5": 0.6760480999946594,
+       "archetypes-2-3a45b4ae": 0.6876037120819092,
+       "archetypes-2-33c47df3": 0.4776764512062073,
+       "archetypes-2-63b99f03": 0.8212879300117493,
+       "archetypes-2-e8660b03": 0.6315619349479675,
+       "archetypes-2-727e4b0a": 0.83735591173172,
+       "archetypes-2-5da10a2e": 0.7818976044654846,
+       "archetypes-2-7cc0a2fd": 0.6846020817756653,
+       "archetypes-2-707ba1cc": 0.7823888659477234,
+       "archetypes-2-927b1941": 0.570933997631073,
+       "archetypes-3-0a3605f6": 0.7963460087776184,
+       "archetypes-3-7f56d88d": 0.8071535229682922,
+       "archetypes-3-64657341": 0.7063968777656555,
+       "archetypes-3-85969827": 0.6489123702049255,
+       "archetypes-3-8acde443": 0.7904474139213562,
+       "archetypes-3-19fcd21c": 0.3825085163116455,
+       "archetypes-3-2b9c29bf": 0.6109522581100464,
+       "archetypes-3-3f0f4bf3": 0.9510733485221863,
+       "archetypes-3-2fa7f1e4": 0.6835915446281433,
+       "archetypes-3-53729b90": 0.7353244423866272,
+       "archetypes-4-a7f600f6": 0.7515689730644226,
+       "archetypes-4-6467fb2f": 0.5409109592437744,
+       "archetypes-4-a757369b": 0.6869247555732727,
+       "archetypes-4-a7e412a3": 0.3471394181251526,
+       "archetypes-4-4297ef6f": 0.939475417137146,
+       "archetypes-4-00160132": 0.6753437519073486,
+       "archetypes-4-73a5f358": 0.7002151608467102,
+       "archetypes-4-76f24d23": 0.7903618216514587,
+       "archetypes-4-4db72eb9": 0.826735258102417,
+       "archetypes-4-bec0d28d": 0.4479178786277771,
+       "archetypes-5-cd10edbf": 0.8671468496322632,
+       "archetypes-5-b13706a6": 0.6477075815200806,
+       "archetypes-5-6acbdfc7": 0.9228018522262573,
+       "archetypes-5-518e8a51": 0.684357225894928,
+       "archetypes-5-3b333c32": 0.7895504236221313,
+       "archetypes-5-c1d1c59e": 0.41741371154785156,
+       "archetypes-5-4f125d60": 0.7076457142829895,
+       "archetypes-5-15537b9c": 0.49338388442993164,
+       "archetypes-5-91b09177": 0.7333899140357971,
+       "archetypes-5-43d0f1fc": 0.6183980703353882,
+       "archetypes-6-71a34eda": 0.6035214066505432,
+       "archetypes-6-62b6b1e6": 0.6013733148574829,
+       "archetypes-6-a4f96ead": 0.7159057259559631,
+       "archetypes-6-43c03eef": 0.574449896812439,
+       "archetypes-6-244e476f": 0.49777406454086304,
+       "archetypes-6-4010b448": 0.7476296424865723,
+       "archetypes-6-0c645ab2": 0.7293433547019958,
+       "archetypes-6-63c81c78": 0.8573285341262817,
+       "archetypes-6-4148e0a9": 0.9154661297798157,
+       "archetypes-6-924b91b5": 0.5553585290908813,
+       "archetypes-7-e3d3fb51": 0.4789392054080963,
+       "archetypes-7-1d082e34": 0.6980240941047668,
+       "archetypes-7-88fe4fea": 0.8118895888328552,
+       "archetypes-7-3ff1d54f": 0.38662099838256836,
+       "archetypes-7-ce5b490a": 0.6236607432365417,
+       "archetypes-7-9ee2d283": 0.7414973378181458,
+       "archetypes-7-87337818": 0.851973295211792,
+       "archetypes-7-e4d9ae81": 0.7874423265457153,
+       "archetypes-7-6feba48a": 0.5815922021865845,
+       "archetypes-7-40cce718": 0.6547382473945618
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7449873685836792
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5902263522148132
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.594161331653595
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6101693511009216
+       }
+      }
+     },
+     "mlp_half": {
+      "loss": {
+       "estimate": 0.6925788015127182,
+       "lower": 0.6802827876422383,
+       "upper": 0.7048748153831982,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.0011067803097401074,
+       "lower": -0.009310528167862675,
+       "upper": 0.007096967548382461,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.41783811798525916,
+      "ece": 0.016705621742632352,
+      "by_player": {
+       "archetypes-0-509322a2": 0.802097499370575,
+       "archetypes-0-20c735dd": 0.49482670426368713,
+       "archetypes-0-574c1bc1": 0.6916642785072327,
+       "archetypes-0-828e9900": 0.7818226218223572,
+       "archetypes-0-827fca54": 0.7506034970283508,
+       "archetypes-0-6ef95975": 0.5264138579368591,
+       "archetypes-0-1be79a98": 0.5419238209724426,
+       "archetypes-0-3cd92b28": 1.0266729593276978,
+       "archetypes-0-8a18591e": 0.5613408088684082,
+       "archetypes-0-f0117fd3": 0.8772383332252502,
+       "archetypes-1-52405e66": 0.6226755380630493,
+       "archetypes-1-0f2dcc30": 0.7266696691513062,
+       "archetypes-1-da374e3e": 0.7214129567146301,
+       "archetypes-1-b8d5a365": 0.7996466159820557,
+       "archetypes-1-a3d8bb02": 0.48711636662483215,
+       "archetypes-1-8176a3c5": 0.6595348119735718,
+       "archetypes-1-d8d63c23": 0.532360851764679,
+       "archetypes-1-c1be8b92": 0.8422450423240662,
+       "archetypes-1-56bed59d": 0.7686145901679993,
+       "archetypes-1-04142dbf": 0.8641913533210754,
+       "archetypes-2-5c2946d5": 0.6849954724311829,
+       "archetypes-2-3a45b4ae": 0.6617760062217712,
+       "archetypes-2-33c47df3": 0.40400150418281555,
+       "archetypes-2-63b99f03": 0.8506397008895874,
+       "archetypes-2-e8660b03": 0.6482740044593811,
+       "archetypes-2-727e4b0a": 0.8150416612625122,
+       "archetypes-2-5da10a2e": 0.7929605841636658,
+       "archetypes-2-7cc0a2fd": 0.6935099959373474,
+       "archetypes-2-707ba1cc": 0.8064950704574585,
+       "archetypes-2-927b1941": 0.6049047708511353,
+       "archetypes-3-0a3605f6": 0.7636265158653259,
+       "archetypes-3-7f56d88d": 0.8155516386032104,
+       "archetypes-3-64657341": 0.7154421806335449,
+       "archetypes-3-85969827": 0.6529644131660461,
+       "archetypes-3-8acde443": 0.7936134338378906,
+       "archetypes-3-19fcd21c": 0.38608211278915405,
+       "archetypes-3-2b9c29bf": 0.6167815327644348,
+       "archetypes-3-3f0f4bf3": 0.9355466961860657,
+       "archetypes-3-2fa7f1e4": 0.7090961933135986,
+       "archetypes-3-53729b90": 0.7448873519897461,
+       "archetypes-4-a7f600f6": 0.7603719234466553,
+       "archetypes-4-6467fb2f": 0.5335173606872559,
+       "archetypes-4-a757369b": 0.6602606177330017,
+       "archetypes-4-a7e412a3": 0.36998769640922546,
+       "archetypes-4-4297ef6f": 0.9152448177337646,
+       "archetypes-4-00160132": 0.6770728230476379,
+       "archetypes-4-73a5f358": 0.6915556192398071,
+       "archetypes-4-76f24d23": 0.7741189002990723,
+       "archetypes-4-4db72eb9": 0.8773897886276245,
+       "archetypes-4-bec0d28d": 0.4551003575325012,
+       "archetypes-5-cd10edbf": 0.862191915512085,
+       "archetypes-5-b13706a6": 0.6423153281211853,
+       "archetypes-5-6acbdfc7": 0.9321781992912292,
+       "archetypes-5-518e8a51": 0.6767774820327759,
+       "archetypes-5-3b333c32": 0.7956787943840027,
+       "archetypes-5-c1d1c59e": 0.4336662292480469,
+       "archetypes-5-4f125d60": 0.6909236311912537,
+       "archetypes-5-15537b9c": 0.549708902835846,
+       "archetypes-5-91b09177": 0.7277501821517944,
+       "archetypes-5-43d0f1fc": 0.6203463077545166,
+       "archetypes-6-71a34eda": 0.5944854617118835,
+       "archetypes-6-62b6b1e6": 0.613682746887207,
+       "archetypes-6-a4f96ead": 0.7213561534881592,
+       "archetypes-6-43c03eef": 0.5431904196739197,
+       "archetypes-6-244e476f": 0.4930446445941925,
+       "archetypes-6-4010b448": 0.8277920484542847,
+       "archetypes-6-0c645ab2": 0.6813681125640869,
+       "archetypes-6-63c81c78": 0.8648435473442078,
+       "archetypes-6-4148e0a9": 0.8974927663803101,
+       "archetypes-6-924b91b5": 0.5687326788902283,
+       "archetypes-7-e3d3fb51": 0.4884186387062073,
+       "archetypes-7-1d082e34": 0.7257991433143616,
+       "archetypes-7-88fe4fea": 0.821532666683197,
+       "archetypes-7-3ff1d54f": 0.4084116518497467,
+       "archetypes-7-ce5b490a": 0.6266465783119202,
+       "archetypes-7-9ee2d283": 0.7740808725357056,
+       "archetypes-7-87337818": 0.8970471620559692,
+       "archetypes-7-e4d9ae81": 0.8058820366859436,
+       "archetypes-7-6feba48a": 0.5805531144142151,
+       "archetypes-7-40cce718": 0.6505237817764282
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7511787414550781
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5922235250473022
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6031174063682556
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.618863046169281
+       }
+      }
+     }
+    }
+   },
+   "300": {
+    "decisions": 12468,
+    "players": 80,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.6888479872940234,
+       "lower": 0.6761354203749119,
+       "upper": 0.7015605542131349,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4168455944873456,
+      "ece": 0.011598392606787493,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8418475808742308,
+       "archetypes-0-20c735dd": 0.5516318185161015,
+       "archetypes-0-574c1bc1": 0.696198036581562,
+       "archetypes-0-828e9900": 0.8121879595221939,
+       "archetypes-0-827fca54": 0.7611847332395961,
+       "archetypes-0-6ef95975": 0.5101644109837289,
+       "archetypes-0-1be79a98": 0.5409963421779544,
+       "archetypes-0-3cd92b28": 0.9968118087703268,
+       "archetypes-0-8a18591e": 0.49358896531250357,
+       "archetypes-0-f0117fd3": 0.8648490440674477,
+       "archetypes-1-52405e66": 0.6021962779646657,
+       "archetypes-1-0f2dcc30": 0.7191949508019825,
+       "archetypes-1-da374e3e": 0.7515390988948975,
+       "archetypes-1-b8d5a365": 0.7894823147812261,
+       "archetypes-1-a3d8bb02": 0.5183270968652608,
+       "archetypes-1-8176a3c5": 0.6443928507304719,
+       "archetypes-1-d8d63c23": 0.5455435574038148,
+       "archetypes-1-c1be8b92": 0.8172758106595962,
+       "archetypes-1-56bed59d": 0.7397386069602131,
+       "archetypes-1-04142dbf": 0.8903005065408713,
+       "archetypes-2-5c2946d5": 0.6980049606639175,
+       "archetypes-2-3a45b4ae": 0.6882167191097612,
+       "archetypes-2-33c47df3": 0.41095575883336544,
+       "archetypes-2-63b99f03": 0.8106794631734278,
+       "archetypes-2-e8660b03": 0.6540318371159247,
+       "archetypes-2-727e4b0a": 0.7601362008804339,
+       "archetypes-2-5da10a2e": 0.7978459343058084,
+       "archetypes-2-7cc0a2fd": 0.6901502627518589,
+       "archetypes-2-707ba1cc": 0.7895182603750464,
+       "archetypes-2-927b1941": 0.5904860015714918,
+       "archetypes-3-0a3605f6": 0.7801398258481778,
+       "archetypes-3-7f56d88d": 0.8000983638871703,
+       "archetypes-3-64657341": 0.7111934524525606,
+       "archetypes-3-85969827": 0.6515450496797768,
+       "archetypes-3-8acde443": 0.7702166741238579,
+       "archetypes-3-19fcd21c": 0.4239080874433471,
+       "archetypes-3-2b9c29bf": 0.6454933053730404,
+       "archetypes-3-3f0f4bf3": 0.8580232444244265,
+       "archetypes-3-2fa7f1e4": 0.7003998534412739,
+       "archetypes-3-53729b90": 0.7115150571047311,
+       "archetypes-4-a7f600f6": 0.7792487382727902,
+       "archetypes-4-6467fb2f": 0.5375935577630979,
+       "archetypes-4-a757369b": 0.6898357045798055,
+       "archetypes-4-a7e412a3": 0.4337872600382404,
+       "archetypes-4-4297ef6f": 0.9255720249459334,
+       "archetypes-4-00160132": 0.6818296400602986,
+       "archetypes-4-73a5f358": 0.7309581729960002,
+       "archetypes-4-76f24d23": 0.7663471823159144,
+       "archetypes-4-4db72eb9": 0.8112140135216832,
+       "archetypes-4-bec0d28d": 0.44055099679693016,
+       "archetypes-5-cd10edbf": 0.8113612202661924,
+       "archetypes-5-b13706a6": 0.6546596141168053,
+       "archetypes-5-6acbdfc7": 0.9191882563069204,
+       "archetypes-5-518e8a51": 0.7054065494664359,
+       "archetypes-5-3b333c32": 0.7954899986695829,
+       "archetypes-5-c1d1c59e": 0.38061084277156276,
+       "archetypes-5-4f125d60": 0.7241164361260176,
+       "archetypes-5-15537b9c": 0.5312921104023667,
+       "archetypes-5-91b09177": 0.7260137044974272,
+       "archetypes-5-43d0f1fc": 0.6351206463859839,
+       "archetypes-6-71a34eda": 0.5883812862782267,
+       "archetypes-6-62b6b1e6": 0.5911685736000256,
+       "archetypes-6-a4f96ead": 0.7236029647140821,
+       "archetypes-6-43c03eef": 0.5354313923187551,
+       "archetypes-6-244e476f": 0.5129930133949964,
+       "archetypes-6-4010b448": 0.7409482412850663,
+       "archetypes-6-0c645ab2": 0.7224988932862852,
+       "archetypes-6-63c81c78": 0.8674624721658323,
+       "archetypes-6-4148e0a9": 0.8973416695000679,
+       "archetypes-6-924b91b5": 0.5692944687124155,
+       "archetypes-7-e3d3fb51": 0.5072751545988569,
+       "archetypes-7-1d082e34": 0.678934529551673,
+       "archetypes-7-88fe4fea": 0.7563125062524966,
+       "archetypes-7-3ff1d54f": 0.40279937891245315,
+       "archetypes-7-ce5b490a": 0.6298728863153996,
+       "archetypes-7-9ee2d283": 0.7744753265598608,
+       "archetypes-7-87337818": 0.862426874327115,
+       "archetypes-7-e4d9ae81": 0.7880012130262969,
+       "archetypes-7-6feba48a": 0.5897087954550289,
+       "archetypes-7-40cce718": 0.6587025887589001
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7430049469470825
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5991589378834675
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6104299457782391
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6151033980526401
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.6812648322433232,
+       "lower": 0.6696023084121965,
+       "upper": 0.69292735607445,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.007583158037563665,
+       "lower": 0.002222806278844189,
+       "upper": 0.012943509796283142,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4102613101933631,
+      "ece": 0.01570682900243361,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8184604644775391,
+       "archetypes-0-20c735dd": 0.5286133885383606,
+       "archetypes-0-574c1bc1": 0.699098527431488,
+       "archetypes-0-828e9900": 0.7907959222793579,
+       "archetypes-0-827fca54": 0.7529051303863525,
+       "archetypes-0-6ef95975": 0.46977657079696655,
+       "archetypes-0-1be79a98": 0.5396330952644348,
+       "archetypes-0-3cd92b28": 0.9718194007873535,
+       "archetypes-0-8a18591e": 0.5438371300697327,
+       "archetypes-0-f0117fd3": 0.8348361253738403,
+       "archetypes-1-52405e66": 0.6070457696914673,
+       "archetypes-1-0f2dcc30": 0.7057470679283142,
+       "archetypes-1-da374e3e": 0.7566062808036804,
+       "archetypes-1-b8d5a365": 0.7855145931243896,
+       "archetypes-1-a3d8bb02": 0.47821924090385437,
+       "archetypes-1-8176a3c5": 0.6084534525871277,
+       "archetypes-1-d8d63c23": 0.5259886384010315,
+       "archetypes-1-c1be8b92": 0.8375700116157532,
+       "archetypes-1-56bed59d": 0.7222834825515747,
+       "archetypes-1-04142dbf": 0.8782687187194824,
+       "archetypes-2-5c2946d5": 0.6808152198791504,
+       "archetypes-2-3a45b4ae": 0.6980767250061035,
+       "archetypes-2-33c47df3": 0.4268724322319031,
+       "archetypes-2-63b99f03": 0.8078075647354126,
+       "archetypes-2-e8660b03": 0.6438704133033752,
+       "archetypes-2-727e4b0a": 0.774817168712616,
+       "archetypes-2-5da10a2e": 0.7907587885856628,
+       "archetypes-2-7cc0a2fd": 0.6596124768257141,
+       "archetypes-2-707ba1cc": 0.7649781703948975,
+       "archetypes-2-927b1941": 0.5767932534217834,
+       "archetypes-3-0a3605f6": 0.786674439907074,
+       "archetypes-3-7f56d88d": 0.8222528100013733,
+       "archetypes-3-64657341": 0.6999282240867615,
+       "archetypes-3-85969827": 0.6363801956176758,
+       "archetypes-3-8acde443": 0.7629193067550659,
+       "archetypes-3-19fcd21c": 0.4097796082496643,
+       "archetypes-3-2b9c29bf": 0.6032829284667969,
+       "archetypes-3-3f0f4bf3": 0.8806495666503906,
+       "archetypes-3-2fa7f1e4": 0.6908149719238281,
+       "archetypes-3-53729b90": 0.7133846879005432,
+       "archetypes-4-a7f600f6": 0.7598739862442017,
+       "archetypes-4-6467fb2f": 0.5265704989433289,
+       "archetypes-4-a757369b": 0.6617048978805542,
+       "archetypes-4-a7e412a3": 0.3469962477684021,
+       "archetypes-4-4297ef6f": 0.8983855843544006,
+       "archetypes-4-00160132": 0.6741102933883667,
+       "archetypes-4-73a5f358": 0.6975421905517578,
+       "archetypes-4-76f24d23": 0.7702587842941284,
+       "archetypes-4-4db72eb9": 0.803481936454773,
+       "archetypes-4-bec0d28d": 0.47045794129371643,
+       "archetypes-5-cd10edbf": 0.8481736779212952,
+       "archetypes-5-b13706a6": 0.649336040019989,
+       "archetypes-5-6acbdfc7": 0.9254380464553833,
+       "archetypes-5-518e8a51": 0.668538510799408,
+       "archetypes-5-3b333c32": 0.8062360286712646,
+       "archetypes-5-c1d1c59e": 0.38359981775283813,
+       "archetypes-5-4f125d60": 0.6955088973045349,
+       "archetypes-5-15537b9c": 0.4929191470146179,
+       "archetypes-5-91b09177": 0.723854660987854,
+       "archetypes-5-43d0f1fc": 0.6109651327133179,
+       "archetypes-6-71a34eda": 0.5881108045578003,
+       "archetypes-6-62b6b1e6": 0.6000156402587891,
+       "archetypes-6-a4f96ead": 0.7130260467529297,
+       "archetypes-6-43c03eef": 0.573331892490387,
+       "archetypes-6-244e476f": 0.5063608884811401,
+       "archetypes-6-4010b448": 0.7674928307533264,
+       "archetypes-6-0c645ab2": 0.6956273317337036,
+       "archetypes-6-63c81c78": 0.8521947860717773,
+       "archetypes-6-4148e0a9": 0.8932408690452576,
+       "archetypes-6-924b91b5": 0.5599294304847717,
+       "archetypes-7-e3d3fb51": 0.4834974706172943,
+       "archetypes-7-1d082e34": 0.6954435706138611,
+       "archetypes-7-88fe4fea": 0.7629431486129761,
+       "archetypes-7-3ff1d54f": 0.40999382734298706,
+       "archetypes-7-ce5b490a": 0.6252358555793762,
+       "archetypes-7-9ee2d283": 0.7756779193878174,
+       "archetypes-7-87337818": 0.8731878995895386,
+       "archetypes-7-e4d9ae81": 0.7747629284858704,
+       "archetypes-7-6feba48a": 0.5843554735183716,
+       "archetypes-7-40cce718": 0.6668636798858643
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7352672219276428
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5861397981643677
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.590728759765625
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6098414063453674
+       }
+      },
+      "gain_vs_half": {
+       "estimate": 0.005750494182211696,
+       "lower": 0.0020289962553679862,
+       "upper": 0.009471992109055406,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.6809064857661724,
+       "lower": 0.6689468941722112,
+       "upper": 0.6928660773601336,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.00794150981986626,
+       "lower": 0.0029941180830240118,
+       "upper": 0.012888901556708507,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.40971481134539395,
+      "ece": 0.012923647673190432,
+      "by_player": {
+       "archetypes-0-509322a2": 0.819562554359436,
+       "archetypes-0-20c735dd": 0.5147126317024231,
+       "archetypes-0-574c1bc1": 0.6903167963027954,
+       "archetypes-0-828e9900": 0.789044201374054,
+       "archetypes-0-827fca54": 0.7467513084411621,
+       "archetypes-0-6ef95975": 0.464951753616333,
+       "archetypes-0-1be79a98": 0.5461736917495728,
+       "archetypes-0-3cd92b28": 0.9637498259544373,
+       "archetypes-0-8a18591e": 0.5321145057678223,
+       "archetypes-0-f0117fd3": 0.8379820585250854,
+       "archetypes-1-52405e66": 0.6136501431465149,
+       "archetypes-1-0f2dcc30": 0.7043818235397339,
+       "archetypes-1-da374e3e": 0.7720761299133301,
+       "archetypes-1-b8d5a365": 0.778052031993866,
+       "archetypes-1-a3d8bb02": 0.4863267242908478,
+       "archetypes-1-8176a3c5": 0.6096377372741699,
+       "archetypes-1-d8d63c23": 0.528756320476532,
+       "archetypes-1-c1be8b92": 0.8359384536743164,
+       "archetypes-1-56bed59d": 0.7173842787742615,
+       "archetypes-1-04142dbf": 0.8824398517608643,
+       "archetypes-2-5c2946d5": 0.6742761731147766,
+       "archetypes-2-3a45b4ae": 0.6882624626159668,
+       "archetypes-2-33c47df3": 0.4259144961833954,
+       "archetypes-2-63b99f03": 0.8013712763786316,
+       "archetypes-2-e8660b03": 0.6467519998550415,
+       "archetypes-2-727e4b0a": 0.7870053648948669,
+       "archetypes-2-5da10a2e": 0.8018242120742798,
+       "archetypes-2-7cc0a2fd": 0.6719325184822083,
+       "archetypes-2-707ba1cc": 0.767450213432312,
+       "archetypes-2-927b1941": 0.5723985433578491,
+       "archetypes-3-0a3605f6": 0.7742536664009094,
+       "archetypes-3-7f56d88d": 0.8327606916427612,
+       "archetypes-3-64657341": 0.7085365653038025,
+       "archetypes-3-85969827": 0.6364541053771973,
+       "archetypes-3-8acde443": 0.7590853571891785,
+       "archetypes-3-19fcd21c": 0.3820665776729584,
+       "archetypes-3-2b9c29bf": 0.6113783717155457,
+       "archetypes-3-3f0f4bf3": 0.8844820857048035,
+       "archetypes-3-2fa7f1e4": 0.6817153692245483,
+       "archetypes-3-53729b90": 0.7285711169242859,
+       "archetypes-4-a7f600f6": 0.7536581158638,
+       "archetypes-4-6467fb2f": 0.5320616960525513,
+       "archetypes-4-a757369b": 0.6680991649627686,
+       "archetypes-4-a7e412a3": 0.34754762053489685,
+       "archetypes-4-4297ef6f": 0.9125415682792664,
+       "archetypes-4-00160132": 0.669418454170227,
+       "archetypes-4-73a5f358": 0.7093183994293213,
+       "archetypes-4-76f24d23": 0.7685353755950928,
+       "archetypes-4-4db72eb9": 0.8063958883285522,
+       "archetypes-4-bec0d28d": 0.45700016617774963,
+       "archetypes-5-cd10edbf": 0.8548217415809631,
+       "archetypes-5-b13706a6": 0.6390356421470642,
+       "archetypes-5-6acbdfc7": 0.9299017786979675,
+       "archetypes-5-518e8a51": 0.691985011100769,
+       "archetypes-5-3b333c32": 0.8047204613685608,
+       "archetypes-5-c1d1c59e": 0.36705145239830017,
+       "archetypes-5-4f125d60": 0.7023980617523193,
+       "archetypes-5-15537b9c": 0.4932784140110016,
+       "archetypes-5-91b09177": 0.7326403856277466,
+       "archetypes-5-43d0f1fc": 0.618863582611084,
+       "archetypes-6-71a34eda": 0.5915418863296509,
+       "archetypes-6-62b6b1e6": 0.61788010597229,
+       "archetypes-6-a4f96ead": 0.7120075225830078,
+       "archetypes-6-43c03eef": 0.5785820484161377,
+       "archetypes-6-244e476f": 0.5001983046531677,
+       "archetypes-6-4010b448": 0.7608103156089783,
+       "archetypes-6-0c645ab2": 0.6834571361541748,
+       "archetypes-6-63c81c78": 0.8422171473503113,
+       "archetypes-6-4148e0a9": 0.8757068514823914,
+       "archetypes-6-924b91b5": 0.579994797706604,
+       "archetypes-7-e3d3fb51": 0.48145222663879395,
+       "archetypes-7-1d082e34": 0.705740749835968,
+       "archetypes-7-88fe4fea": 0.7639724016189575,
+       "archetypes-7-3ff1d54f": 0.40714624524116516,
+       "archetypes-7-ce5b490a": 0.6185885667800903,
+       "archetypes-7-9ee2d283": 0.7634193301200867,
+       "archetypes-7-87337818": 0.8394451141357422,
+       "archetypes-7-e4d9ae81": 0.7856671810150146,
+       "archetypes-7-6feba48a": 0.5745212435722351,
+       "archetypes-7-40cce718": 0.6604027152061462
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7375143766403198
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5844935774803162
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.5896593928337097
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6023943424224854
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": 0.0010076962524180996,
+       "lower": -0.0011527614764256884,
+       "upper": 0.0031681539812618877,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.6819141715764999,
+       "lower": 0.668157266604392,
+       "upper": 0.6956710765486078,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.006933813622611236,
+       "lower": 0.0015414044707281385,
+       "upper": 0.012326222774494333,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4107111978386665,
+      "ece": 0.012380792416648901,
+      "by_player": {
+       "archetypes-0-509322a2": 0.8125490546226501,
+       "archetypes-0-20c735dd": 0.5212807059288025,
+       "archetypes-0-574c1bc1": 0.6934178471565247,
+       "archetypes-0-828e9900": 0.7798194885253906,
+       "archetypes-0-827fca54": 0.7539865970611572,
+       "archetypes-0-6ef95975": 0.470258504152298,
+       "archetypes-0-1be79a98": 0.5413799285888672,
+       "archetypes-0-3cd92b28": 0.9583398699760437,
+       "archetypes-0-8a18591e": 0.5301356911659241,
+       "archetypes-0-f0117fd3": 0.8506115674972534,
+       "archetypes-1-52405e66": 0.6165419220924377,
+       "archetypes-1-0f2dcc30": 0.7124925255775452,
+       "archetypes-1-da374e3e": 0.7740297317504883,
+       "archetypes-1-b8d5a365": 0.7839455604553223,
+       "archetypes-1-a3d8bb02": 0.49230635166168213,
+       "archetypes-1-8176a3c5": 0.608049750328064,
+       "archetypes-1-d8d63c23": 0.5284651517868042,
+       "archetypes-1-c1be8b92": 0.8494932651519775,
+       "archetypes-1-56bed59d": 0.7192334532737732,
+       "archetypes-1-04142dbf": 0.8833828568458557,
+       "archetypes-2-5c2946d5": 0.6677946448326111,
+       "archetypes-2-3a45b4ae": 0.6954909563064575,
+       "archetypes-2-33c47df3": 0.4242957830429077,
+       "archetypes-2-63b99f03": 0.7996416687965393,
+       "archetypes-2-e8660b03": 0.6419182419776917,
+       "archetypes-2-727e4b0a": 0.7909122705459595,
+       "archetypes-2-5da10a2e": 0.7938336133956909,
+       "archetypes-2-7cc0a2fd": 0.6661107540130615,
+       "archetypes-2-707ba1cc": 0.7820963859558105,
+       "archetypes-2-927b1941": 0.571437656879425,
+       "archetypes-3-0a3605f6": 0.7888455390930176,
+       "archetypes-3-7f56d88d": 0.8341702818870544,
+       "archetypes-3-64657341": 0.7077269554138184,
+       "archetypes-3-85969827": 0.6409419775009155,
+       "archetypes-3-8acde443": 0.7638243436813354,
+       "archetypes-3-19fcd21c": 0.39032861590385437,
+       "archetypes-3-2b9c29bf": 0.6110761761665344,
+       "archetypes-3-3f0f4bf3": 0.8884574174880981,
+       "archetypes-3-2fa7f1e4": 0.6878224015235901,
+       "archetypes-3-53729b90": 0.7399413585662842,
+       "archetypes-4-a7f600f6": 0.7565127015113831,
+       "archetypes-4-6467fb2f": 0.5316970348358154,
+       "archetypes-4-a757369b": 0.6643950343132019,
+       "archetypes-4-a7e412a3": 0.3446073830127716,
+       "archetypes-4-4297ef6f": 0.9210167527198792,
+       "archetypes-4-00160132": 0.670274019241333,
+       "archetypes-4-73a5f358": 0.7045735716819763,
+       "archetypes-4-76f24d23": 0.7755044102668762,
+       "archetypes-4-4db72eb9": 0.8092753887176514,
+       "archetypes-4-bec0d28d": 0.4490300416946411,
+       "archetypes-5-cd10edbf": 0.8598405718803406,
+       "archetypes-5-b13706a6": 0.6446002721786499,
+       "archetypes-5-6acbdfc7": 0.9322676062583923,
+       "archetypes-5-518e8a51": 0.6928465366363525,
+       "archetypes-5-3b333c32": 0.8085295557975769,
+       "archetypes-5-c1d1c59e": 0.3657994866371155,
+       "archetypes-5-4f125d60": 0.6900674700737,
+       "archetypes-5-15537b9c": 0.49088603258132935,
+       "archetypes-5-91b09177": 0.7350465655326843,
+       "archetypes-5-43d0f1fc": 0.6186231970787048,
+       "archetypes-6-71a34eda": 0.5948929190635681,
+       "archetypes-6-62b6b1e6": 0.6150953769683838,
+       "archetypes-6-a4f96ead": 0.7147685289382935,
+       "archetypes-6-43c03eef": 0.5814990401268005,
+       "archetypes-6-244e476f": 0.4953344166278839,
+       "archetypes-6-4010b448": 0.7703744173049927,
+       "archetypes-6-0c645ab2": 0.6805079579353333,
+       "archetypes-6-63c81c78": 0.8489172458648682,
+       "archetypes-6-4148e0a9": 0.8766613006591797,
+       "archetypes-6-924b91b5": 0.5729016065597534,
+       "archetypes-7-e3d3fb51": 0.4801005721092224,
+       "archetypes-7-1d082e34": 0.684685230255127,
+       "archetypes-7-88fe4fea": 0.7760032415390015,
+       "archetypes-7-3ff1d54f": 0.40178436040878296,
+       "archetypes-7-ce5b490a": 0.6160248517990112,
+       "archetypes-7-9ee2d283": 0.753427267074585,
+       "archetypes-7-87337818": 0.8393355011940002,
+       "archetypes-7-e4d9ae81": 0.7903444170951843,
+       "archetypes-7-6feba48a": 0.5800766348838806,
+       "archetypes-7-40cce718": 0.6486183404922485
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7376936674118042
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.5848899483680725
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.5927935242652893
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6086217164993286
+       }
+      }
+     },
+     "mlp_half": {
+      "loss": {
+       "estimate": 0.6870153240859509,
+       "lower": 0.6745923521040145,
+       "upper": 0.6994382960678873,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0018326641195894624,
+       "lower": -0.005007045485331827,
+       "upper": 0.008672373724510752,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.41646140813859683,
+      "ece": 0.016766237830614726,
+      "by_player": {
+       "archetypes-0-509322a2": 0.7976886630058289,
+       "archetypes-0-20c735dd": 0.5038267374038696,
+       "archetypes-0-574c1bc1": 0.6916149854660034,
+       "archetypes-0-828e9900": 0.7830461859703064,
+       "archetypes-0-827fca54": 0.7667832374572754,
+       "archetypes-0-6ef95975": 0.49182409048080444,
+       "archetypes-0-1be79a98": 0.5325112342834473,
+       "archetypes-0-3cd92b28": 0.980811357498169,
+       "archetypes-0-8a18591e": 0.5278611183166504,
+       "archetypes-0-f0117fd3": 0.84889817237854,
+       "archetypes-1-52405e66": 0.6231687068939209,
+       "archetypes-1-0f2dcc30": 0.7328073978424072,
+       "archetypes-1-da374e3e": 0.7354865074157715,
+       "archetypes-1-b8d5a365": 0.8128207921981812,
+       "archetypes-1-a3d8bb02": 0.47939449548721313,
+       "archetypes-1-8176a3c5": 0.6348469257354736,
+       "archetypes-1-d8d63c23": 0.5335521697998047,
+       "archetypes-1-c1be8b92": 0.8418466448783875,
+       "archetypes-1-56bed59d": 0.7431132197380066,
+       "archetypes-1-04142dbf": 0.8725884556770325,
+       "archetypes-2-5c2946d5": 0.6656044125556946,
+       "archetypes-2-3a45b4ae": 0.6722633242607117,
+       "archetypes-2-33c47df3": 0.39750587940216064,
+       "archetypes-2-63b99f03": 0.8038796782493591,
+       "archetypes-2-e8660b03": 0.6619575023651123,
+       "archetypes-2-727e4b0a": 0.7904808521270752,
+       "archetypes-2-5da10a2e": 0.7847999930381775,
+       "archetypes-2-7cc0a2fd": 0.6898760795593262,
+       "archetypes-2-707ba1cc": 0.7950011491775513,
+       "archetypes-2-927b1941": 0.606486439704895,
+       "archetypes-3-0a3605f6": 0.7620791792869568,
+       "archetypes-3-7f56d88d": 0.8313312530517578,
+       "archetypes-3-64657341": 0.7168427109718323,
+       "archetypes-3-85969827": 0.6531848311424255,
+       "archetypes-3-8acde443": 0.7591193914413452,
+       "archetypes-3-19fcd21c": 0.4034951329231262,
+       "archetypes-3-2b9c29bf": 0.6357085108757019,
+       "archetypes-3-3f0f4bf3": 0.8892949819564819,
+       "archetypes-3-2fa7f1e4": 0.7229399681091309,
+       "archetypes-3-53729b90": 0.7297700047492981,
+       "archetypes-4-a7f600f6": 0.7658172845840454,
+       "archetypes-4-6467fb2f": 0.5320132970809937,
+       "archetypes-4-a757369b": 0.661607563495636,
+       "archetypes-4-a7e412a3": 0.39174506068229675,
+       "archetypes-4-4297ef6f": 0.9239813089370728,
+       "archetypes-4-00160132": 0.6753606200218201,
+       "archetypes-4-73a5f358": 0.6820183396339417,
+       "archetypes-4-76f24d23": 0.7637484669685364,
+       "archetypes-4-4db72eb9": 0.812485933303833,
+       "archetypes-4-bec0d28d": 0.4497045576572418,
+       "archetypes-5-cd10edbf": 0.8568111658096313,
+       "archetypes-5-b13706a6": 0.6374764442443848,
+       "archetypes-5-6acbdfc7": 0.9187450408935547,
+       "archetypes-5-518e8a51": 0.7151699662208557,
+       "archetypes-5-3b333c32": 0.8081151843070984,
+       "archetypes-5-c1d1c59e": 0.3545929193496704,
+       "archetypes-5-4f125d60": 0.7012974619865417,
+       "archetypes-5-15537b9c": 0.5554986596107483,
+       "archetypes-5-91b09177": 0.7362210154533386,
+       "archetypes-5-43d0f1fc": 0.6189952492713928,
+       "archetypes-6-71a34eda": 0.6106320023536682,
+       "archetypes-6-62b6b1e6": 0.6057088971138,
+       "archetypes-6-a4f96ead": 0.7128676176071167,
+       "archetypes-6-43c03eef": 0.5510050654411316,
+       "archetypes-6-244e476f": 0.49184393882751465,
+       "archetypes-6-4010b448": 0.817029595375061,
+       "archetypes-6-0c645ab2": 0.6985456347465515,
+       "archetypes-6-63c81c78": 0.8627182841300964,
+       "archetypes-6-4148e0a9": 0.8646754622459412,
+       "archetypes-6-924b91b5": 0.5568912029266357,
+       "archetypes-7-e3d3fb51": 0.49236276745796204,
+       "archetypes-7-1d082e34": 0.6994532942771912,
+       "archetypes-7-88fe4fea": 0.7850506901741028,
+       "archetypes-7-3ff1d54f": 0.42089852690696716,
+       "archetypes-7-ce5b490a": 0.6405591368675232,
+       "archetypes-7-9ee2d283": 0.7714585065841675,
+       "archetypes-7-87337818": 0.8736100792884827,
+       "archetypes-7-e4d9ae81": 0.8038362860679626,
+       "archetypes-7-6feba48a": 0.5806286931037903,
+       "archetypes-7-40cce718": 0.6539323329925537
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 6589,
+        "loss": 0.7439987063407898
+       },
+       "flop": {
+        "decisions": 2606,
+        "loss": 0.59159255027771
+       },
+       "turn": {
+        "decisions": 1843,
+        "loss": 0.6027719378471375
+       },
+       "river": {
+        "decisions": 1430,
+        "loss": 0.6185088753700256
+       }
+      }
+     }
+    }
+   }
+  },
+  "off_family": {
+   "0": {
+    "decisions": 11981,
+    "players": 32,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.7832243090636206,
+       "lower": 0.7568058030219068,
+       "upper": 0.8096428151053344,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4727232166903732,
+      "ece": 0.11292927243851447,
+      "by_player": {
+       "off_family-0-calling": 0.5541123832571292,
+       "off_family-0-pot_odds_loose": 1.0368807471975614,
+       "off_family-0-pot_odds_tight": 0.7894583251342544,
+       "off_family-0-uniform": 0.9795254248307975,
+       "off_family-1-calling": 0.5571776873946283,
+       "off_family-1-pot_odds_loose": 0.830427650172786,
+       "off_family-1-pot_odds_tight": 0.6928973702464376,
+       "off_family-1-uniform": 0.961114780297727,
+       "off_family-2-calling": 0.5622000382784645,
+       "off_family-2-pot_odds_loose": 0.8948623682799203,
+       "off_family-2-pot_odds_tight": 0.6889046114955315,
+       "off_family-2-uniform": 0.9340160798675802,
+       "off_family-3-calling": 0.4947896652638138,
+       "off_family-3-pot_odds_loose": 1.0080695233034134,
+       "off_family-3-pot_odds_tight": 0.5710514172535277,
+       "off_family-3-uniform": 1.0362699249984744,
+       "off_family-4-calling": 0.5641216269522432,
+       "off_family-4-pot_odds_loose": 0.9579969184625169,
+       "off_family-4-pot_odds_tight": 0.6803304109079601,
+       "off_family-4-uniform": 0.880661700834649,
+       "off_family-5-calling": 0.5748208201296575,
+       "off_family-5-pot_odds_loose": 0.8989477983973877,
+       "off_family-5-pot_odds_tight": 0.7477279920057891,
+       "off_family-5-uniform": 0.9749141942219447,
+       "off_family-6-calling": 0.6236717570278503,
+       "off_family-6-pot_odds_loose": 0.9307068813379196,
+       "off_family-6-pot_odds_tight": 0.8476553796986751,
+       "off_family-6-uniform": 0.8342446176409147,
+       "off_family-7-calling": 0.5347687488376168,
+       "off_family-7-pot_odds_loose": 0.8242039655115404,
+       "off_family-7-pot_odds_tight": 0.6619224889345133,
+       "off_family-7-uniform": 0.9347245918626356
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 1.256558233359921
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.6044930723758378
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.512063166732263
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.5208175797338696
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.7594051714986563,
+       "lower": 0.7416731423068694,
+       "upper": 0.7771372006904431,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.023819156163598115,
+       "lower": 0.01329586792990303,
+       "upper": 0.0343424443972932,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4589823499018466,
+      "ece": 0.13312817231789523,
+      "by_player": {
+       "off_family-0-calling": 0.5157585740089417,
+       "off_family-0-pot_odds_loose": 0.9691792726516724,
+       "off_family-0-pot_odds_tight": 0.7444235682487488,
+       "off_family-0-uniform": 0.9739878177642822,
+       "off_family-1-calling": 0.5133320689201355,
+       "off_family-1-pot_odds_loose": 0.8342386484146118,
+       "off_family-1-pot_odds_tight": 0.675916314125061,
+       "off_family-1-uniform": 0.9582597613334656,
+       "off_family-2-calling": 0.5222758650779724,
+       "off_family-2-pot_odds_loose": 0.860101044178009,
+       "off_family-2-pot_odds_tight": 0.6553955078125,
+       "off_family-2-uniform": 0.9370654821395874,
+       "off_family-3-calling": 0.4710266888141632,
+       "off_family-3-pot_odds_loose": 0.9894315004348755,
+       "off_family-3-pot_odds_tight": 0.5750530362129211,
+       "off_family-3-uniform": 1.0151262283325195,
+       "off_family-4-calling": 0.5217320919036865,
+       "off_family-4-pot_odds_loose": 0.935302734375,
+       "off_family-4-pot_odds_tight": 0.6625222563743591,
+       "off_family-4-uniform": 0.8852468729019165,
+       "off_family-5-calling": 0.5278112888336182,
+       "off_family-5-pot_odds_loose": 0.8537846803665161,
+       "off_family-5-pot_odds_tight": 0.7238361835479736,
+       "off_family-5-uniform": 0.9837908744812012,
+       "off_family-6-calling": 0.5712328553199768,
+       "off_family-6-pot_odds_loose": 0.8687421083450317,
+       "off_family-6-pot_odds_tight": 0.7770648002624512,
+       "off_family-6-uniform": 0.8476105332374573,
+       "off_family-7-calling": 0.4959110915660858,
+       "off_family-7-pot_odds_loose": 0.8315275311470032,
+       "off_family-7-pot_odds_tight": 0.6445468664169312,
+       "off_family-7-uniform": 0.9597313404083252
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 1.211141586303711
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5943396091461182
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.48980140686035156
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.5033285617828369
+       }
+      },
+      "gain_vs_half": {
+       "estimate": 0.025663409265689552,
+       "lower": 0.019617399743824898,
+       "upper": 0.031709418787554206,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.7708578258752823,
+       "lower": 0.748055311506721,
+       "upper": 0.7936603402438436,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.012366466831004813,
+       "lower": 0.0076115579805299295,
+       "upper": 0.017121375681479697,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4631110237784339,
+      "ece": 0.10755167945170982,
+      "by_player": {
+       "off_family-0-calling": 0.5150246024131775,
+       "off_family-0-pot_odds_loose": 1.0150940418243408,
+       "off_family-0-pot_odds_tight": 0.7737689018249512,
+       "off_family-0-uniform": 0.9771775603294373,
+       "off_family-1-calling": 0.5030229091644287,
+       "off_family-1-pot_odds_loose": 0.839910089969635,
+       "off_family-1-pot_odds_tight": 0.6848158836364746,
+       "off_family-1-uniform": 0.9694954752922058,
+       "off_family-2-calling": 0.516825795173645,
+       "off_family-2-pot_odds_loose": 0.8844699859619141,
+       "off_family-2-pot_odds_tight": 0.6659439206123352,
+       "off_family-2-uniform": 0.9580802321434021,
+       "off_family-3-calling": 0.4643499553203583,
+       "off_family-3-pot_odds_loose": 0.9925234913825989,
+       "off_family-3-pot_odds_tight": 0.5757739543914795,
+       "off_family-3-uniform": 1.008385419845581,
+       "off_family-4-calling": 0.5138948559761047,
+       "off_family-4-pot_odds_loose": 0.9613794684410095,
+       "off_family-4-pot_odds_tight": 0.6769107580184937,
+       "off_family-4-uniform": 0.8944926261901855,
+       "off_family-5-calling": 0.5246328115463257,
+       "off_family-5-pot_odds_loose": 0.8913695216178894,
+       "off_family-5-pot_odds_tight": 0.7433145046234131,
+       "off_family-5-uniform": 0.9854230284690857,
+       "off_family-6-calling": 0.5728633403778076,
+       "off_family-6-pot_odds_loose": 0.9276430606842041,
+       "off_family-6-pot_odds_tight": 0.8297054171562195,
+       "off_family-6-uniform": 0.8493126630783081,
+       "off_family-7-calling": 0.4871593415737152,
+       "off_family-7-pot_odds_loose": 0.852033793926239,
+       "off_family-7-pot_odds_tight": 0.6472622156143188,
+       "off_family-7-uniform": 0.9653908014297485
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 1.2525529861450195
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.6049665808677673
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.47647327184677124
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.4976571500301361
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": -0.004861944644289906,
+       "lower": -0.007673547801150721,
+       "upper": -0.0020503414874290917,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.7659959020093083,
+       "lower": 0.744438594434728,
+       "upper": 0.7875532095838886,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.017228411566450004,
+       "lower": 0.010464121116771766,
+       "upper": 0.023992702016128242,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.46416263177460737,
+      "ece": 0.11440276657338035,
+      "by_player": {
+       "off_family-0-calling": 0.534766435623169,
+       "off_family-0-pot_odds_loose": 0.98469078540802,
+       "off_family-0-pot_odds_tight": 0.7512940764427185,
+       "off_family-0-uniform": 0.9633619785308838,
+       "off_family-1-calling": 0.510224461555481,
+       "off_family-1-pot_odds_loose": 0.8323092460632324,
+       "off_family-1-pot_odds_tight": 0.6803421974182129,
+       "off_family-1-uniform": 0.9617521166801453,
+       "off_family-2-calling": 0.5312283039093018,
+       "off_family-2-pot_odds_loose": 0.8712242245674133,
+       "off_family-2-pot_odds_tight": 0.6537728309631348,
+       "off_family-2-uniform": 0.9458528757095337,
+       "off_family-3-calling": 0.46699708700180054,
+       "off_family-3-pot_odds_loose": 0.9886354207992554,
+       "off_family-3-pot_odds_tight": 0.5718795657157898,
+       "off_family-3-uniform": 0.9901547431945801,
+       "off_family-4-calling": 0.5273588299751282,
+       "off_family-4-pot_odds_loose": 0.9459983110427856,
+       "off_family-4-pot_odds_tight": 0.6651526689529419,
+       "off_family-4-uniform": 0.8849970698356628,
+       "off_family-5-calling": 0.5462571382522583,
+       "off_family-5-pot_odds_loose": 0.880312442779541,
+       "off_family-5-pot_odds_tight": 0.730033814907074,
+       "off_family-5-uniform": 0.9862639307975769,
+       "off_family-6-calling": 0.6136016249656677,
+       "off_family-6-pot_odds_loose": 0.8947931528091431,
+       "off_family-6-pot_odds_tight": 0.8064979314804077,
+       "off_family-6-uniform": 0.8507919907569885,
+       "off_family-7-calling": 0.49200084805488586,
+       "off_family-7-pot_odds_loose": 0.8391308784484863,
+       "off_family-7-pot_odds_tight": 0.6524319648742676,
+       "off_family-7-uniform": 0.9577599167823792
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 1.236424446105957
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5957605242729187
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.4847184121608734
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.5022835731506348
+       }
+      }
+     },
+     "mlp_half": {
+      "loss": {
+       "estimate": 0.7850685613229871,
+       "lower": 0.7619565575354558,
+       "upper": 0.8081805651105184,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.0018442535198365442,
+       "lower": -0.009026806539931369,
+       "upper": 0.0053382995002582805,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.47490305900915186,
+      "ece": 0.10892021422712121,
+      "by_player": {
+       "off_family-0-calling": 0.5378217101097107,
+       "off_family-0-pot_odds_loose": 1.0360970497131348,
+       "off_family-0-pot_odds_tight": 0.7694521546363831,
+       "off_family-0-uniform": 1.0085785388946533,
+       "off_family-1-calling": 0.5363833904266357,
+       "off_family-1-pot_odds_loose": 0.8466950058937073,
+       "off_family-1-pot_odds_tight": 0.687910258769989,
+       "off_family-1-uniform": 0.9823791980743408,
+       "off_family-2-calling": 0.5355033278465271,
+       "off_family-2-pot_odds_loose": 0.8996843099594116,
+       "off_family-2-pot_odds_tight": 0.6640630960464478,
+       "off_family-2-uniform": 0.967279851436615,
+       "off_family-3-calling": 0.4806247055530548,
+       "off_family-3-pot_odds_loose": 1.0666855573654175,
+       "off_family-3-pot_odds_tight": 0.5662187337875366,
+       "off_family-3-uniform": 1.0504908561706543,
+       "off_family-4-calling": 0.5438288450241089,
+       "off_family-4-pot_odds_loose": 0.9837567210197449,
+       "off_family-4-pot_odds_tight": 0.6843740940093994,
+       "off_family-4-uniform": 0.9108743667602539,
+       "off_family-5-calling": 0.5526267290115356,
+       "off_family-5-pot_odds_loose": 0.8920634388923645,
+       "off_family-5-pot_odds_tight": 0.7368150949478149,
+       "off_family-5-uniform": 1.006745457649231,
+       "off_family-6-calling": 0.6006658673286438,
+       "off_family-6-pot_odds_loose": 0.8981487154960632,
+       "off_family-6-pot_odds_tight": 0.8213909864425659,
+       "off_family-6-uniform": 0.8651016354560852,
+       "off_family-7-calling": 0.5138857960700989,
+       "off_family-7-pot_odds_loose": 0.8423488140106201,
+       "off_family-7-pot_odds_tight": 0.6548314690589905,
+       "off_family-7-uniform": 0.9788681864738464
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 1.2945183515548706
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5905967950820923
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.49119728803634644
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.5019734501838684
+       }
+      }
+     }
+    }
+   },
+   "30": {
+    "decisions": 11981,
+    "players": 32,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.6770491323914113,
+       "lower": 0.652704058733795,
+       "upper": 0.7013942060490276,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.394546212673972,
+      "ece": 0.03409598095719465,
+      "by_player": {
+       "off_family-0-calling": 0.2497650397456786,
+       "off_family-0-pot_odds_loose": 0.843858474161248,
+       "off_family-0-pot_odds_tight": 0.756913944098318,
+       "off_family-0-uniform": 1.005244723501894,
+       "off_family-1-calling": 0.2280824855391584,
+       "off_family-1-pot_odds_loose": 0.7220281887618075,
+       "off_family-1-pot_odds_tight": 0.7212286975788442,
+       "off_family-1-uniform": 0.9546296510441842,
+       "off_family-2-calling": 0.24110648572625462,
+       "off_family-2-pot_odds_loose": 0.8382601894110786,
+       "off_family-2-pot_odds_tight": 0.6266921484925116,
+       "off_family-2-uniform": 1.0209067714813111,
+       "off_family-3-calling": 0.1731507730722524,
+       "off_family-3-pot_odds_loose": 0.9180808044731604,
+       "off_family-3-pot_odds_tight": 0.4789222413622629,
+       "off_family-3-uniform": 1.1904547378774382,
+       "off_family-4-calling": 0.2771528386276943,
+       "off_family-4-pot_odds_loose": 0.8792874408986219,
+       "off_family-4-pot_odds_tight": 0.5875476921312325,
+       "off_family-4-uniform": 0.9309511174404504,
+       "off_family-5-calling": 0.2561806978791855,
+       "off_family-5-pot_odds_loose": 0.8847063409329352,
+       "off_family-5-pot_odds_tight": 0.6456153256200836,
+       "off_family-5-uniform": 0.9256849624808171,
+       "off_family-6-calling": 0.2869642214035002,
+       "off_family-6-pot_odds_loose": 0.9142932242893903,
+       "off_family-6-pot_odds_tight": 0.8134049757348901,
+       "off_family-6-uniform": 0.8079102879691871,
+       "off_family-7-calling": 0.2754908480802653,
+       "off_family-7-pot_odds_loose": 0.7137449719520246,
+       "off_family-7-pot_odds_tight": 0.595242632741856,
+       "off_family-7-uniform": 0.9020693020156221
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.9234959054459564
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5770568782499307
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.5047846019404614
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.5080693108405128
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.6291556230280548,
+       "lower": 0.5997822912676971,
+       "upper": 0.6585289547884126,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.047893503069932494,
+       "lower": 0.02706679431311393,
+       "upper": 0.06872021182675106,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.36262761799843385,
+      "ece": 0.05270346448692316,
+      "by_player": {
+       "off_family-0-calling": 0.141840860247612,
+       "off_family-0-pot_odds_loose": 0.8804597854614258,
+       "off_family-0-pot_odds_tight": 0.6120500564575195,
+       "off_family-0-uniform": 1.1875876188278198,
+       "off_family-1-calling": 0.12075647711753845,
+       "off_family-1-pot_odds_loose": 0.7646824717521667,
+       "off_family-1-pot_odds_tight": 0.5888125896453857,
+       "off_family-1-uniform": 0.9863947033882141,
+       "off_family-2-calling": 0.11705097556114197,
+       "off_family-2-pot_odds_loose": 0.738460898399353,
+       "off_family-2-pot_odds_tight": 0.5080138444900513,
+       "off_family-2-uniform": 1.037778377532959,
+       "off_family-3-calling": 0.0975087359547615,
+       "off_family-3-pot_odds_loose": 0.8582645654678345,
+       "off_family-3-pot_odds_tight": 0.43851935863494873,
+       "off_family-3-uniform": 1.0725411176681519,
+       "off_family-4-calling": 0.13696061074733734,
+       "off_family-4-pot_odds_loose": 0.8202440738677979,
+       "off_family-4-pot_odds_tight": 0.5780409574508667,
+       "off_family-4-uniform": 1.0129121541976929,
+       "off_family-5-calling": 0.13224947452545166,
+       "off_family-5-pot_odds_loose": 0.7344592213630676,
+       "off_family-5-pot_odds_tight": 0.6098585724830627,
+       "off_family-5-uniform": 1.0480678081512451,
+       "off_family-6-calling": 0.15856637060642242,
+       "off_family-6-pot_odds_loose": 0.9003785848617554,
+       "off_family-6-pot_odds_tight": 0.6142387390136719,
+       "off_family-6-uniform": 0.8748496174812317,
+       "off_family-7-calling": 0.1373325139284134,
+       "off_family-7-pot_odds_loose": 0.7561691999435425,
+       "off_family-7-pot_odds_tight": 0.4747435450553894,
+       "off_family-7-uniform": 0.9931860566139221
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.8773753046989441
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5108795166015625
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.44351962208747864
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.46308645606040955
+       }
+      },
+      "gain_vs_half": {
+       "estimate": 0.055659250592725584,
+       "lower": 0.04480823596760371,
+       "upper": 0.06651026521784746,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.6441821712069213,
+       "lower": 0.6105351155177033,
+       "upper": 0.6778292268961393,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.03286696630936582,
+       "lower": 0.006123561259638567,
+       "upper": 0.05961037135909308,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.3635443577334988,
+      "ece": 0.05105607674133992,
+      "by_player": {
+       "off_family-0-calling": 0.10993444919586182,
+       "off_family-0-pot_odds_loose": 0.870876669883728,
+       "off_family-0-pot_odds_tight": 0.6498906016349792,
+       "off_family-0-uniform": 1.2684491872787476,
+       "off_family-1-calling": 0.09486931562423706,
+       "off_family-1-pot_odds_loose": 0.7394065260887146,
+       "off_family-1-pot_odds_tight": 0.5960867404937744,
+       "off_family-1-uniform": 1.059112310409546,
+       "off_family-2-calling": 0.0889386534690857,
+       "off_family-2-pot_odds_loose": 0.7567780017852783,
+       "off_family-2-pot_odds_tight": 0.5099867582321167,
+       "off_family-2-uniform": 1.0611534118652344,
+       "off_family-3-calling": 0.07635056227445602,
+       "off_family-3-pot_odds_loose": 0.8492243885993958,
+       "off_family-3-pot_odds_tight": 0.4388786256313324,
+       "off_family-3-uniform": 1.1077297925949097,
+       "off_family-4-calling": 0.10793862491846085,
+       "off_family-4-pot_odds_loose": 0.8587751388549805,
+       "off_family-4-pot_odds_tight": 0.5836673974990845,
+       "off_family-4-uniform": 1.1269947290420532,
+       "off_family-5-calling": 0.10284191370010376,
+       "off_family-5-pot_odds_loose": 0.7938863635063171,
+       "off_family-5-pot_odds_tight": 0.5931151509284973,
+       "off_family-5-uniform": 1.0918980836868286,
+       "off_family-6-calling": 0.12327299267053604,
+       "off_family-6-pot_odds_loose": 0.9173519015312195,
+       "off_family-6-pot_odds_tight": 0.6696013808250427,
+       "off_family-6-uniform": 0.9290056824684143,
+       "off_family-7-calling": 0.11227268725633621,
+       "off_family-7-pot_odds_loose": 0.7885469198226929,
+       "off_family-7-pot_odds_tight": 0.4896014332771301,
+       "off_family-7-uniform": 1.0473930835723877
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.9308109879493713
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5081037282943726
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.4290355145931244
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.46155470609664917
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": -0.00278115902801801,
+       "lower": -0.005527597706850298,
+       "upper": -3.472034918572137e-05,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.6414010075386614,
+       "lower": 0.6081505697614212,
+       "upper": 0.6746514453159015,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.03564812531648006,
+       "lower": 0.007306155783752464,
+       "upper": 0.06399009484920766,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.3657291128364911,
+      "ece": 0.04257849963267929,
+      "by_player": {
+       "off_family-0-calling": 0.12328046560287476,
+       "off_family-0-pot_odds_loose": 0.8554685711860657,
+       "off_family-0-pot_odds_tight": 0.6270533800125122,
+       "off_family-0-uniform": 1.2752001285552979,
+       "off_family-1-calling": 0.10717859864234924,
+       "off_family-1-pot_odds_loose": 0.7459343075752258,
+       "off_family-1-pot_odds_tight": 0.5898085832595825,
+       "off_family-1-uniform": 1.0466502904891968,
+       "off_family-2-calling": 0.09235111624002457,
+       "off_family-2-pot_odds_loose": 0.7370801568031311,
+       "off_family-2-pot_odds_tight": 0.5150389075279236,
+       "off_family-2-uniform": 1.045960783958435,
+       "off_family-3-calling": 0.08463630080223083,
+       "off_family-3-pot_odds_loose": 0.8375069499015808,
+       "off_family-3-pot_odds_tight": 0.44325920939445496,
+       "off_family-3-uniform": 1.0850799083709717,
+       "off_family-4-calling": 0.11993097513914108,
+       "off_family-4-pot_odds_loose": 0.842316746711731,
+       "off_family-4-pot_odds_tight": 0.5818589925765991,
+       "off_family-4-uniform": 1.129031777381897,
+       "off_family-5-calling": 0.11062370985746384,
+       "off_family-5-pot_odds_loose": 0.789404571056366,
+       "off_family-5-pot_odds_tight": 0.5938951373100281,
+       "off_family-5-uniform": 1.0818966627120972,
+       "off_family-6-calling": 0.14474409818649292,
+       "off_family-6-pot_odds_loose": 0.8960874080657959,
+       "off_family-6-pot_odds_tight": 0.6373525857925415,
+       "off_family-6-uniform": 0.9378804564476013,
+       "off_family-7-calling": 0.12654921412467957,
+       "off_family-7-pot_odds_loose": 0.7892922163009644,
+       "off_family-7-pot_odds_tight": 0.4878998100757599,
+       "off_family-7-uniform": 1.0445802211761475
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.9193918108940125
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5082370042800903
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.43467411398887634
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.4610939919948578
+       }
+      }
+     },
+     "mlp_half": {
+      "loss": {
+       "estimate": 0.6848148833960295,
+       "lower": 0.6550027853630447,
+       "upper": 0.7146269814290143,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.007765748059726164,
+       "lower": -0.02910299778445833,
+       "upper": 0.013571501665006001,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.386532135753359,
+      "ece": 0.038971911474357156,
+      "by_player": {
+       "off_family-0-calling": 0.14799393713474274,
+       "off_family-0-pot_odds_loose": 0.9302024245262146,
+       "off_family-0-pot_odds_tight": 0.6993467807769775,
+       "off_family-0-uniform": 1.246890902519226,
+       "off_family-1-calling": 0.13738957047462463,
+       "off_family-1-pot_odds_loose": 0.8046442270278931,
+       "off_family-1-pot_odds_tight": 0.6830320954322815,
+       "off_family-1-uniform": 1.0656957626342773,
+       "off_family-2-calling": 0.12677571177482605,
+       "off_family-2-pot_odds_loose": 0.8271622061729431,
+       "off_family-2-pot_odds_tight": 0.5433836579322815,
+       "off_family-2-uniform": 1.1151843070983887,
+       "off_family-3-calling": 0.11950284242630005,
+       "off_family-3-pot_odds_loose": 1.002363681793213,
+       "off_family-3-pot_odds_tight": 0.4561489224433899,
+       "off_family-3-uniform": 1.2213958501815796,
+       "off_family-4-calling": 0.15380527079105377,
+       "off_family-4-pot_odds_loose": 0.9438070058822632,
+       "off_family-4-pot_odds_tight": 0.5907886028289795,
+       "off_family-4-uniform": 1.1132006645202637,
+       "off_family-5-calling": 0.14425210654735565,
+       "off_family-5-pot_odds_loose": 0.855233907699585,
+       "off_family-5-pot_odds_tight": 0.6252666711807251,
+       "off_family-5-uniform": 1.0954817533493042,
+       "off_family-6-calling": 0.15875177085399628,
+       "off_family-6-pot_odds_loose": 0.8923318386077881,
+       "off_family-6-pot_odds_tight": 0.7438212633132935,
+       "off_family-6-uniform": 0.9152524471282959,
+       "off_family-7-calling": 0.15022718906402588,
+       "off_family-7-pot_odds_loose": 0.7742460370063782,
+       "off_family-7-pot_odds_tight": 0.5607373714447021,
+       "off_family-7-uniform": 1.069759488105774
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 1.0067014694213867
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5333588123321533
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.4591730237007141
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.47999390959739685
+       }
+      }
+     }
+    }
+   },
+   "100": {
+    "decisions": 11981,
+    "players": 32,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.6557858532910357,
+       "lower": 0.628269377590399,
+       "upper": 0.6833023289916723,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.38222735237170885,
+      "ece": 0.027903745857249394,
+      "by_player": {
+       "off_family-0-calling": 0.19451508343622848,
+       "off_family-0-pot_odds_loose": 0.8981603768243346,
+       "off_family-0-pot_odds_tight": 0.7434687950187405,
+       "off_family-0-uniform": 0.9855933612510636,
+       "off_family-1-calling": 0.1929268519805676,
+       "off_family-1-pot_odds_loose": 0.8081384768137022,
+       "off_family-1-pot_odds_tight": 0.5709415455750785,
+       "off_family-1-uniform": 0.9484976371431895,
+       "off_family-2-calling": 0.14917165475878236,
+       "off_family-2-pot_odds_loose": 0.8001233698163039,
+       "off_family-2-pot_odds_tight": 0.5725382978309908,
+       "off_family-2-uniform": 1.0054119543678406,
+       "off_family-3-calling": 0.14295872678226773,
+       "off_family-3-pot_odds_loose": 0.8813350364989503,
+       "off_family-3-pot_odds_tight": 0.5024784604317896,
+       "off_family-3-uniform": 1.2199350504227873,
+       "off_family-4-calling": 0.20658020719292622,
+       "off_family-4-pot_odds_loose": 0.8559954212299543,
+       "off_family-4-pot_odds_tight": 0.6130182500134556,
+       "off_family-4-uniform": 0.9288532768561527,
+       "off_family-5-calling": 0.21316284814420286,
+       "off_family-5-pot_odds_loose": 0.8075270496427542,
+       "off_family-5-pot_odds_tight": 0.6695077379300876,
+       "off_family-5-uniform": 0.9649021666117594,
+       "off_family-6-calling": 0.24395066757239692,
+       "off_family-6-pot_odds_loose": 0.8971655950349667,
+       "off_family-6-pot_odds_tight": 0.7086705722823461,
+       "off_family-6-uniform": 0.8393638573881375,
+       "off_family-7-calling": 0.1994902747205365,
+       "off_family-7-pot_odds_loose": 0.7472265533540098,
+       "off_family-7-pot_odds_tight": 0.5371454074271577,
+       "off_family-7-uniform": 0.9363927409596794
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.8989643324219218
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.554793835120557
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.48193366375150776
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.4849396769791866
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.6241697638761252,
+       "lower": 0.5946638142445344,
+       "upper": 0.653675713507716,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.03161608328553669,
+       "lower": 0.01529761268263858,
+       "upper": 0.047934553888434796,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.3579626367113031,
+      "ece": 0.05007803972411579,
+      "by_player": {
+       "off_family-0-calling": 0.1251598745584488,
+       "off_family-0-pot_odds_loose": 0.8859254717826843,
+       "off_family-0-pot_odds_tight": 0.6289117932319641,
+       "off_family-0-uniform": 1.15142023563385,
+       "off_family-1-calling": 0.1197643056511879,
+       "off_family-1-pot_odds_loose": 0.7342352271080017,
+       "off_family-1-pot_odds_tight": 0.5084564089775085,
+       "off_family-1-uniform": 1.0192524194717407,
+       "off_family-2-calling": 0.11089425534009933,
+       "off_family-2-pot_odds_loose": 0.737008273601532,
+       "off_family-2-pot_odds_tight": 0.5078597664833069,
+       "off_family-2-uniform": 1.0042977333068848,
+       "off_family-3-calling": 0.0972040668129921,
+       "off_family-3-pot_odds_loose": 0.8371501564979553,
+       "off_family-3-pot_odds_tight": 0.4323188364505768,
+       "off_family-3-uniform": 1.1042593717575073,
+       "off_family-4-calling": 0.1300772726535797,
+       "off_family-4-pot_odds_loose": 0.829323410987854,
+       "off_family-4-pot_odds_tight": 0.5454647541046143,
+       "off_family-4-uniform": 1.0275373458862305,
+       "off_family-5-calling": 0.13042855262756348,
+       "off_family-5-pot_odds_loose": 0.7360723614692688,
+       "off_family-5-pot_odds_tight": 0.6025369763374329,
+       "off_family-5-uniform": 1.058714747428894,
+       "off_family-6-calling": 0.14599628746509552,
+       "off_family-6-pot_odds_loose": 0.813919723033905,
+       "off_family-6-pot_odds_tight": 0.6442710161209106,
+       "off_family-6-uniform": 0.9349681735038757,
+       "off_family-7-calling": 0.1308765858411789,
+       "off_family-7-pot_odds_loose": 0.7480359077453613,
+       "off_family-7-pot_odds_tight": 0.47814202308654785,
+       "off_family-7-uniform": 1.0129491090774536
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.8699241280555725
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.49990448355674744
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.4411272704601288
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.46319982409477234
+       }
+      },
+      "gain_vs_half": {
+       "estimate": 0.06282889028079808,
+       "lower": 0.04859691933447901,
+       "upper": 0.07706086122711714,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.6338959583081305,
+       "lower": 0.5995619006075541,
+       "upper": 0.6682300160087069,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.021889889924332273,
+       "lower": -0.0007462788074318431,
+       "upper": 0.04452605865609639,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.3579130338708243,
+      "ece": 0.05005042158784238,
+      "by_player": {
+       "off_family-0-calling": 0.0987284854054451,
+       "off_family-0-pot_odds_loose": 0.8692179918289185,
+       "off_family-0-pot_odds_tight": 0.6501288414001465,
+       "off_family-0-uniform": 1.2495346069335938,
+       "off_family-1-calling": 0.09588087350130081,
+       "off_family-1-pot_odds_loose": 0.7320591807365417,
+       "off_family-1-pot_odds_tight": 0.5069988369941711,
+       "off_family-1-uniform": 1.0745387077331543,
+       "off_family-2-calling": 0.08397022634744644,
+       "off_family-2-pot_odds_loose": 0.7552820444107056,
+       "off_family-2-pot_odds_tight": 0.5043781399726868,
+       "off_family-2-uniform": 1.0440921783447266,
+       "off_family-3-calling": 0.07707557082176208,
+       "off_family-3-pot_odds_loose": 0.8198127746582031,
+       "off_family-3-pot_odds_tight": 0.43046990036964417,
+       "off_family-3-uniform": 1.1145046949386597,
+       "off_family-4-calling": 0.10345916450023651,
+       "off_family-4-pot_odds_loose": 0.828734815120697,
+       "off_family-4-pot_odds_tight": 0.5544398427009583,
+       "off_family-4-uniform": 1.1119651794433594,
+       "off_family-5-calling": 0.10284297168254852,
+       "off_family-5-pot_odds_loose": 0.7500889897346497,
+       "off_family-5-pot_odds_tight": 0.6158910393714905,
+       "off_family-5-uniform": 1.1484788656234741,
+       "off_family-6-calling": 0.11043978482484818,
+       "off_family-6-pot_odds_loose": 0.8384923338890076,
+       "off_family-6-pot_odds_tight": 0.6774903535842896,
+       "off_family-6-uniform": 0.9426975846290588,
+       "off_family-7-calling": 0.10796798765659332,
+       "off_family-7-pot_odds_loose": 0.746379554271698,
+       "off_family-7-pot_odds_tight": 0.4964239299297333,
+       "off_family-7-uniform": 1.0422052145004272
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.9060422778129578
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.49746736884117126
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.42895203828811646
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.4619162678718567
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": -0.0010732616428867914,
+       "lower": -0.005928686403897527,
+       "upper": 0.0037821631181239445,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.6328227082267404,
+       "lower": 0.5994424268108693,
+       "upper": 0.6662029896426114,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.022963151632593687,
+       "lower": 0.0010536894392737216,
+       "upper": 0.04487261382591365,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.3605165233689942,
+      "ece": 0.041778130594393184,
+      "by_player": {
+       "off_family-0-calling": 0.10447649657726288,
+       "off_family-0-pot_odds_loose": 0.8455049395561218,
+       "off_family-0-pot_odds_tight": 0.6281235218048096,
+       "off_family-0-uniform": 1.2437396049499512,
+       "off_family-1-calling": 0.10249236971139908,
+       "off_family-1-pot_odds_loose": 0.7305043935775757,
+       "off_family-1-pot_odds_tight": 0.5210403203964233,
+       "off_family-1-uniform": 1.0520654916763306,
+       "off_family-2-calling": 0.08695674687623978,
+       "off_family-2-pot_odds_loose": 0.7502145767211914,
+       "off_family-2-pot_odds_tight": 0.5046094655990601,
+       "off_family-2-uniform": 1.0275332927703857,
+       "off_family-3-calling": 0.08110668510198593,
+       "off_family-3-pot_odds_loose": 0.8319212198257446,
+       "off_family-3-pot_odds_tight": 0.44489532709121704,
+       "off_family-3-uniform": 1.0901447534561157,
+       "off_family-4-calling": 0.1098913699388504,
+       "off_family-4-pot_odds_loose": 0.8419817686080933,
+       "off_family-4-pot_odds_tight": 0.5585267543792725,
+       "off_family-4-uniform": 1.119500994682312,
+       "off_family-5-calling": 0.10918062925338745,
+       "off_family-5-pot_odds_loose": 0.7626177668571472,
+       "off_family-5-pot_odds_tight": 0.623761773109436,
+       "off_family-5-uniform": 1.1329600811004639,
+       "off_family-6-calling": 0.1190020889043808,
+       "off_family-6-pot_odds_loose": 0.8265126943588257,
+       "off_family-6-pot_odds_tight": 0.6728436350822449,
+       "off_family-6-uniform": 0.9533913731575012,
+       "off_family-7-calling": 0.11561483889818192,
+       "off_family-7-pot_odds_loose": 0.743877649307251,
+       "off_family-7-pot_odds_tight": 0.4927654564380646,
+       "off_family-7-uniform": 1.0225685834884644
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.9027618765830994
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.4968828856945038
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.4336976706981659
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.45946213603019714
+       }
+      }
+     },
+     "mlp_half": {
+      "loss": {
+       "estimate": 0.6869986620731652,
+       "lower": 0.6502882003506493,
+       "upper": 0.7237091237956811,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.03121280824544551,
+       "lower": -0.047374875509981616,
+       "upper": -0.015050740980909402,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.38631005846745775,
+      "ece": 0.034052891732157684,
+      "by_player": {
+       "off_family-0-calling": 0.14535856246948242,
+       "off_family-0-pot_odds_loose": 0.9612628221511841,
+       "off_family-0-pot_odds_tight": 0.6945294141769409,
+       "off_family-0-uniform": 1.3006881475448608,
+       "off_family-1-calling": 0.1457017958164215,
+       "off_family-1-pot_odds_loose": 0.7906830310821533,
+       "off_family-1-pot_odds_tight": 0.5838873982429504,
+       "off_family-1-uniform": 1.1045736074447632,
+       "off_family-2-calling": 0.13122399151325226,
+       "off_family-2-pot_odds_loose": 0.8302119970321655,
+       "off_family-2-pot_odds_tight": 0.5446212291717529,
+       "off_family-2-uniform": 1.1137789487838745,
+       "off_family-3-calling": 0.1268032342195511,
+       "off_family-3-pot_odds_loose": 0.9766382575035095,
+       "off_family-3-pot_odds_tight": 0.4738747477531433,
+       "off_family-3-uniform": 1.2646503448486328,
+       "off_family-4-calling": 0.15165303647518158,
+       "off_family-4-pot_odds_loose": 0.9128515720367432,
+       "off_family-4-pot_odds_tight": 0.6010783910751343,
+       "off_family-4-uniform": 1.1372246742248535,
+       "off_family-5-calling": 0.14904968440532684,
+       "off_family-5-pot_odds_loose": 0.815960705280304,
+       "off_family-5-pot_odds_tight": 0.6705010533332825,
+       "off_family-5-uniform": 1.0996928215026855,
+       "off_family-6-calling": 0.1591390073299408,
+       "off_family-6-pot_odds_loose": 0.8435566425323486,
+       "off_family-6-pot_odds_tight": 0.7298524975776672,
+       "off_family-6-uniform": 0.9929061532020569,
+       "off_family-7-calling": 0.15175898373126984,
+       "off_family-7-pot_odds_loose": 0.7610113024711609,
+       "off_family-7-pot_odds_tight": 0.5724138021469116,
+       "off_family-7-uniform": 1.0468193292617798
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 1.0076463222503662
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5335283279418945
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.4642326235771179
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.4820096492767334
+       }
+      }
+     }
+    }
+   },
+   "300": {
+    "decisions": 11981,
+    "players": 32,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.667747926240742,
+       "lower": 0.6449546677376997,
+       "upper": 0.6905411847437842,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.3887663281016083,
+      "ece": 0.03696227196944365,
+      "by_player": {
+       "off_family-0-calling": 0.22221054593629996,
+       "off_family-0-pot_odds_loose": 0.8935592102445291,
+       "off_family-0-pot_odds_tight": 0.6984631823488252,
+       "off_family-0-uniform": 1.0091297563354067,
+       "off_family-1-calling": 0.23942528179627642,
+       "off_family-1-pot_odds_loose": 0.8131398629439897,
+       "off_family-1-pot_odds_tight": 0.6428399260107105,
+       "off_family-1-uniform": 0.9427543299735665,
+       "off_family-2-calling": 0.2109669643559246,
+       "off_family-2-pot_odds_loose": 0.831904449303709,
+       "off_family-2-pot_odds_tight": 0.5502759856676549,
+       "off_family-2-uniform": 0.9558695512474509,
+       "off_family-3-calling": 0.18991029180144778,
+       "off_family-3-pot_odds_loose": 0.8957115103121682,
+       "off_family-3-pot_odds_tight": 0.4836509038833329,
+       "off_family-3-uniform": 1.1985184587590851,
+       "off_family-4-calling": 0.2531114947714746,
+       "off_family-4-pot_odds_loose": 0.8330304136993423,
+       "off_family-4-pot_odds_tight": 0.6516725088481156,
+       "off_family-4-uniform": 0.9238742079751878,
+       "off_family-5-calling": 0.24905399141237797,
+       "off_family-5-pot_odds_loose": 0.8143336472089685,
+       "off_family-5-pot_odds_tight": 0.6610444031993795,
+       "off_family-5-uniform": 0.9747902957301372,
+       "off_family-6-calling": 0.30546936352127824,
+       "off_family-6-pot_odds_loose": 0.8620239298349969,
+       "off_family-6-pot_odds_tight": 0.7340792645565374,
+       "off_family-6-uniform": 0.8298389815720303,
+       "off_family-7-calling": 0.23102671869385277,
+       "off_family-7-pot_odds_loose": 0.7798607252107471,
+       "off_family-7-pot_odds_tight": 0.5400063390209183,
+       "off_family-7-uniform": 0.9463871435280204
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.8939199993707433
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5765372030969006
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.5071773646375843
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.5017813124107612
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.6187796862795949,
+       "lower": 0.5927187205301514,
+       "upper": 0.6448406520290384,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.04896823653567509,
+       "lower": 0.03359334016800918,
+       "upper": 0.06434313290334101,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.3529316154206173,
+      "ece": 0.04563063763933363,
+      "by_player": {
+       "off_family-0-calling": 0.11886895447969437,
+       "off_family-0-pot_odds_loose": 0.8651604652404785,
+       "off_family-0-pot_odds_tight": 0.6944249272346497,
+       "off_family-0-uniform": 1.054405689239502,
+       "off_family-1-calling": 0.1288851797580719,
+       "off_family-1-pot_odds_loose": 0.7259440422058105,
+       "off_family-1-pot_odds_tight": 0.5162034034729004,
+       "off_family-1-uniform": 0.9691997766494751,
+       "off_family-2-calling": 0.12125018239021301,
+       "off_family-2-pot_odds_loose": 0.751395583152771,
+       "off_family-2-pot_odds_tight": 0.5054841637611389,
+       "off_family-2-uniform": 0.9925919771194458,
+       "off_family-3-calling": 0.10266885161399841,
+       "off_family-3-pot_odds_loose": 0.8714568614959717,
+       "off_family-3-pot_odds_tight": 0.4353395104408264,
+       "off_family-3-uniform": 1.0774065256118774,
+       "off_family-4-calling": 0.1309886872768402,
+       "off_family-4-pot_odds_loose": 0.8350178003311157,
+       "off_family-4-pot_odds_tight": 0.5489488244056702,
+       "off_family-4-uniform": 0.9688425064086914,
+       "off_family-5-calling": 0.12781545519828796,
+       "off_family-5-pot_odds_loose": 0.7446001768112183,
+       "off_family-5-pot_odds_tight": 0.6097593307495117,
+       "off_family-5-uniform": 1.0458160638809204,
+       "off_family-6-calling": 0.14897939562797546,
+       "off_family-6-pot_odds_loose": 0.7956151962280273,
+       "off_family-6-pot_odds_tight": 0.6515535116195679,
+       "off_family-6-uniform": 0.8882769346237183,
+       "off_family-7-calling": 0.12284814566373825,
+       "off_family-7-pot_odds_loose": 0.742202877998352,
+       "off_family-7-pot_odds_tight": 0.4584212005138397,
+       "off_family-7-uniform": 1.0505777597427368
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.8720789551734924
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.4893937408924103
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.43752241134643555
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.45558053255081177
+       }
+      },
+      "gain_vs_half": {
+       "estimate": 0.06227068370208144,
+       "lower": 0.049646326212414105,
+       "upper": 0.07489504119174878,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.6223124407697469,
+       "lower": 0.5975694532750064,
+       "upper": 0.6470554282644874,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.04543549746065598,
+       "lower": 0.028266073844848538,
+       "upper": 0.06260492107646341,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.35203923692955164,
+      "ece": 0.05489201510542572,
+      "by_player": {
+       "off_family-0-calling": 0.09428685903549194,
+       "off_family-0-pot_odds_loose": 0.8613213896751404,
+       "off_family-0-pot_odds_tight": 0.6683769226074219,
+       "off_family-0-uniform": 1.1016966104507446,
+       "off_family-1-calling": 0.10724806040525436,
+       "off_family-1-pot_odds_loose": 0.7199084162712097,
+       "off_family-1-pot_odds_tight": 0.5178860425949097,
+       "off_family-1-uniform": 1.0148221254348755,
+       "off_family-2-calling": 0.0962330624461174,
+       "off_family-2-pot_odds_loose": 0.776837944984436,
+       "off_family-2-pot_odds_tight": 0.4937690496444702,
+       "off_family-2-uniform": 1.059473991394043,
+       "off_family-3-calling": 0.08494051545858383,
+       "off_family-3-pot_odds_loose": 0.8315193057060242,
+       "off_family-3-pot_odds_tight": 0.43479737639427185,
+       "off_family-3-uniform": 1.1126458644866943,
+       "off_family-4-calling": 0.10758610814809799,
+       "off_family-4-pot_odds_loose": 0.8193352222442627,
+       "off_family-4-pot_odds_tight": 0.5530233979225159,
+       "off_family-4-uniform": 1.0439403057098389,
+       "off_family-5-calling": 0.10302693396806717,
+       "off_family-5-pot_odds_loose": 0.7429865598678589,
+       "off_family-5-pot_odds_tight": 0.6104921102523804,
+       "off_family-5-uniform": 1.1082239151000977,
+       "off_family-6-calling": 0.1155005693435669,
+       "off_family-6-pot_odds_loose": 0.8097946047782898,
+       "off_family-6-pot_odds_tight": 0.6704942584037781,
+       "off_family-6-uniform": 0.8822115659713745,
+       "off_family-7-calling": 0.10441285371780396,
+       "off_family-7-pot_odds_loose": 0.7411514520645142,
+       "off_family-7-pot_odds_tight": 0.4522634446620941,
+       "off_family-7-uniform": 1.073791265487671
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.8880062103271484
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.48767492175102234
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.42471843957901
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.45562827587127686
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": -0.0026706657965291924,
+       "lower": -0.007860022127735707,
+       "upper": 0.002518690534677322,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.6196417668834329,
+       "lower": 0.5972577795679873,
+       "upper": 0.6420257541988784,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.04810616362509075,
+       "lower": 0.0317410165026262,
+       "upper": 0.0644713107475553,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.35378231296534557,
+      "ece": 0.04308669757747501,
+      "by_player": {
+       "off_family-0-calling": 0.09661496430635452,
+       "off_family-0-pot_odds_loose": 0.8304586410522461,
+       "off_family-0-pot_odds_tight": 0.6595807075500488,
+       "off_family-0-uniform": 1.0803481340408325,
+       "off_family-1-calling": 0.10984162986278534,
+       "off_family-1-pot_odds_loose": 0.7286176681518555,
+       "off_family-1-pot_odds_tight": 0.5309640765190125,
+       "off_family-1-uniform": 0.993053138256073,
+       "off_family-2-calling": 0.09596560150384903,
+       "off_family-2-pot_odds_loose": 0.7753247618675232,
+       "off_family-2-pot_odds_tight": 0.5008627772331238,
+       "off_family-2-uniform": 1.0368828773498535,
+       "off_family-3-calling": 0.08495543897151947,
+       "off_family-3-pot_odds_loose": 0.8416590094566345,
+       "off_family-3-pot_odds_tight": 0.44798049330711365,
+       "off_family-3-uniform": 1.0811911821365356,
+       "off_family-4-calling": 0.10893739759922028,
+       "off_family-4-pot_odds_loose": 0.8288861513137817,
+       "off_family-4-pot_odds_tight": 0.5640984773635864,
+       "off_family-4-uniform": 1.053457260131836,
+       "off_family-5-calling": 0.1054202988743782,
+       "off_family-5-pot_odds_loose": 0.7473455667495728,
+       "off_family-5-pot_odds_tight": 0.6158556938171387,
+       "off_family-5-uniform": 1.0844680070877075,
+       "off_family-6-calling": 0.12060700356960297,
+       "off_family-6-pot_odds_loose": 0.7977913022041321,
+       "off_family-6-pot_odds_tight": 0.6673556566238403,
+       "off_family-6-uniform": 0.8812984824180603,
+       "off_family-7-calling": 0.10653743892908096,
+       "off_family-7-pot_odds_loose": 0.743888795375824,
+       "off_family-7-pot_odds_tight": 0.4595816135406494,
+       "off_family-7-uniform": 1.048706293106079
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 0.8843072056770325
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.48590224981307983
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.4272538423538208
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.45069214701652527
+       }
+      }
+     },
+     "mlp_half": {
+      "loss": {
+       "estimate": 0.6810503778979182,
+       "lower": 0.6539807869682037,
+       "upper": 0.7081199688276327,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.013302448088891925,
+       "lower": -0.0283148565019284,
+       "upper": 0.0017099603241445514,
+       "n": 8,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.38466009433197107,
+      "ece": 0.03671627034578625,
+      "by_player": {
+       "off_family-0-calling": 0.1457827389240265,
+       "off_family-0-pot_odds_loose": 0.9606055021286011,
+       "off_family-0-pot_odds_tight": 0.7041062116622925,
+       "off_family-0-uniform": 1.134762167930603,
+       "off_family-1-calling": 0.15929891169071198,
+       "off_family-1-pot_odds_loose": 0.783312976360321,
+       "off_family-1-pot_odds_tight": 0.6087480783462524,
+       "off_family-1-uniform": 1.0559329986572266,
+       "off_family-2-calling": 0.1473388820886612,
+       "off_family-2-pot_odds_loose": 0.8506091237068176,
+       "off_family-2-pot_odds_tight": 0.5539997220039368,
+       "off_family-2-uniform": 1.102758526802063,
+       "off_family-3-calling": 0.13615460693836212,
+       "off_family-3-pot_odds_loose": 0.9782713055610657,
+       "off_family-3-pot_odds_tight": 0.46986809372901917,
+       "off_family-3-uniform": 1.2149665355682373,
+       "off_family-4-calling": 0.16012820601463318,
+       "off_family-4-pot_odds_loose": 0.9074183106422424,
+       "off_family-4-pot_odds_tight": 0.6481483578681946,
+       "off_family-4-uniform": 1.1072213649749756,
+       "off_family-5-calling": 0.15329502522945404,
+       "off_family-5-pot_odds_loose": 0.8272963762283325,
+       "off_family-5-pot_odds_tight": 0.6731011867523193,
+       "off_family-5-uniform": 1.0792052745819092,
+       "off_family-6-calling": 0.16920693218708038,
+       "off_family-6-pot_odds_loose": 0.8438162803649902,
+       "off_family-6-pot_odds_tight": 0.7517128586769104,
+       "off_family-6-uniform": 0.9251807928085327,
+       "off_family-7-calling": 0.15396584570407867,
+       "off_family-7-pot_odds_loose": 0.788799524307251,
+       "off_family-7-pot_odds_tight": 0.5278179049491882,
+       "off_family-7-uniform": 1.0707814693450928
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 3738,
+        "loss": 1.0071641206741333
+       },
+       "flop": {
+        "decisions": 2951,
+        "loss": 0.5237594246864319
+       },
+       "turn": {
+        "decisions": 2692,
+        "loss": 0.4604302644729614
+       },
+       "river": {
+        "decisions": 2600,
+        "loss": 0.47795388102531433
+       }
+      }
+     }
+    }
+   }
+  },
+  "pluribus": {
+   "0": {
+    "decisions": 70205,
+    "players": 13,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.725868221159536,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.438076320607063,
+      "ece": 0.06307149632575622,
+      "by_player": {
+       "Bill": 0.7445150219230086,
+       "Budd": 0.7136650113266516,
+       "Eddie": 0.7336542513746219,
+       "Gogo": 0.7546915769628246,
+       "Hattori": 0.7223307026088176,
+       "Joe": 0.718069683072981,
+       "MrBlonde": 0.6952750573354841,
+       "MrBlue": 0.7564592633910743,
+       "MrBrown": 0.7234409827670514,
+       "MrOrange": 0.6889418814402906,
+       "MrPink": 0.7351457673237363,
+       "MrWhite": 0.7248839599056958,
+       "ORen": 0.7252137156417305
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7276522434749856
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.71095064541336
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7232498931497578
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7924866806281383
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.7186331244615408,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.007235104347069603,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4370507609095384,
+      "ece": 0.03445832461732109,
+      "by_player": {
+       "Bill": 0.7389835715293884,
+       "Budd": 0.7054585218429565,
+       "Eddie": 0.7273961305618286,
+       "Gogo": 0.7504085898399353,
+       "Hattori": 0.7230657935142517,
+       "Joe": 0.7044396996498108,
+       "MrBlonde": 0.6783615946769714,
+       "MrBlue": 0.7545832395553589,
+       "MrBrown": 0.7214967608451843,
+       "MrOrange": 0.6779601573944092,
+       "MrPink": 0.7296904921531677,
+       "MrWhite": 0.7179443836212158,
+       "ORen": 0.7124416828155518
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7140632271766663
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7470425367355347
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7119181156158447
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7683871984481812
+       }
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.7184905318113474,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.00737768532762397,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.43682823650361996,
+      "ece": 0.024686293682305915,
+      "by_player": {
+       "Bill": 0.7395180463790894,
+       "Budd": 0.7053477764129639,
+       "Eddie": 0.7271143198013306,
+       "Gogo": 0.7439374923706055,
+       "Hattori": 0.7245039939880371,
+       "Joe": 0.7060575485229492,
+       "MrBlonde": 0.6772155165672302,
+       "MrBlue": 0.7548370957374573,
+       "MrBrown": 0.7209582924842834,
+       "MrOrange": 0.6776752471923828,
+       "MrPink": 0.7301331758499146,
+       "MrWhite": 0.7167521715164185,
+       "ORen": 0.7163262367248535
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7143079042434692
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7394784092903137
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7106298208236694
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7846716046333313
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": 0.00278570037559033,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.7212762419994061,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.004591985004378485,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4389520543050766,
+      "ece": 0.03056253756470565,
+      "by_player": {
+       "Bill": 0.742913544178009,
+       "Budd": 0.7076131701469421,
+       "Eddie": 0.7296376824378967,
+       "Gogo": 0.743515133857727,
+       "Hattori": 0.7292176485061646,
+       "Joe": 0.7074124217033386,
+       "MrBlonde": 0.6815630793571472,
+       "MrBlue": 0.7563513517379761,
+       "MrBrown": 0.725360095500946,
+       "MrOrange": 0.6806983947753906,
+       "MrPink": 0.7339383363723755,
+       "MrWhite": 0.7194945216178894,
+       "ORen": 0.7188757658004761
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7158223390579224
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7501452565193176
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7108212113380432
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7864786982536316
+       }
+      }
+     }
+    }
+   },
+   "30": {
+    "decisions": 70205,
+    "players": 13,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.7277936972409851,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.45048082936709827,
+      "ece": 0.04582799391691338,
+      "by_player": {
+       "Bill": 0.7543058243111965,
+       "Budd": 0.7312822494966752,
+       "Eddie": 0.7343164178244298,
+       "Gogo": 0.7271648619093647,
+       "Hattori": 0.7177861448648422,
+       "Joe": 0.6922245804842603,
+       "MrBlonde": 0.6638835218756352,
+       "MrBlue": 0.7651706753523604,
+       "MrBrown": 0.7374271676814235,
+       "MrOrange": 0.7362931391118541,
+       "MrPink": 0.7953874450360667,
+       "MrWhite": 0.6955633982031612,
+       "ORen": 0.7105126379815349
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7457329764042843
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.723911947242254
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7352484764085682
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7684106156045108
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.7216953085019038,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.006098378747217647,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.44216612963711666,
+      "ece": 0.04869964209625788,
+      "by_player": {
+       "Bill": 0.7624371647834778,
+       "Budd": 0.7452027797698975,
+       "Eddie": 0.7395567297935486,
+       "Gogo": 0.7593169212341309,
+       "Hattori": 0.7162109613418579,
+       "Joe": 0.6903163194656372,
+       "MrBlonde": 0.667354166507721,
+       "MrBlue": 0.7743346691131592,
+       "MrBrown": 0.7329308390617371,
+       "MrOrange": 0.6408581137657166,
+       "MrPink": 0.7286769151687622,
+       "MrWhite": 0.7129384875297546,
+       "ORen": 0.7119049429893494
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7239188551902771
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7343835830688477
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7133394479751587
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7543349266052246
+       }
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.7331816920867333,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.005387981923223164,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.44782087066623705,
+      "ece": 0.060860457224907384,
+      "by_player": {
+       "Bill": 0.7485060095787048,
+       "Budd": 0.7602912783622742,
+       "Eddie": 0.747996985912323,
+       "Gogo": 0.7621158957481384,
+       "Hattori": 0.7249481678009033,
+       "Joe": 0.6996453404426575,
+       "MrBlonde": 0.6775366067886353,
+       "MrBlue": 0.7998297810554504,
+       "MrBrown": 0.739575982093811,
+       "MrOrange": 0.6481096148490906,
+       "MrPink": 0.765537440776825,
+       "MrWhite": 0.7354705333709717,
+       "ORen": 0.7217983603477478
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7429731488227844
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.737688422203064
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7109735608100891
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7635186910629272
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": 0.0039125392280626465,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.7370942280842707,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.009300521095692144,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.45000626085255446,
+      "ece": 0.06335195932672896,
+      "by_player": {
+       "Bill": 0.7591405510902405,
+       "Budd": 0.7754772305488586,
+       "Eddie": 0.7509583830833435,
+       "Gogo": 0.7693607211112976,
+       "Hattori": 0.724568247795105,
+       "Joe": 0.7025519609451294,
+       "MrBlonde": 0.6904852986335754,
+       "MrBlue": 0.7995185256004333,
+       "MrBrown": 0.7381723523139954,
+       "MrOrange": 0.64513099193573,
+       "MrPink": 0.7673126459121704,
+       "MrWhite": 0.7340097427368164,
+       "ORen": 0.7255383133888245
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7471880912780762
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7322295904159546
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7127425074577332
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7722963690757751
+       }
+      }
+     }
+    }
+   },
+   "100": {
+    "decisions": 70205,
+    "players": 13,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.7077790023888024,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4341721683316631,
+      "ece": 0.013270204848463116,
+      "by_player": {
+       "Bill": 0.7350117009860194,
+       "Budd": 0.66308766523167,
+       "Eddie": 0.744926078981461,
+       "Gogo": 0.7360603176971972,
+       "Hattori": 0.6906290315619183,
+       "Joe": 0.700093031191198,
+       "MrBlonde": 0.679775772692862,
+       "MrBlue": 0.73188652076259,
+       "MrBrown": 0.711548171207812,
+       "MrOrange": 0.6363393917116887,
+       "MrPink": 0.7551512753708692,
+       "MrWhite": 0.7170335725046061,
+       "ORen": 0.6995845011545413
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7034678313931353
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7209236079133264
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7339962990809653
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7615234150220187
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.7168592856480525,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.00908030155097022,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4372220548953185,
+      "ece": 0.03371967487963134,
+      "by_player": {
+       "Bill": 0.7510383725166321,
+       "Budd": 0.7006758451461792,
+       "Eddie": 0.7345462441444397,
+       "Gogo": 0.7798599004745483,
+       "Hattori": 0.7109742760658264,
+       "Joe": 0.7045353055000305,
+       "MrBlonde": 0.6676232814788818,
+       "MrBlue": 0.7439207434654236,
+       "MrBrown": 0.7290797233581543,
+       "MrOrange": 0.6523051857948303,
+       "MrPink": 0.7253797650337219,
+       "MrWhite": 0.7037428021430969,
+       "ORen": 0.7154892683029175
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7106658220291138
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7362022399902344
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7087456583976746
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7453446388244629
+       }
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.73307682459171,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.025297829142588373,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4439801723466167,
+      "ece": 0.0638770365411931,
+      "by_player": {
+       "Bill": 0.7524436712265015,
+       "Budd": 0.7176445722579956,
+       "Eddie": 0.7422724366188049,
+       "Gogo": 0.7998566627502441,
+       "Hattori": 0.7477124929428101,
+       "Joe": 0.717013955116272,
+       "MrBlonde": 0.6728164553642273,
+       "MrBlue": 0.7586474418640137,
+       "MrBrown": 0.7429839968681335,
+       "MrOrange": 0.6598414182662964,
+       "MrPink": 0.7493690252304077,
+       "MrWhite": 0.7319166660308838,
+       "ORen": 0.7374799251556396
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.729239821434021
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7341231107711792
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7126629948616028
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7587487101554871
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": 0.0008262119797738985,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.7339030458376958,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.02612404117858195,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4448131599080493,
+      "ece": 0.06849324423171078,
+      "by_player": {
+       "Bill": 0.7535541653633118,
+       "Budd": 0.7188423275947571,
+       "Eddie": 0.7427065372467041,
+       "Gogo": 0.799334704875946,
+       "Hattori": 0.756369948387146,
+       "Joe": 0.719164252281189,
+       "MrBlonde": 0.6786377429962158,
+       "MrBlue": 0.7534914612770081,
+       "MrBrown": 0.743645191192627,
+       "MrOrange": 0.6613744497299194,
+       "MrPink": 0.7456592321395874,
+       "MrWhite": 0.7369329333305359,
+       "ORen": 0.7310266494750977
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7287622690200806
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7299730181694031
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7136393189430237
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7693704962730408
+       }
+      }
+     }
+    }
+   },
+   "300": {
+    "decisions": 70205,
+    "players": 13,
+    "models": {
+     "tree": {
+      "loss": {
+       "estimate": 0.7028434038961932,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": 0.0,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4328523377550534,
+      "ece": 0.009575413431715009,
+      "by_player": {
+       "Bill": 0.7328206824963751,
+       "Budd": 0.6727497267862322,
+       "Eddie": 0.7277022864810634,
+       "Gogo": 0.7386751319579966,
+       "Hattori": 0.7025788428502276,
+       "Joe": 0.6806833783831381,
+       "MrBlonde": 0.6546921884519653,
+       "MrBlue": 0.7385824170958554,
+       "MrBrown": 0.697668346326935,
+       "MrOrange": 0.6395240767820806,
+       "MrPink": 0.7234293821536876,
+       "MrWhite": 0.7163037204898233,
+       "ORen": 0.7115540703951312
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.6949487880212373
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7300059901609227
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7246165277940682
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7583393215468369
+       }
+      }
+     },
+     "mlp": {
+      "loss": {
+       "estimate": 0.7123287962033198,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.009485389779048574,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4345876337290543,
+      "ece": 0.03314127434132894,
+      "by_player": {
+       "Bill": 0.7468599081039429,
+       "Budd": 0.7028334736824036,
+       "Eddie": 0.7240692973136902,
+       "Gogo": 0.7676719427108765,
+       "Hattori": 0.7145575881004333,
+       "Joe": 0.6992180347442627,
+       "MrBlonde": 0.6504867076873779,
+       "MrBlue": 0.7400387525558472,
+       "MrBrown": 0.7063398957252502,
+       "MrOrange": 0.6506152153015137,
+       "MrPink": 0.7330477833747864,
+       "MrWhite": 0.7118672728538513,
+       "ORen": 0.7126684784889221
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7085577845573425
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7303745746612549
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7070381045341492
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7454642653465271
+       }
+      }
+     },
+     "gru": {
+      "loss": {
+       "estimate": 0.7302412069760836,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.02739777938877018,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.4434669661295726,
+      "ece": 0.05809323416120621,
+      "by_player": {
+       "Bill": 0.7545105218887329,
+       "Budd": 0.7222287058830261,
+       "Eddie": 0.7485058903694153,
+       "Gogo": 0.7922632098197937,
+       "Hattori": 0.7398377656936646,
+       "Joe": 0.7114133238792419,
+       "MrBlonde": 0.6566293835639954,
+       "MrBlue": 0.7603307962417603,
+       "MrBrown": 0.7283662557601929,
+       "MrOrange": 0.6641826033592224,
+       "MrPink": 0.7447859644889832,
+       "MrWhite": 0.7336212992668152,
+       "ORen": 0.7364599704742432
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.732085108757019
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7264992594718933
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7115861177444458
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7548884749412537
+       }
+      },
+      "gain_vs_shuffled": {
+       "estimate": 0.00015423348164544083,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "shuffled_gru": {
+      "loss": {
+       "estimate": 0.7303954041921176,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "gain_vs_tree": {
+       "estimate": -0.027552012934519175,
+       "lower": null,
+       "upper": null,
+       "n": 1,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "brier": 0.44363318887466413,
+      "ece": 0.06140650346844412,
+      "by_player": {
+       "Bill": 0.7533972859382629,
+       "Budd": 0.7201859354972839,
+       "Eddie": 0.7395092844963074,
+       "Gogo": 0.7912953495979309,
+       "Hattori": 0.744286298751831,
+       "Joe": 0.7165182828903198,
+       "MrBlonde": 0.6614516377449036,
+       "MrBlue": 0.7516417503356934,
+       "MrBrown": 0.734776496887207,
+       "MrOrange": 0.6647745370864868,
+       "MrPink": 0.7445417046546936,
+       "MrWhite": 0.7384459376335144,
+       "ORen": 0.7343157529830933
+      },
+      "by_street": {
+       "preflop": {
+        "decisions": 47393,
+        "loss": 0.7286520004272461
+       },
+       "flop": {
+        "decisions": 10806,
+        "loss": 0.7259210348129272
+       },
+       "turn": {
+        "decisions": 7071,
+        "loss": 0.7118726968765259
+       },
+       "river": {
+        "decisions": 4935,
+        "loss": 0.7600336670875549
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "temperatures": {
+  "2_tree": 1.134364094025213,
+  "2_mlp": 1.0867421100231431,
+  "2_gru": 1.042999324242628,
+  "2_shuffled_gru": 1.0658078348443656,
+  "2_mlp_half": 1.138236041101,
+  "6_tree": 1.1924340202985428,
+  "6_mlp": 1.079255243558158,
+  "6_gru": 1.0688213296233642,
+  "6_shuffled_gru": 1.049595042337762
+ },
+ "model_seconds": {
+  "2_tree": {
+   "train": 3.7078333999997994,
+   "calibrate_and_predict": 1.0201928000005864
+  },
+  "2_mlp": {
+   "train": 3.1979121000003943,
+   "calibrate_and_predict": 0.06589619999977003
+  },
+  "2_gru": {
+   "train": 8.309167100000195,
+   "calibrate_and_predict": 0.2524396999997407
+  },
+  "2_shuffled_gru": {
+   "train": 8.616385799999989,
+   "calibrate_and_predict": 0.29725499999949534
+  },
+  "2_mlp_half": {
+   "train": 0.7017002000011416,
+   "calibrate_and_predict": 0.04732729999886942
+  },
+  "6_tree": {
+   "train": 3.170578999999634,
+   "calibrate_and_predict": 4.463751100000081
+  },
+  "6_mlp": {
+   "train": 1.125862100001541,
+   "calibrate_and_predict": 0.16336609999962093
+  },
+  "6_gru": {
+   "train": 5.451842899999974,
+   "calibrate_and_predict": 0.7113499999995838
+  },
+  "6_shuffled_gru": {
+   "train": 5.612060399998882,
+   "calibrate_and_predict": 0.8046464000017295
+  }
+ },
+ "seconds": {
+  "simulation": 23.57933260000027,
+  "public_import": 65.25478169999951,
+  "fit_calibrate_and_score": 51.63090919999922
+ },
+ "predictions": {
+  "P1": true,
+  "P2": true,
+  "P3": true,
+  "P4": false,
+  "P5": true
+ },
+ "advance_mlp": false
+}

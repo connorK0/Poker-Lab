@@ -81,6 +81,7 @@ $B(a,b)$ the beta function.
   * [Step 45: How exploitable are the hold'em strategies? Local best response](#step-45-how-exploitable-are-the-holdem-strategies-local-best-response-p28b)
   * [Step 46: Remembering a hold'em player across practice sessions](#step-46-remembering-a-holdem-player-across-practice-sessions)
   * [Step 47: Choosing a heads-up advisor baseline (E1)](#step-47-choosing-a-heads-up-advisor-baseline-e1)
+  * [Step 48: Predicting actions in full no-limit hold'em](#step-48-predicting-actions-in-full-no-limit-holdem)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7081,6 +7082,71 @@ won an estimated 711.6 bb/100 against the selected policy.
 The raw block means, simultaneous bounds, and seed and commit provenance are in
 `experiments/results/phase2/holdem_baselines/baselines.json`. The explorer charts both
 axes and the paired population differences.
+
+## Step 48: Predicting actions in full no-limit hold'em
+
+The practice advisor needs probabilities for what an opponent will do in a particular
+spot. This pilot predicts three choices: fold, check/call, or bet/raise. It extends the
+next-action benchmark from P3.7 and uses a different target from the archetype
+classification in P3.8. A neural model has to improve on the same boosted-tree
+predictor using the same information.
+
+**Data and splits.** The seed-2026 run generated 46,400 heads-up hands at 100 bb. Ten
+leagues of ten Phase 1 archetype draws provide 20,000 training hands. Separate leagues
+provide calibration and evaluation. Eight test leagues play the same archetype family.
+Eight more each play check/call, loose and tight pot odds, and uniform legal actions.
+Players and deal seeds are disjoint. A separate six-player model uses 6,000 synthetic
+hands for training and calibration, then scores 70,205 decisions by 13 professionals
+from the 10,000 public Pluribus hands. Human players are scored after hand 300 in the
+dataset's numeric session order. Personal practice hands are outside this benchmark.
+
+**What the models see.** Replay the public actions in order and create one row before
+each voluntary action. The row contains position and betting context, the visible
+board texture, up to six preceding action tokens, and a profile from a frozen prefix
+of completed hands. The order ablation shuffles visible tokens within each row while
+retaining their street tags. The tree and feed-forward MLP receive the flattened tokens.
+The GRUs learn a summary from the prefix. Independent synthetic calibration leagues
+fit one temperature $T$ per model, so class $a$ receives probability
+$\exp(z_a/T)/\sum_b\exp(z_b/T)$ for logits $z$. The same later decisions are scored
+with profiles of 0, 30, 100 and 300 earlier hands.
+
+**Scoring and gate.** Log loss for an observed action $a$ is $-\log p_a$. A low loss
+rewards assigning it high probability and penalizes confident misses. Average within
+players, then within each league, and take paired differences on the same leagues.
+The eight independent blocks per heads-up test cohort give conditional Student $t$
+intervals for fixed training and calibration populations. Pluribus players share
+hands and sessions, so their mean is descriptive. Brier scores and top-label
+calibration errors are pooled over decisions. The MLP advances to an exploit
+comparison only if both paired 95% intervals at 100 hands exclude zero in its favor.
+Development used seeds 98 and 99. The protocol and thresholds are in commit `1aedf86`.
+
+**Seed-2026 results with 100 earlier hands.** Lower log loss is better. Gain is the
+tree's loss minus the MLP's loss, in nats per decision.
+
+| Cohort | Boosted tree | MLP | MLP gain over tree |
+|---|---:|---:|---:|
+| Heads-up archetypes | 0.6915 | 0.6880 | +0.0035 [−0.0028, +0.0099] |
+| Heads-up unseen policies | 0.6558 | 0.6242 | +0.0316 [+0.0153, +0.0479] |
+| Six-player Pluribus professionals | 0.7078 | 0.7169 | −0.0091 |
+
+P1 held on both heads-up point estimates. P2 held because 300 prior hands reduced MLP
+log loss by 0.1346 and 0.1406 relative to zero on the two heads-up cohorts. P3 held
+with ordered GRU gains of +0.0015 and −0.0011 over shuffled inputs, inside the 0.01
+threshold. **P4 failed.** Doubling the training leagues improved the MLP's in-family
+loss by 0.0046, short of the registered 0.005 threshold. P5 held with a negative MLP
+gain on Pluribus. The MLP missed the exploit gate because the in-family interval
+included zero.
+
+The timing record separates simulated data generation, public data import, and model
+fitting, calibration and scoring. The CPU pilot used 140.5 seconds awake, including
+23.6 for simulation, 65.3 for public import, and 51.6 for fitting and scoring. Neural
+training accounted for 33.0 seconds, so a faster neural device would address only
+part of this run. The laptop was on AC with 4,293 MiB free at launch. Windows detected
+an RTX 4060 Laptop GPU, and the installed PyTorch build used CPU.
+
+The scores, public data checksum, timings and pre-registered outcomes are in
+`experiments/results/phase3/holdem_action_learning/action_learning.json`. The local
+explorer shows history curves, paired gains and street breakdowns for all three cohorts.
 
 # Part C: cross-cutting engineering
 
