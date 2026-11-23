@@ -82,6 +82,7 @@ $B(a,b)$ the beta function.
   * [Step 46: Remembering a hold'em player across practice sessions](#step-46-remembering-a-holdem-player-across-practice-sessions)
   * [Step 47: Choosing a heads-up advisor baseline (E1)](#step-47-choosing-a-heads-up-advisor-baseline-e1)
   * [Step 48: Predicting actions in full no-limit hold'em](#step-48-predicting-actions-in-full-no-limit-holdem)
+  * [Step 49: Larger hold'em predictors on CUDA](#step-49-larger-holdem-predictors-on-cuda)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7147,6 +7148,83 @@ an RTX 4060 Laptop GPU, and the installed PyTorch build used CPU.
 The scores, public data checksum, timings and pre-registered outcomes are in
 `experiments/results/phase3/holdem_action_learning/action_learning.json`. The local
 explorer shows history curves, paired gains and street breakdowns for all three cohorts.
+
+## Step 49: Larger hold'em predictors on CUDA
+
+Step 48 established the public next-action benchmark. This step increases the
+heads-up training volume from 20,000 to 80,000 hands with 400 distinct Phase 1
+bot draws. Fresh synthetic seeds separate training, calibration, and the two
+test cohorts from each other and from Step 48. The six-player model uses 12,000
+training hands and 2,000 calibration hands. It scores the same professionals
+used in Step 48, so the Pluribus comparison is descriptive.
+
+The compact MLP has 9,219 parameters. The 609,219-parameter residual MLP
+projects the same flattened inputs to width 192 and applies four residual
+blocks. Each block computes $x_{l+1}=x_l+f_l(x_l)$, with layer normalization,
+a wider hidden layer, GELU and a linear projection. The identity path carries
+information and gradients through all four blocks. The 229,539-parameter
+Transformer represents the current betting situation and completed-hand
+profile as a context token. It embeds each preceding public action and adds
+its position in the prefix. Three layers of attention update the context
+token, and its final vector gives three action logits. The padding mask
+removes unused slots from the attention softmax. The firewall tests check that
+changing masked slots cannot affect the prediction.
+
+We use the same output classes and opponent history lengths as Step 48.
+Temperatures fit on separate synthetic leagues. Synthetic uncertainty comes
+from pairing league-level mean loss on the same decisions. The preselected
+residual model advances only if its 95% paired log-loss gains over the
+boosted tree are above zero in both heads-up cohorts at 100 prior hands.
+A separate residual fit uses the first 20 of 40 training leagues to test the
+effect of doubling training data within this architecture.
+
+Both devices use PyTorch 2.14.1 with the same initialization seed, data,
+batch size 1,024 and 12 epochs for the paired speed comparison. One warmup
+fit on each device loads the relevant kernels. The training timer includes
+input setup and synchronizes CUDA before stopping so asynchronous calls are
+fully counted. It excludes calibration, prediction, and data generation.
+The isolated Windows environment uses the official CUDA 13.0 PyTorch wheel.
+Step 48's CPU development replay reproduces its scores and temperatures exactly.
+The pre-registered experiment is in commit `b90cca6`.
+
+**Seed-2026 log loss with 100 earlier hands.** Lower values are better.
+
+| Cohort | Boosted tree | Compact MLP | Residual MLP | Transformer |
+|---|---:|---:|---:|---:|
+| Held-out heads-up archetypes | 0.7051 | 0.7030 | 0.7061 | 0.7053 |
+| Unseen heads-up policies | 0.6566 | 0.6098 | 0.6018 | 0.6194 |
+| Six-player Pluribus professionals | 0.7079 | 0.7151 | 0.7189 | 0.7239 |
+
+The residual model improved over the compact MLP by 0.0080 nats per decision
+on the unseen policy families, with a paired 95% interval of [0.0024, 0.0136].
+Its gain over the tree was 0.0548 [0.0373, 0.0723] there. On held-out archetypes,
+the gain over the tree was −0.0010 [−0.0043, 0.0024], so the residual model
+missed the registered gate to advance to an exploitation study. The boosted
+tree had the lowest mean loss on Pluribus at this history length.
+
+**Registered predictions.** P1 held because the identical residual fit took
+49.6 seconds on the three-thread CPU and 5.2 seconds on the RTX 4060, a
+9.6× fit speedup. P2 and P3 failed because the residual MLP's mean loss on
+archetypes was higher than both the compact MLP's and the tree's. P4 held
+because increasing its training set from 40,000 to 80,000 hands reduced
+in-family loss by 0.0059 [0.0021, 0.0098].
+
+The full run took 238.8 seconds awake, including the matched CPU fit. The
+laptop started on AC with 4,519 MiB system RAM and 7,690 MiB VRAM available.
+The full heads-up Transformer fit used a peak of 275.4 MiB allocated by
+PyTorch. The one matched timing comparison measures training on this laptop.
+The simulator and the boosted tree run on CPU. The public-data checksum,
+model diagnostics, and held-out scores are recorded in
+`experiments/results/phase3/holdem_action_scaling/action_scaling.json`.
+
+The local CUDA environment uses the same PyTorch version as the global CPU
+environment, which reproduces the earlier pilot. From the repo root on this
+machine, use the separate interpreter for the scaling experiment.
+
+```powershell
+$pokerGpuPython = "$env:LOCALAPPDATA\poker_lab\gpu-env-2.14.1-cu130\Scripts\python.exe"
+& $pokerGpuPython -m experiments.holdem_action_scaling --seed 2026 --out experiments/cache/holdem_action_scaling/reproduction
+```
 
 # Part C: cross-cutting engineering
 

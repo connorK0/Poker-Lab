@@ -808,6 +808,13 @@ boosted tree scored better on the six-player human benchmark. The MLP missed the
 pre-registered gate for an exploit comparison. The results explorer shows the history
 curves and street breakdowns.
 
+**Larger predictors on CUDA (Step 49).** A residual MLP and Transformer trained on
+80,000 heads-up hands. In a matched 40,000-hand residual fit, the RTX 4060 took
+5.2 seconds and the CPU took 49.6 seconds. The residual MLP led on unseen heads-up
+policies at 100 prior hands. The compact MLP led on held-out archetypes, and the
+boosted tree led on the six-player human benchmark. The residual MLP missed the
+pre-registered gate for an exploitation study.
+
 **Schema v2: big-blind antes, straddles and minimum bets (P3.10).** Schema v1 described a
 table's forced bets as two blinds and an ante for every seat. Modern tournaments use a big-blind
 ante (the big blind antes for the whole table), live games use straddles, and some records set

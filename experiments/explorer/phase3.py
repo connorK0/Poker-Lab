@@ -36,6 +36,7 @@ IMPORT = "experiments/results/phase3/import/import.json"
 PRIORS = "experiments/results/phase3/priors/priors.json"
 SEQUENCE = "experiments/results/phase3/sequence/sequence.json"
 HOLDEM_ACTIONS = "experiments/results/phase3/holdem_action_learning/action_learning.json"
+HOLDEM_SCALE = "experiments/results/phase3/holdem_action_scaling/action_scaling.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3159,6 +3160,92 @@ def holdem_actions(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def scaled_holdem_actions(r: dict[str, Any]) -> dict[str, Any]:
+    labels = {
+        "tree": ("Boosted tree", "c1"),
+        "compact": ("Compact MLP", "c2"),
+        "residual": ("Residual MLP", "c3"),
+        "attention": ("Transformer", "c4"),
+        "residual_half": ("Residual MLP, half data", "c5"),
+    }
+    cohorts = [
+        ("archetypes", "Heads-up archetypes"),
+        ("off_family", "Heads-up unseen policy families"),
+        ("pluribus", "Six-player Pluribus professionals"),
+    ]
+    cpu = r["models"]["2_residual_half_cpu_timing"]["train"]
+    cuda = r["models"]["2_residual_half"]["train"]
+    speed = dots_chart(
+        "Matched residual MLP training time",
+        ["CPU", "RTX 4060"],
+        axis("Training time (seconds)", lo=0),
+        [dot_series("One warmed fit per device", "c3", [[cpu], [cuda]])],
+        subtitle="Same 40,000 training hands, model, seed, batch size and epochs.",
+    )
+    views = {}
+    for cohort, _ in cohorts:
+        scores = r["scores"][cohort]
+        names = list(scores["100"]["models"])
+        histories = sorted(map(int, scores))
+        progression = line_chart(
+            "Log loss as more opponent history is available",
+            axis("Earlier hands in the profile", fmt="int"),
+            axis("Log loss (nats/decision)"),
+            [
+                series(
+                    *labels[name],
+                    [[n, scores[str(n)]["models"][name]["loss"]["estimate"]] for n in histories],
+                )
+                for name in names
+            ],
+        )
+        candidates = [name for name in names if name != "tree"]
+        paired = []
+        for name in candidates:
+            gain = scores["100"]["models"][name]["gain_vs_tree"]
+            values = [gain["estimate"]]
+            if gain["lower"] is not None:
+                values.extend([gain["lower"], gain["upper"]])
+            paired.append(values)
+        compare = dots_chart(
+            "Gain over the boosted tree at 100 earlier hands",
+            [labels[name][0] for name in candidates],
+            axis("Log-loss gain (nats/decision)", fmt="signed"),
+            [dot_series("Paired gain", "c1", paired)],
+            refs=[ref(0, "Boosted tree", axis_name="x")],
+            subtitle="Positive values favor the neural model. "
+            "The Pluribus averages are descriptive.",
+        )
+        views[cohort] = view(progression, compare, speed)
+    checks = ", ".join(
+        f"{key} {'held' if passed else 'failed'}" for key, passed in r["predictions"].items()
+    )
+    followup = (
+        "The residual MLP passed the registered gate for an exploitation study."
+        if r["advance_residual"]
+        else "The residual MLP missed the registered gate for an exploitation study."
+    )
+    return section(
+        "holdem-action-scaling",
+        "Larger hold’em models on CUDA",
+        f"The {r['models']['2_residual']['parameters']:,}-parameter residual network and "
+        f"{r['models']['2_attention']['parameters']:,}-parameter Transformer predict the "
+        f"opponent’s next action. The compact MLP has {r['models']['2_compact']['parameters']:,} "
+        "parameters.",
+        sources=[HOLDEM_SCALE],
+        controls=[control("cohort", "Test cohort", cohorts)],
+        views=views,
+        takeaways=[
+            f"The matched residual fit took {cpu:.1f} seconds on CPU and {cuda:.1f} seconds on "
+            f"the RTX 4060 ({r['cpu_cuda_fit_ratio']:.1f}× speedup).",
+            checks + ".",
+            followup,
+        ],
+        method="Train on 80,000 full heads-up hands and evaluate on distinct leagues. "
+        "A separate six-player fit transfers from simulated bots to the public Pluribus logs.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3172,6 +3259,7 @@ def build(load) -> dict[str, Any]:
     sc = load(SCHEMA)
     ad = load(ADAPTIVE)
     ha = load(HOLDEM_ACTIONS)
+    hs = load(HOLDEM_SCALE)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3193,6 +3281,7 @@ def build(load) -> dict[str, Any]:
             provenance(SCHEMA, sc),
             provenance(ADAPTIVE, ad),
             provenance(HOLDEM_ACTIONS, ha),
+            provenance(HOLDEM_SCALE, hs),
         ],
         "sections": [
             charts(r),
@@ -3228,6 +3317,7 @@ def build(load) -> dict[str, Any]:
             adaptive_left(ad),
             adaptive_example(ad),
             holdem_actions(ha),
+            scaled_holdem_actions(hs),
         ],
     }
 
