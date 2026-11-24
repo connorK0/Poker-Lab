@@ -281,6 +281,19 @@ def outcomes(cohorts):
     return {"predictions": predictions, "advance_guarded": advance}
 
 
+def policy_bank(seed: int, sparse: int, additional: int):
+    rng = np.random.default_rng(seed)
+    sparse_bank = tuple(
+        p
+        for a in ARCHETYPES
+        for p in (mean_params(a), *(sample_params(a, rng) for _ in range(sparse)))
+    )
+    atoms = sparse_bank + tuple(
+        sample_params(a, rng) for a in ARCHETYPES for _ in range(additional)
+    )
+    return atoms, len(sparse_bank)
+
+
 def run(seed: int, workers: int, quick: bool):
     prior_seed, pop_seed, target_seed = derive_seeds([seed, 5003], 3)
     histories = (0, 30, 100) if quick else HISTORIES
@@ -305,15 +318,7 @@ def run(seed: int, workers: int, quick: bool):
         "flop_sample": FLOP_SAMPLE,
     }
     metadata = run_metadata(seed, config)
-    rng = np.random.default_rng(prior_seed)
-    sparse_bank = tuple(
-        p
-        for a in ARCHETYPES
-        for p in (mean_params(a), *(sample_params(a, rng) for _ in range(sparse)))
-    )
-    atoms = sparse_bank + tuple(
-        sample_params(a, rng) for a in ARCHETYPES for _ in range(additional)
-    )
+    atoms, sparse_count = policy_bank(prior_seed, sparse, additional)
     rng = np.random.default_rng(pop_seed)
     cohorts = {}
     with ProcessPoolExecutor(max_workers=workers) as processes:
@@ -324,7 +329,7 @@ def run(seed: int, workers: int, quick: bool):
             for i, (policy, sub_seed) in enumerate(zip(policies, seeds, strict=True)):
                 params = sample_params(policy, rng) if cohort == "archetypes" else None
                 target = Target(i, str(policy), params, sub_seed)
-                jobs.append(Job(target, atoms, len(sparse_bank), histories, holdout, deals, draws))
+                jobs.append(Job(target, atoms, sparse_count, histories, holdout, deals, draws))
             rows = []
             for row in processes.map(evaluate, jobs):
                 rows.append(row)
