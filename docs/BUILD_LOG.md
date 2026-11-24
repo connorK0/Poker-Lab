@@ -85,6 +85,7 @@ $B(a,b)$ the beta function.
   * [Step 49: Larger hold'em predictors on CUDA](#step-49-larger-holdem-predictors-on-cuda)
   * [Step 50: Fitting a heads-up opponent](#step-50-fitting-a-heads-up-opponent)
   * [Step 51: Broader opponent fits and a betting fallback](#step-51-broader-opponent-fits-and-a-betting-fallback)
+  * [Step 52: Detecting changes in an opponent's play](#step-52-detecting-changes-in-an-opponents-play)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7428,6 +7429,89 @@ triggered by evidence of model mismatch or a change in the opponent's
 actions. Use development runs with stable opponents and known policy
 switches to measure false alarms and detection delay before freezing a
 new response test.
+
+## Step 52: Detecting changes in an opponent's play
+
+Step 51 found that averaging action values could beat pot odds on stationary
+simulated opponents. Its fixed fifth-percentile value guard missed the
+advancement rule. This step compares averaging directly with the prior-only
+response and tests a different fallback based on completed-hand actions.
+
+The fit uses 100 completed hands and 165 candidate policies with the Step 51
+temperature and prior blend. Its 24 midpoint draws also make held-out action
+forecasts for the drift monitor. For hand $h$, let $y_t$ be the observed
+one-hot action and let $p_t$ be the three-action forecast before decision $t$.
+Each hand with opponent decisions contributes one vector
+$r_h = \operatorname{mean}_t(y_t-p_t)$. Hands with zero opponent decisions
+advance the clock without changing the statistic.
+
+The next 32 completed hands establish a mean and a standard deviation for
+each residual component, with a standard deviation floor of 0.15. Let $z_h$
+be the centered and scaled vector. Two cumulative sums per action class
+track departures in either direction.
+
+$$
+C_h^\pm = \max(0, C_{h-1}^\pm \pm z_h - 0.25).
+$$
+
+The 0.25 deadband lets small isolated residuals decay. The smallest cutoff
+with at most 25% of stationary paths alarming on both shorter development
+seeds was 16. The first crossing latches the active fallback. The hero then
+uses pot odds starting at the next hand. Forecasting uses only the hero's
+cards, public information available before each decision, and the fit from
+earlier completed hands.
+
+Ten archetype targets and six control targets each face the same five
+strategies in duplicate matches. Each target has a stationary version and
+a version that changes to a different policy after the 16th of 48 deals.
+Both seats switch at the same deal index. Paired all-in-adjusted win-rate
+differences use the final 32 deals, and their intervals treat the opponent
+as the unit. Passive monitor traces from the averaging arm measure whether
+and when the policy change was detected without altering hero play. The
+advance rule requires at most 25% stationary alarms, at least 50% post-switch
+first alarms and a positive lower paired 95% bound for the fallback's chip
+gain over averaging.
+
+The registered benchmark ran once on seed 2026 from clean commit
+`90368a7`. Its process and workers were suspended after the archetype
+group and resumed to finish the six remaining control targets.
+
+| Passive monitor at cutoff 16 | Stationary streams alarming | First alarm after switch | Median delay among detected switches |
+|---|---:|---:|---:|
+| Archetypes | 25.0% | 90.0% | 16 hands |
+| Controls | 100.0% | 83.3% | 4.5 hands |
+| All streams | 53.1% | 87.5% | 13.5 hands |
+
+One of the 32 switched streams alarmed before its switch. The longer
+registered matches exposed a high false-alarm rate on stable controls.
+The calibration histories came from a pot-odds hero. An averaging hero
+can visit different decision situations, and a misspecified forecast can
+leave systematic residuals in those situations even against a stable policy.
+The alarm rates show the problem under this protocol. They do not identify
+the share attributable to changes in the hero's play.
+
+| Paired gain in final 32 deals (bb/100) | Stable, mean [95% interval] | Switched, mean [95% interval] |
+|---|---:|---:|
+| Prior-only LBR vs pot odds | +282.7 [30.8, 534.6] | +301.0 [50.9, 551.1] |
+| Averaging vs prior-only LBR | +126.9 [−52.2, 306.0] | +43.4 [−98.8, 185.6] |
+| Fifth-percentile value guard vs pot odds | +467.9 [155.3, 780.5] | +411.4 [44.3, 778.4] |
+| Drift fallback vs averaging | −223.3 [−548.0, 101.4] | −257.3 [−539.5, 24.9] |
+
+On stationary controls, averaging gained +277.1 bb/100 over prior-only LBR
+[−269.6, 823.9]. The two always-call controls had the largest mean gain.
+The two loose pot-odds controls averaged −47.1 bb/100 in the same
+comparison. Family results are descriptive at two targets per original
+policy. The drift fallback missed the advancement rule on stationary
+alarms and the lower bound for its chip gain. P1, P2 and P3 held.
+
+**Post hoc follow-up.** Keep the original fifth-percentile value guard
+as a comparator, and test the same guard using the stronger prior-only
+LBR action as its fallback. Use fresh deals across nested fit histories and
+include opponents that respond to the hero's actions. Measure whether
+fitting improves the same response over its zero-history version in
+addition to comparing with prior-only LBR. The result and per-match
+alarm traces are in
+`experiments/results/phase3/holdem_response_drift/report.json`.
 
 # Part C: cross-cutting engineering
 

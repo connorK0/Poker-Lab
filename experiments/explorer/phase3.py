@@ -39,6 +39,7 @@ HOLDEM_ACTIONS = "experiments/results/phase3/holdem_action_learning/action_learn
 HOLDEM_SCALE = "experiments/results/phase3/holdem_action_scaling/action_scaling.json"
 HOLDEM_OPPONENT_FIT = "experiments/results/phase3/holdem_opponent_fit/report.json"
 HOLDEM_FIT_FOLLOWUP = "experiments/results/phase3/holdem_fit_followup/report.json"
+HOLDEM_RESPONSE_DRIFT = "experiments/results/phase3/holdem_response_drift/report.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3428,6 +3429,94 @@ def holdem_fit_followup(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_response_drift(result: dict[str, Any]) -> dict[str, Any]:
+    cases = [("stable", "Stable opponent"), ("switch", "Opponent switches policy")]
+    cohorts = [("archetypes", "Archetypes", "c1"), ("off_family", "Controls", "c2")]
+    comparisons = [
+        ("prior_vs_pot_odds", "Prior-only vs pot odds"),
+        ("average_vs_pot_odds", "Averaging vs pot odds"),
+        ("quantile_vs_pot_odds", "Value guard vs pot odds"),
+        ("drift_vs_pot_odds", "Drift fallback vs pot odds"),
+        ("average_vs_prior", "Averaging vs prior-only"),
+        ("drift_vs_average", "Drift fallback vs averaging"),
+    ]
+    overall = result["overall"]
+    alarms = overall["alarms"]
+    cutoff = result["metadata"]["config"]["threshold"]
+    thresholds = sorted(map(int, alarms))
+    detection = line_chart(
+        "Alarm rates by cutoff",
+        axis("Drift cutoff", fmt="int"),
+        axis("Share of monitored matches (%)", lo=0, hi=100),
+        [
+            series(label, color, [[n, 100 * alarms[str(n)][key]] for n in thresholds])
+            for key, label, color in [
+                ("stable_alarm_rate", "Stationary alarms", "c3"),
+                ("post_switch_alarm_rate", "First alarm after switch", "c4"),
+                ("early_switch_alarm_rate", "Alarm before switch", "c5"),
+            ]
+        ],
+        refs=[ref(cutoff, "Registered cutoff", axis_name="x")],
+    )
+    views = {}
+    for case, _ in cases:
+        gains = dots_chart(
+            "Paired returns in the final 32 deals",
+            [label for _, label in comparisons],
+            axis("Win-rate difference (bb/100)", fmt="signed"),
+            [
+                dot_series(label, color, [
+                    [result["cohorts"][cohort][case]["gains"][key][p]
+                     for p in ("estimate", "lower", "upper")]
+                    for key, _ in comparisons
+                ])
+                for cohort, label, color in cohorts
+            ],
+            refs=[ref(0, "Equal win rate", axis_name="x")],
+            subtitle="Matches are paired across strategies. Intervals are across opponents.",
+        )
+        all_families = [
+            (family, item)
+            for _, group in result["cohorts"].items()
+            for family, item in group[case]["families"].items()
+        ]
+        family_gain = dots_chart(
+            "Average response by original opponent policy",
+            [f.replace("_", " ").title() for f, _ in all_families],
+            axis("Averaging vs prior-only (bb/100)", fmt="signed"),
+            [dot_series("Family mean", "c1", [
+                [item["gains"]["average_vs_prior"]["estimate"]] for _, item in all_families
+            ])],
+            refs=[ref(0, "Equal win rate", axis_name="x")],
+            subtitle="Each original policy has two targets. Family means are descriptive.",
+        )
+        views[case] = view(gains, family_gain, detection)
+    selected = alarms[str(cutoff)]
+    checks = ", ".join(
+        f"{key} {'held' if passed else 'failed'}"
+        for key, passed in result["predictions"].items()
+    )
+    return section(
+        "holdem-response-drift",
+        "Detecting changes in an opponent’s play",
+        "A completed-hand monitor compares observed actions with the fitted model’s forecasts. "
+        "At an alarm, the drift policy uses pot odds from the next hand.",
+        sources=[HOLDEM_RESPONSE_DRIFT],
+        controls=[control("case", "Opponent behavior", cases)],
+        views=views,
+        takeaways=[
+            f"At the registered cutoff, {selected['stable_alarm_rate']:.1%} of stationary "
+            f"matches alarmed and {selected['post_switch_alarm_rate']:.1%} of switches "
+            "first alarmed after the change.",
+            checks + ".",
+            "The drift fallback passed the advancement rule."
+            if result["advance_drift"] else "The drift fallback missed the advancement rule.",
+        ],
+        method="Center and scale forecast residuals on separate completed hands. Cumulative "
+        "sums track sustained changes in either direction. The alarm chart uses passive replay.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3444,6 +3533,7 @@ def build(load) -> dict[str, Any]:
     hs = load(HOLDEM_SCALE)
     hf = load(HOLDEM_OPPONENT_FIT)
     hff = load(HOLDEM_FIT_FOLLOWUP)
+    hd = load(HOLDEM_RESPONSE_DRIFT)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3468,6 +3558,7 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_SCALE, hs),
             provenance(HOLDEM_OPPONENT_FIT, hf),
             provenance(HOLDEM_FIT_FOLLOWUP, hff),
+            provenance(HOLDEM_RESPONSE_DRIFT, hd),
         ],
         "sections": [
             charts(r),
@@ -3506,6 +3597,7 @@ def build(load) -> dict[str, Any]:
             scaled_holdem_actions(hs),
             holdem_opponent_fit(hf),
             holdem_fit_followup(hff),
+            holdem_response_drift(hd),
         ],
     }
 
