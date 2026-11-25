@@ -41,6 +41,7 @@ HOLDEM_OPPONENT_FIT = "experiments/results/phase3/holdem_opponent_fit/report.jso
 HOLDEM_FIT_FOLLOWUP = "experiments/results/phase3/holdem_fit_followup/report.json"
 HOLDEM_RESPONSE_DRIFT = "experiments/results/phase3/holdem_response_drift/report.json"
 HOLDEM_RESPONSE_EVALUATION = "experiments/results/phase3/holdem_response_evaluation/report.json"
+HOLDEM_PRIOR_AVERAGING = "experiments/results/phase3/holdem_prior_averaging/report.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3595,6 +3596,77 @@ def holdem_response_evaluation(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_prior_averaging(result: dict[str, Any]) -> dict[str, Any]:
+    cohort_labels = [
+        ("controls", "Controls other than always-call"),
+        ("archetypes", "Archetype opponents"),
+        ("adaptive", "Adaptive opponents"),
+        ("always_call", "Always-call controls"),
+    ]
+    arms = [
+        ("legacy_prior", "Earlier prior-only response"),
+        ("matched_mean", "Mean policy parameters"),
+        ("mixture", "Averaged action values"),
+    ]
+    cohorts = result["cohorts"]
+    estimates = [
+        [cohorts[name]["mixture_vs_matched_mean"][k] for k in ("estimate", "lower", "upper")]
+        for name, _ in cohort_labels
+    ]
+    combined = dots_chart(
+        "Averaging vs mean parameters across cohorts",
+        [label for _, label in cohort_labels],
+        axis("Paired difference (bb/100)", fmt="signed"),
+        [dot_series("Same-prior comparison", "c4", estimates)],
+        refs=[ref(0, "Equal win rate", axis_name="x")],
+        subtitle="Both responses use the same candidate policies and zero earlier hands.",
+    )
+    views = {}
+    for cohort, _ in cohort_labels:
+        data = cohorts[cohort]
+        by_arm = dots_chart(
+            "Observed win-rate gain over pot odds",
+            [label for _, label in arms],
+            axis("Paired difference (bb/100)", fmt="signed"),
+            [dot_series("Mean and 95% interval", "c2", [
+                [data["by_arm_vs_pot_odds"][name][k] for k in ("estimate", "lower", "upper")]
+                for name, _ in arms
+            ])],
+            refs=[ref(0, "Pot odds", axis_name="x")],
+        )
+        families = data["families"]
+        by_family = dots_chart(
+            "Averaging vs mean parameters by opponent family",
+            [name.replace("_", " ").title() for name in families],
+            axis("Paired difference (bb/100)", fmt="signed"),
+            [dot_series("Family mean", "c4", [
+                [row["mixture_vs_matched_mean"]["estimate"]] for row in families.values()
+            ])],
+            refs=[ref(0, "Equal win rate", axis_name="x")],
+        )
+        views[cohort] = view(combined, by_arm, by_family)
+    checks = ", ".join(
+        f"{p} {'held' if passed else 'failed'}" for p, passed in result["predictions"].items()
+    )
+    primary = cohorts["controls"]["mixture_vs_matched_mean"]
+    return section(
+        "holdem-prior-averaging",
+        "Averaging action values with zero earlier hands",
+        "Two responses use the same candidate policies and legal action menu. One averages "
+        "values across the policies. The other scores actions at their mean parameters.",
+        sources=[HOLDEM_PRIOR_AVERAGING],
+        controls=[control("cohort", "Opponent cohort", cohort_labels)],
+        views=views,
+        takeaways=[
+            f"The primary paired change was {primary['estimate']:+.1f} bb/100 "
+            f"(95% interval {primary['lower']:+.1f} to {primary['upper']:+.1f}).",
+            checks + ".",
+        ],
+        method="Simulate 64 new duplicate deals per opponent. Adjust all-in returns, then "
+        "calculate paired intervals across opponents.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3613,6 +3685,7 @@ def build(load) -> dict[str, Any]:
     hff = load(HOLDEM_FIT_FOLLOWUP)
     hd = load(HOLDEM_RESPONSE_DRIFT)
     he = load(HOLDEM_RESPONSE_EVALUATION)
+    hm = load(HOLDEM_PRIOR_AVERAGING)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3639,6 +3712,7 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_FIT_FOLLOWUP, hff),
             provenance(HOLDEM_RESPONSE_DRIFT, hd),
             provenance(HOLDEM_RESPONSE_EVALUATION, he),
+            provenance(HOLDEM_PRIOR_AVERAGING, hm),
         ],
         "sections": [
             charts(r),
@@ -3679,6 +3753,7 @@ def build(load) -> dict[str, Any]:
             holdem_fit_followup(hff),
             holdem_response_drift(hd),
             holdem_response_evaluation(he),
+            holdem_prior_averaging(hm),
         ],
     }
 

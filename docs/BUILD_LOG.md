@@ -87,6 +87,7 @@ $B(a,b)$ the beta function.
   * [Step 51: Broader opponent fits and a betting fallback](#step-51-broader-opponent-fits-and-a-betting-fallback)
   * [Step 52: Detecting changes in an opponent's play](#step-52-detecting-changes-in-an-opponents-play)
   * [Step 53: Does fitting improve heads-up play?](#step-53-does-fitting-improve-heads-up-play)
+  * [Step 54: Averaging action values with zero earlier hands](#step-54-averaging-action-values-with-zero-earlier-hands)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7599,6 +7600,65 @@ the action-value mixture with the mean-parameter LBR using the same prior
 bank and fresh opponents. The evaluated histories, paired results, family
 breakdowns and attack probes are in
 `experiments/results/phase3/holdem_response_evaluation/report.json`.
+
+## Step 54: Averaging action values with zero earlier hands
+
+Step 53 found that averaging could beat the earlier prior-mean response
+on controls even at zero hands. The comparisons in that step use two
+different priors and policy menus. This follow-up isolates the order of
+averaging using a new opponent sample and no training hands.
+
+Take the same 24 equally weighted midpoint draws from a 165-vector bank
+for both responses. Let $w_i$ be the weight and $\theta_i$ the parameters
+of policy $i$. In the mixture, each policy updates its range from the same
+public actions and scores each candidate bet, call or fold with LBR.
+It combines the values as
+
+$$
+V_{\mathrm{mix}}(a)=\sum_i w_i V_{\theta_i}(a).
+$$
+
+The matched mean response instead sets
+$\bar\theta=\sum_i w_i\theta_i$ and uses $V_{\bar\theta}(a)$. Thresholds in
+the underlying policies, normalization of ranges after an action, and
+the fold response to a candidate bet can all make the two calculations
+differ. Both responses score the same concrete actions and use pot odds
+as their reference. They make no updates from earlier hands. Separate
+pot-odds and legacy 65-vector prior-mean arms provide context.
+
+The run uses 64 duplicate deals with 100 bb starting stacks for each of
+28 new synthetic opponents. There are ten archetypes, twelve noncalling
+controls, two always-call controls, and four adaptive opponents. The
+noncalling cohort comprises four opponents each playing loose pot odds,
+tight pot odds, or uniform random. The primary contrast is the mixture
+minus the matched mean on these twelve controls. Intervals use all-in
+adjustment and paired differences across opponents. The registered
+criterion requires the lower paired 95% bound to exceed zero. The
+registered commit is `df22d0d`.
+
+| Cohort | Targets | Mixture minus matched mean (bb/100) | Mixture minus pot odds (bb/100) |
+|---|---:|---:|---:|
+| Noncalling controls | 12 | +111.1 [32.6, 189.6] | +47.6 [−124.9, 220.0] |
+| Archetypes | 10 | +35.7 [−21.4, 92.8] | +181.4 [−35.0, 397.8] |
+| Adaptive | 4 | +101.1 [−194.2, 396.3] | +357.1 [−185.5, 899.6] |
+| Always-call controls | 2 | +196.5 [−2,893.3, 3,286.3] | +1,534.9 [714.8, 2,355.0] |
+
+The primary comparison passed. The mixture beat the matched mean on ten
+of the twelve noncalling controls. Mean gains were +168.2, +159.6 and
++5.6 bb/100 against the loose pot-odds, tight pot-odds and uniform-random
+families, respectively. These breakdowns use four targets per family.
+The pooled mixture gain over legacy prior-mean LBR was +158.1
+[43.3, 272.9] on noncalling controls. The comparison against pot odds
+had a positive estimate with an interval spanning zero.
+
+**Registered predictions.** P1 and P2 held by their paired mean
+directions. P3 failed because the mixture beat the legacy prior-mean
+response on the noncalling group. Treat the zero-history mixture as a
+stronger comparison for subsequent opponent-fitting experiments. Any
+gain attributed to learning now needs a direct comparison with this
+unfitted mixture as well as with pot odds. The per-target data and
+family results are in
+`experiments/results/phase3/holdem_prior_averaging/report.json`.
 
 # Part C: cross-cutting engineering
 

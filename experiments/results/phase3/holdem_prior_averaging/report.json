@@ -1,0 +1,1927 @@
+{
+ "metadata": {
+  "seed": 2026,
+  "config": {
+   "workers": 4,
+   "quick": false,
+   "deals": 64,
+   "draws": 24,
+   "bank_size": 165,
+   "base_reps": 2,
+   "noncalling_reps": 4,
+   "indices": [
+    3,
+    10,
+    17,
+    24,
+    30,
+    37,
+    44,
+    51,
+    58,
+    65,
+    72,
+    79,
+    85,
+    92,
+    99,
+    106,
+    113,
+    120,
+    127,
+    134,
+    140,
+    147,
+    154,
+    161
+   ]
+  },
+  "git": {
+   "commit": "df22d0dfe4739b486bddb1d4c8fab53dc20780dc",
+   "dirty": false
+  },
+  "timestamp_utc": "2026-11-25T00:07:35+00:00",
+  "python": "3.13.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+   "numpy": "2.4.6",
+   "pandas": "2.3.3",
+   "scipy": "1.18.0",
+   "scikit-learn": "1.9.0",
+   "matplotlib": "3.11.0",
+   "pokerkit": "0.7.7",
+   "phevaluator": "0.6.0",
+   "torch": "2.14.1"
+  }
+ },
+ "cohorts": {
+  "archetypes": {
+   "n": 10,
+   "by_arm_vs_pot_odds": {
+    "pot_odds": {
+     "estimate": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "n": 10,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "legacy_prior": {
+     "estimate": 133.2889835858586,
+     "lower": -67.47192539792474,
+     "upper": 334.04989256964194,
+     "n": 10,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "matched_mean": {
+     "estimate": 145.71283143939397,
+     "lower": -54.54489709360061,
+     "upper": 345.9705599723885,
+     "n": 10,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "mixture": {
+     "estimate": 181.41035353535352,
+     "lower": -35.022039938472005,
+     "upper": 397.84274700917905,
+     "n": 10,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "mixture_vs_matched_mean": {
+    "estimate": 35.69752209595957,
+    "lower": -21.3836775692654,
+    "upper": 92.77872176118454,
+    "n": 10,
+    "method": "t",
+    "confidence": 0.95
+   },
+   "mixture_vs_legacy": {
+    "estimate": 48.121369949494934,
+    "lower": -35.14930801798488,
+    "upper": 131.39204791697475,
+    "n": 10,
+    "method": "t",
+    "confidence": 0.95
+   },
+   "mixture_loses_to_mean": 5,
+   "targets": [
+    {
+     "name": "nit",
+     "scores": {
+      "pot_odds": {
+       "winrate": 16.40625,
+       "decisions": 214,
+       "p50_ms": 0.31245,
+       "p95_ms": 0.5423649999999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 29.296875,
+       "decisions": 85,
+       "p50_ms": 0.2667,
+       "p95_ms": 10.14142,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 30.078125,
+       "decisions": 85,
+       "p50_ms": 0.3151,
+       "p95_ms": 1.2992199999999994,
+       "switches": 0,
+       "fallbacks": 5
+      },
+      "mixture": {
+       "winrate": 1.5625,
+       "decisions": 81,
+       "p50_ms": 6.1221,
+       "p95_ms": 22.8501,
+       "switches": 0,
+       "fallbacks": 3
+      }
+     }
+    },
+    {
+     "name": "nit",
+     "scores": {
+      "pot_odds": {
+       "winrate": -44.921875,
+       "decisions": 234,
+       "p50_ms": 0.31875,
+       "p95_ms": 0.594355,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 89.453125,
+       "decisions": 90,
+       "p50_ms": 0.25345,
+       "p95_ms": 9.684455,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 92.96875,
+       "decisions": 88,
+       "p50_ms": 0.35509999999999997,
+       "p95_ms": 1.9146649999999994,
+       "switches": 0,
+       "fallbacks": 2
+      },
+      "mixture": {
+       "winrate": 84.375,
+       "decisions": 89,
+       "p50_ms": 6.2244,
+       "p95_ms": 15.801039999999997,
+       "switches": 0,
+       "fallbacks": 3
+      }
+     }
+    },
+    {
+     "name": "tag",
+     "scores": {
+      "pot_odds": {
+       "winrate": 48.046875,
+       "decisions": 243,
+       "p50_ms": 0.3204,
+       "p95_ms": 0.60212,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": -5.609217171717162,
+       "decisions": 100,
+       "p50_ms": 0.30569999999999997,
+       "p95_ms": 15.797564999999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 18.203125000000007,
+       "decisions": 101,
+       "p50_ms": 0.3189,
+       "p95_ms": 17.7332,
+       "switches": 0,
+       "fallbacks": 3
+      },
+      "mixture": {
+       "winrate": 33.04687500000001,
+       "decisions": 98,
+       "p50_ms": 7.3534500000000005,
+       "p95_ms": 40.457669999999986,
+       "switches": 0,
+       "fallbacks": 4
+      }
+     }
+    },
+    {
+     "name": "tag",
+     "scores": {
+      "pot_odds": {
+       "winrate": 32.8125,
+       "decisions": 238,
+       "p50_ms": 0.3043,
+       "p95_ms": 0.561645,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 76.953125,
+       "decisions": 96,
+       "p50_ms": 0.25360000000000005,
+       "p95_ms": 10.3819,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 42.96875,
+       "decisions": 97,
+       "p50_ms": 0.3988,
+       "p95_ms": 15.151519999999973,
+       "switches": 0,
+       "fallbacks": 4
+      },
+      "mixture": {
+       "winrate": 87.890625,
+       "decisions": 98,
+       "p50_ms": 7.4140999999999995,
+       "p95_ms": 30.70105499999993,
+       "switches": 0,
+       "fallbacks": 5
+      }
+     }
+    },
+    {
+     "name": "lag",
+     "scores": {
+      "pot_odds": {
+       "winrate": 150.96275252525254,
+       "decisions": 300,
+       "p50_ms": 0.32025,
+       "p95_ms": 0.616715,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 232.12594696969697,
+       "decisions": 131,
+       "p50_ms": 0.3732,
+       "p95_ms": 16.367600000000003,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 272.29719065656565,
+       "decisions": 135,
+       "p50_ms": 0.4996,
+       "p95_ms": 17.47712,
+       "switches": 0,
+       "fallbacks": 12
+      },
+      "mixture": {
+       "winrate": 201.21291035353534,
+       "decisions": 132,
+       "p50_ms": 9.24645,
+       "p95_ms": 38.31023499999999,
+       "switches": 0,
+       "fallbacks": 11
+      }
+     }
+    },
+    {
+     "name": "lag",
+     "scores": {
+      "pot_odds": {
+       "winrate": 183.7870896464646,
+       "decisions": 283,
+       "p50_ms": 0.323,
+       "p95_ms": 0.62074,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 231.015625,
+       "decisions": 115,
+       "p50_ms": 0.3756,
+       "p95_ms": 13.68098,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 231.015625,
+       "decisions": 115,
+       "p50_ms": 0.3274,
+       "p95_ms": 10.534899999999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "mixture": {
+       "winrate": 347.0541351010101,
+       "decisions": 117,
+       "p50_ms": 7.5635,
+       "p95_ms": 29.255619999999986,
+       "switches": 0,
+       "fallbacks": 2
+      }
+     }
+    },
+    {
+     "name": "calling_station",
+     "scores": {
+      "pot_odds": {
+       "winrate": 103.515625,
+       "decisions": 410,
+       "p50_ms": 0.31610000000000005,
+       "p95_ms": 0.6097049999999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 172.00520833333334,
+       "decisions": 231,
+       "p50_ms": 0.5552,
+       "p95_ms": 27.576500000000003,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 315.18702651515156,
+       "decisions": 240,
+       "p50_ms": 1.0964,
+       "p95_ms": 26.447704999999974,
+       "switches": 0,
+       "fallbacks": 37
+      },
+      "mixture": {
+       "winrate": 453.15025252525254,
+       "decisions": 229,
+       "p50_ms": 13.7142,
+       "p95_ms": 45.70254,
+       "switches": 0,
+       "fallbacks": 35
+      }
+     }
+    },
+    {
+     "name": "calling_station",
+     "scores": {
+      "pot_odds": {
+       "winrate": 219.140625,
+       "decisions": 437,
+       "p50_ms": 0.504,
+       "p95_ms": 0.64364,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 1057.7651515151515,
+       "decisions": 313,
+       "p50_ms": 1.2736,
+       "p95_ms": 28.33374,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 1019.9116161616163,
+       "decisions": 312,
+       "p50_ms": 1.78225,
+       "p95_ms": 30.199819999999995,
+       "switches": 0,
+       "fallbacks": 58
+      },
+      "mixture": {
+       "winrate": 1009.7419507575758,
+       "decisions": 293,
+       "p50_ms": 17.0889,
+       "p95_ms": 36.860459999999996,
+       "switches": 0,
+       "fallbacks": 45
+      }
+     }
+    },
+    {
+     "name": "maniac",
+     "scores": {
+      "pot_odds": {
+       "winrate": 441.8576388888889,
+       "decisions": 399,
+       "p50_ms": 0.3161,
+       "p95_ms": 0.5982099999999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 262.90877525252523,
+       "decisions": 206,
+       "p50_ms": 0.38455,
+       "p95_ms": 18.9807,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 210.6376262626263,
+       "decisions": 204,
+       "p50_ms": 0.4219,
+       "p95_ms": 16.744479999999992,
+       "switches": 0,
+       "fallbacks": 20
+      },
+      "mixture": {
+       "winrate": 201.38494318181816,
+       "decisions": 190,
+       "p50_ms": 7.87205,
+       "p95_ms": 41.857849999999985,
+       "switches": 0,
+       "fallbacks": 18
+      }
+     }
+    },
+    {
+     "name": "maniac",
+     "scores": {
+      "pot_odds": {
+       "winrate": -31.30523989898988,
+       "decisions": 422,
+       "p50_ms": 0.29969999999999997,
+       "p95_ms": 0.58309,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 307.2774621212122,
+       "decisions": 226,
+       "p50_ms": 0.3911,
+       "p95_ms": 16.970325000000003,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 344.16272095959596,
+       "decisions": 224,
+       "p50_ms": 0.44394999999999996,
+       "p95_ms": 16.626144999999998,
+       "switches": 0,
+       "fallbacks": 17
+      },
+      "mixture": {
+       "winrate": 514.9865845959596,
+       "decisions": 211,
+       "p50_ms": 8.3238,
+       "p95_ms": 41.223349999999996,
+       "switches": 0,
+       "fallbacks": 20
+      }
+     }
+    }
+   ],
+   "families": {
+    "calling_station": {
+     "n": 2,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": 453.55705492424244,
+       "lower": -4439.189076350981,
+       "upper": 5346.303186199465,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": 506.22119633838395,
+       "lower": -3236.388801683855,
+       "upper": 4248.831194360623,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": 570.1179766414141,
+       "lower": -2231.388598146017,
+       "upper": 3371.624551428845,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": 63.896780303030226,
+      "lower": -877.2066429317779,
+      "upper": 1005.0002035378384,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": 116.56092171717171,
+      "lower": -1974.6786347706202,
+      "upper": 2207.800478204964,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 1
+    },
+    "lag": {
+     "n": 2,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": 64.19586489898991,
+       "lower": -151.39449813170108,
+       "upper": 279.78622792968093,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": 84.28148674242425,
+       "lower": -386.5208996843261,
+       "upper": 555.0838731691746,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": 106.75860164141415,
+       "lower": -611.2492547708569,
+       "upper": 824.7664580536853,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": 22.477114898989896,
+      "lower": -1166.3331279400315,
+      "upper": 1211.2873577380112,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": 42.562736742424235,
+      "lower": -891.035482700538,
+      "upper": 976.1609561853865,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 1
+    },
+    "maniac": {
+     "n": 2,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": 79.8169191919192,
+       "lower": -3208.1140961407614,
+       "upper": 3367.7479345245997,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": 72.12397411616162,
+       "lower": -3782.226826920543,
+       "upper": 3926.474775152866,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": 152.90956439393932,
+       "lower": -4845.48597202862,
+       "upper": 5151.305100816498,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": 80.78559027777774,
+      "lower": -1063.2591451080777,
+      "upper": 1224.8303256636334,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": 73.09264520202017,
+      "lower": -1637.37187588786,
+      "upper": 1783.5571662919,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 1
+    },
+    "nit": {
+     "n": 2,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": 73.6328125,
+       "lower": -698.1698579981112,
+       "upper": 845.4354829981112,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": 75.78125,
+       "lower": -713.39318478585,
+       "upper": 864.95568478585,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": 57.2265625,
+       "lower": -858.5135835250902,
+       "upper": 972.9667085250902,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": -18.5546875,
+      "lower": -145.1203987392401,
+      "upper": 108.01102373924012,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": -16.40625,
+      "lower": -160.34372552697894,
+      "upper": 127.53122552697894,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 2
+    },
+    "tag": {
+     "n": 2,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": -4.757733585858581,
+       "lower": -626.0702890406634,
+       "upper": 616.5548218689463,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": -9.843749999999996,
+       "lower": -263.96784472349384,
+       "upper": 244.28034472349384,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": 20.039062500000004,
+       "lower": -425.174439388621,
+       "upper": 465.252564388621,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": 29.8828125,
+      "lower": -161.20659466512723,
+      "upper": 220.97221966512723,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": 24.796796085858585,
+      "lower": -151.30225748032518,
+      "upper": 200.89584965204233,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 0
+    }
+   }
+  },
+  "controls": {
+   "n": 12,
+   "by_arm_vs_pot_odds": {
+    "pot_odds": {
+     "estimate": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "n": 12,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "legacy_prior": {
+     "estimate": -110.51991266835016,
+     "lower": -296.701513773976,
+     "upper": 75.66168843727569,
+     "n": 12,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "matched_mean": {
+     "estimate": -63.55041298400676,
+     "lower": -258.8729444025572,
+     "upper": 131.77211843454367,
+     "n": 12,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "mixture": {
+     "estimate": 47.56451231060607,
+     "lower": -124.88577844215718,
+     "upper": 220.0148030633693,
+     "n": 12,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "mixture_vs_matched_mean": {
+    "estimate": 111.11492529461282,
+    "lower": 32.58968720790301,
+    "upper": 189.64016338132262,
+    "n": 12,
+    "method": "t",
+    "confidence": 0.95
+   },
+   "mixture_vs_legacy": {
+    "estimate": 158.08442497895626,
+    "lower": 43.31145688081777,
+    "upper": 272.85739307709474,
+    "n": 12,
+    "method": "t",
+    "confidence": 0.95
+   },
+   "mixture_loses_to_mean": 2,
+   "targets": [
+    {
+     "name": "pot_odds_loose",
+     "scores": {
+      "pot_odds": {
+       "winrate": 107.7627840909091,
+       "decisions": 556,
+       "p50_ms": 0.3114,
+       "p95_ms": 0.592025,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": -83.55508207070707,
+       "decisions": 414,
+       "p50_ms": 0.4198,
+       "p95_ms": 19.810154999999998,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": -310.5437184343434,
+       "decisions": 398,
+       "p50_ms": 0.57595,
+       "p95_ms": 26.059319999999982,
+       "switches": 0,
+       "fallbacks": 70
+      },
+      "mixture": {
+       "winrate": -181.99021464646455,
+       "decisions": 365,
+       "p50_ms": 11.2869,
+       "p95_ms": 43.12122,
+       "switches": 0,
+       "fallbacks": 65
+      }
+     }
+    },
+    {
+     "name": "pot_odds_loose",
+     "scores": {
+      "pot_odds": {
+       "winrate": 375.73942550505046,
+       "decisions": 568,
+       "p50_ms": 0.30965,
+       "p95_ms": 0.59312,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": -238.02951388888883,
+       "decisions": 412,
+       "p50_ms": 0.43335,
+       "p95_ms": 19.76051,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": -303.0539772727273,
+       "decisions": 395,
+       "p50_ms": 0.5243,
+       "p95_ms": 20.45012,
+       "switches": 0,
+       "fallbacks": 57
+      },
+      "mixture": {
+       "winrate": -188.82181186868684,
+       "decisions": 354,
+       "p50_ms": 10.649049999999999,
+       "p95_ms": 42.255864999999986,
+       "switches": 0,
+       "fallbacks": 45
+      }
+     }
+    },
+    {
+     "name": "pot_odds_loose",
+     "scores": {
+      "pot_odds": {
+       "winrate": 60.00868055555556,
+       "decisions": 550,
+       "p50_ms": 0.3343,
+       "p95_ms": 0.59561,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": -309.8027146464646,
+       "decisions": 371,
+       "p50_ms": 0.4176,
+       "p95_ms": 18.8274,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": -245.57054924242422,
+       "decisions": 377,
+       "p50_ms": 0.5627,
+       "p95_ms": 21.35932,
+       "switches": 0,
+       "fallbacks": 46
+      },
+      "mixture": {
+       "winrate": -18.20233585858586,
+       "decisions": 349,
+       "p50_ms": 10.8802,
+       "p95_ms": 46.26789999999998,
+       "switches": 0,
+       "fallbacks": 52
+      }
+     }
+    },
+    {
+     "name": "pot_odds_loose",
+     "scores": {
+      "pot_odds": {
+       "winrate": 398.87547348484844,
+       "decisions": 551,
+       "p50_ms": 0.4706,
+       "p95_ms": 0.59905,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": -228.52667297979795,
+       "decisions": 375,
+       "p50_ms": 0.3893,
+       "p95_ms": 18.91395,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 56.24368686868688,
+       "decisions": 374,
+       "p50_ms": 0.5558000000000001,
+       "p95_ms": 23.18911999999996,
+       "switches": 0,
+       "fallbacks": 52
+      },
+      "mixture": {
+       "winrate": 258.7357954545455,
+       "decisions": 355,
+       "p50_ms": 10.0395,
+       "p95_ms": 42.2213,
+       "switches": 0,
+       "fallbacks": 47
+      }
+     }
+    },
+    {
+     "name": "pot_odds_tight",
+     "scores": {
+      "pot_odds": {
+       "winrate": 109.07828282828285,
+       "decisions": 516,
+       "p50_ms": 0.32545,
+       "p95_ms": 0.6394,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 96.68718434343428,
+       "decisions": 377,
+       "p50_ms": 0.7736,
+       "p95_ms": 30.038979999999995,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 102.7477904040404,
+       "decisions": 377,
+       "p50_ms": 1.1347,
+       "p95_ms": 23.184579999999997,
+       "switches": 0,
+       "fallbacks": 55
+      },
+      "mixture": {
+       "winrate": 466.89551767676767,
+       "decisions": 352,
+       "p50_ms": 16.00085,
+       "p95_ms": 46.02576999999998,
+       "switches": 0,
+       "fallbacks": 55
+      }
+     }
+    },
+    {
+     "name": "pot_odds_tight",
+     "scores": {
+      "pot_odds": {
+       "winrate": -128.28125,
+       "decisions": 534,
+       "p50_ms": 0.32995,
+       "p95_ms": 0.62274,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": -115.02051767676764,
+       "decisions": 400,
+       "p50_ms": 0.65135,
+       "p95_ms": 26.018455,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 142.77146464646466,
+       "decisions": 386,
+       "p50_ms": 1.1,
+       "p95_ms": 27.157049999999998,
+       "switches": 0,
+       "fallbacks": 69
+      },
+      "mixture": {
+       "winrate": 197.990845959596,
+       "decisions": 368,
+       "p50_ms": 13.84815,
+       "p95_ms": 44.421375,
+       "switches": 0,
+       "fallbacks": 59
+      }
+     }
+    },
+    {
+     "name": "pot_odds_tight",
+     "scores": {
+      "pot_odds": {
+       "winrate": -31.42440025252522,
+       "decisions": 529,
+       "p50_ms": 0.3087,
+       "p95_ms": 0.5721999999999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": -96.27761994949495,
+       "decisions": 388,
+       "p50_ms": 0.8265,
+       "p95_ms": 22.42152499999998,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": -53.91177398989902,
+       "decisions": 392,
+       "p50_ms": 1.21765,
+       "p95_ms": 27.520994999999996,
+       "switches": 0,
+       "fallbacks": 65
+      },
+      "mixture": {
+       "winrate": 50.93592171717174,
+       "decisions": 352,
+       "p50_ms": 13.08745,
+       "p95_ms": 47.08221,
+       "switches": 0,
+       "fallbacks": 45
+      }
+     }
+    },
+    {
+     "name": "pot_odds_tight",
+     "scores": {
+      "pot_odds": {
+       "winrate": 104.82954545454548,
+       "decisions": 524,
+       "p50_ms": 0.32330000000000003,
+       "p95_ms": 0.6199349999999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 11.274463383838363,
+       "decisions": 414,
+       "p50_ms": 1.0058,
+       "p95_ms": 26.182854999999975,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 81.93418560606058,
+       "decisions": 408,
+       "p50_ms": 1.3365,
+       "p95_ms": 24.557154999999987,
+       "switches": 0,
+       "fallbacks": 80
+      },
+      "mixture": {
+       "winrate": 196.1860795454545,
+       "decisions": 369,
+       "p50_ms": 16.8369,
+       "p95_ms": 50.50041999999997,
+       "switches": 0,
+       "fallbacks": 63
+      }
+     }
+    },
+    {
+     "name": "uniform",
+     "scores": {
+      "pot_odds": {
+       "winrate": 231.25,
+       "decisions": 437,
+       "p50_ms": 0.3629,
+       "p95_ms": 0.6465,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 462.9940025252526,
+       "decisions": 272,
+       "p50_ms": 0.5457,
+       "p95_ms": 27.20319499999998,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 388.54482323232327,
+       "decisions": 295,
+       "p50_ms": 0.6982,
+       "p95_ms": 23.28787000000002,
+       "switches": 0,
+       "fallbacks": 74
+      },
+      "mixture": {
+       "winrate": 489.1256313131313,
+       "decisions": 271,
+       "p50_ms": 12.4807,
+       "p95_ms": 46.310249999999996,
+       "switches": 0,
+       "fallbacks": 70
+      }
+     }
+    },
+    {
+     "name": "uniform",
+     "scores": {
+      "pot_odds": {
+       "winrate": 458.4911616161616,
+       "decisions": 432,
+       "p50_ms": 0.50205,
+       "p95_ms": 0.642245,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 485.5681818181818,
+       "decisions": 305,
+       "p50_ms": 0.5144,
+       "p95_ms": 23.47092,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 546.1284722222222,
+       "decisions": 283,
+       "p50_ms": 0.5777,
+       "p95_ms": 19.833619999999993,
+       "switches": 0,
+       "fallbacks": 77
+      },
+      "mixture": {
+       "winrate": 640.3432765151515,
+       "decisions": 263,
+       "p50_ms": 10.8091,
+       "p95_ms": 44.57968999999997,
+       "switches": 0,
+       "fallbacks": 70
+      }
+     }
+    },
+    {
+     "name": "uniform",
+     "scores": {
+      "pot_odds": {
+       "winrate": 433.0886994949495,
+       "decisions": 424,
+       "p50_ms": 0.49119999999999997,
+       "p95_ms": 0.6203449999999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 689.1642992424241,
+       "decisions": 242,
+       "p50_ms": 0.5145500000000001,
+       "p95_ms": 26.534269999999996,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 683.7357954545453,
+       "decisions": 234,
+       "p50_ms": 0.50945,
+       "p95_ms": 19.375579999999996,
+       "switches": 0,
+       "fallbacks": 48
+      },
+      "mixture": {
+       "winrate": 610.2683080808081,
+       "decisions": 227,
+       "p50_ms": 10.2957,
+       "p95_ms": 43.23606,
+       "switches": 0,
+       "fallbacks": 48
+      }
+     }
+    },
+    {
+     "name": "uniform",
+     "scores": {
+      "pot_odds": {
+       "winrate": 373.19286616161617,
+       "decisions": 462,
+       "p50_ms": 0.31999999999999995,
+       "p95_ms": 0.6072949999999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 491.8963068181818,
+       "decisions": 292,
+       "p50_ms": 0.4525,
+       "p95_ms": 18.89519,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 640.9801136363636,
+       "decisions": 289,
+       "p50_ms": 0.5665,
+       "p95_ms": 22.174359999999933,
+       "switches": 0,
+       "fallbacks": 58
+      },
+      "mixture": {
+       "winrate": 541.9184027777778,
+       "decisions": 275,
+       "p50_ms": 10.4698,
+       "p95_ms": 38.60259,
+       "switches": 0,
+       "fallbacks": 74
+      }
+     }
+    }
+   ],
+   "families": {
+    "pot_odds_loose": {
+     "n": 4,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": -450.5750868055555,
+       "lower": -783.8937663561703,
+       "upper": -117.25640725494065,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": -436.32773042929296,
+       "lower": -704.1523275376785,
+       "upper": -168.5031333209074,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": -268.16623263888886,
+       "lower": -612.877922818438,
+       "upper": 76.54545754066032,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": 168.1614977904041,
+      "lower": 80.22959794174072,
+      "upper": 256.09339763906746,
+      "n": 4,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": 182.40885416666669,
+      "lower": -229.95482421425544,
+      "upper": 594.7725325475888,
+      "n": 4,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 0
+    },
+    "pot_odds_tight": {
+     "n": 4,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": -39.38466698232327,
+       "lower": -116.70387859203642,
+       "upper": 37.93454462738988,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": 54.834872159090885,
+       "lower": -174.86059376502845,
+       "upper": 284.5303380832102,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": 214.4515467171717,
+       "lower": -20.952749398148313,
+       "upper": 449.8558428324917,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": 159.6166745580808,
+      "lower": -61.23178250142189,
+      "upper": 380.4651316175835,
+      "n": 4,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": 253.83621369949498,
+      "lower": 86.53525323885512,
+      "upper": 421.1371741601348,
+      "n": 4,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 0
+    },
+    "uniform": {
+     "n": 4,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": 158.4000157828283,
+       "lower": -10.353200295004314,
+       "upper": 327.15323186066087,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": 190.84161931818176,
+       "lower": 56.84512927214769,
+       "upper": 324.8381093642158,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": 196.40822285353536,
+       "lower": 130.6321483364681,
+       "upper": 262.1842973706026,
+       "n": 4,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": 5.566603535353593,
+      "lower": -164.03040179823722,
+      "upper": 175.16360886894444,
+      "n": 4,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": 38.00820707070709,
+      "lower": -114.57918121325459,
+      "upper": 190.59559535466877,
+      "n": 4,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 2
+    }
+   }
+  },
+  "always_call": {
+   "n": 2,
+   "by_arm_vs_pot_odds": {
+    "pot_odds": {
+     "estimate": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "n": 2,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "legacy_prior": {
+     "estimate": 1336.3636363636363,
+     "lower": -1430.5247472529902,
+     "upper": 4103.252019980263,
+     "n": 2,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "matched_mean": {
+     "estimate": 1338.4086963383838,
+     "lower": -931.3263648929487,
+     "upper": 3608.1437575697164,
+     "n": 2,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "mixture": {
+     "estimate": 1534.8950441919192,
+     "lower": 714.8274459021588,
+     "upper": 2354.9626424816797,
+     "n": 2,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "mixture_vs_matched_mean": {
+    "estimate": 196.48634785353534,
+    "lower": -2893.316311667558,
+    "upper": 3286.2890073746285,
+    "n": 2,
+    "method": "t",
+    "confidence": 0.95
+   },
+   "mixture_vs_legacy": {
+    "estimate": 198.5314078282829,
+    "lower": -3388.4245740781043,
+    "upper": 3785.4873897346697,
+    "n": 2,
+    "method": "t",
+    "confidence": 0.95
+   },
+   "mixture_loses_to_mean": 1,
+   "targets": [
+    {
+     "name": "calling",
+     "scores": {
+      "pot_odds": {
+       "winrate": 194.53125,
+       "decisions": 512,
+       "p50_ms": 0.3005,
+       "p95_ms": 0.55792,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 1748.6537247474746,
+       "decisions": 430,
+       "p50_ms": 1.18925,
+       "p95_ms": 22.38762499999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 1711.5719696969697,
+       "decisions": 430,
+       "p50_ms": 1.67005,
+       "p95_ms": 22.829254999999947,
+       "switches": 0,
+       "fallbacks": 96
+      },
+      "mixture": {
+       "winrate": 1664.8855744949494,
+       "decisions": 415,
+       "p50_ms": 19.2183,
+       "p95_ms": 44.33191,
+       "switches": 0,
+       "fallbacks": 84
+      }
+     }
+    },
+    {
+     "name": "calling",
+     "scores": {
+      "pot_odds": {
+       "winrate": 265.625,
+       "decisions": 512,
+       "p50_ms": 0.3014,
+       "p95_ms": 0.561145,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 1384.229797979798,
+       "decisions": 453,
+       "p50_ms": 1.1992,
+       "p95_ms": 20.662039999999976,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 1425.401672979798,
+       "decisions": 450,
+       "p50_ms": 1.6639,
+       "p95_ms": 22.79880499999999,
+       "switches": 0,
+       "fallbacks": 107
+      },
+      "mixture": {
+       "winrate": 1865.060763888889,
+       "decisions": 422,
+       "p50_ms": 18.841749999999998,
+       "p95_ms": 43.712114999999976,
+       "switches": 0,
+       "fallbacks": 87
+      }
+     }
+    }
+   ],
+   "families": {
+    "calling": {
+     "n": 2,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": 1336.3636363636363,
+       "lower": -1430.5247472529902,
+       "upper": 4103.252019980263,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": 1338.4086963383838,
+       "lower": -931.3263648929487,
+       "upper": 3608.1437575697164,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": 1534.8950441919192,
+       "lower": 714.8274459021588,
+       "upper": 2354.9626424816797,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": 196.48634785353534,
+      "lower": -2893.316311667558,
+      "upper": 3286.2890073746285,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": 198.5314078282829,
+      "lower": -3388.4245740781043,
+      "upper": 3785.4873897346697,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 1
+    }
+   }
+  },
+  "adaptive": {
+   "n": 4,
+   "by_arm_vs_pot_odds": {
+    "pot_odds": {
+     "estimate": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "n": 4,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "legacy_prior": {
+     "estimate": 229.5969460227273,
+     "lower": -37.7919343214063,
+     "upper": 496.9858263668609,
+     "n": 4,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "matched_mean": {
+     "estimate": 256.0181897095959,
+     "lower": -47.5836569544295,
+     "upper": 559.6200363736214,
+     "n": 4,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "mixture": {
+     "estimate": 357.0768229166666,
+     "lower": -185.47168979553607,
+     "upper": 899.6253356288692,
+     "n": 4,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "mixture_vs_matched_mean": {
+    "estimate": 101.05863320707067,
+    "lower": -194.2118316998007,
+    "upper": 396.32909811394205,
+    "n": 4,
+    "method": "t",
+    "confidence": 0.95
+   },
+   "mixture_vs_legacy": {
+    "estimate": 127.47987689393935,
+    "lower": -164.14635790463993,
+    "upper": 419.10611169251865,
+    "n": 4,
+    "method": "t",
+    "confidence": 0.95
+   },
+   "mixture_loses_to_mean": 2,
+   "targets": [
+    {
+     "name": "maniac",
+     "scores": {
+      "pot_odds": {
+       "winrate": 374.8697916666667,
+       "decisions": 369,
+       "p50_ms": 0.3391,
+       "p95_ms": 0.6033799999999999,
+       "switches": 0,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 791.1639835858585,
+       "decisions": 238,
+       "p50_ms": 0.50715,
+       "p95_ms": 19.886199999999995,
+       "switches": 2,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 873.3885732323232,
+       "decisions": 252,
+       "p50_ms": 1.02335,
+       "p95_ms": 22.493499999999994,
+       "switches": 2,
+       "fallbacks": 31
+      },
+      "mixture": {
+       "winrate": 1014.8445391414141,
+       "decisions": 234,
+       "p50_ms": 11.38585,
+       "p95_ms": 43.65556499999998,
+       "switches": 2,
+       "fallbacks": 33
+      }
+     }
+    },
+    {
+     "name": "maniac",
+     "scores": {
+      "pot_odds": {
+       "winrate": 201.24289772727275,
+       "decisions": 416,
+       "p50_ms": 0.30210000000000004,
+       "p95_ms": 0.5845750000000001,
+       "switches": 5,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 527.0778093434344,
+       "decisions": 296,
+       "p50_ms": 0.9216,
+       "p95_ms": 18.82235,
+       "switches": 2,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 513.208648989899,
+       "decisions": 274,
+       "p50_ms": 1.0670000000000002,
+       "p95_ms": 18.171519999999994,
+       "switches": 2,
+       "fallbacks": 45
+      },
+      "mixture": {
+       "winrate": 857.9332386363635,
+       "decisions": 280,
+       "p50_ms": 15.678,
+       "p95_ms": 40.85812000000001,
+       "switches": 2,
+       "fallbacks": 61
+      }
+     }
+    },
+    {
+     "name": "lag",
+     "scores": {
+      "pot_odds": {
+       "winrate": 71.66193181818181,
+       "decisions": 313,
+       "p50_ms": 0.2823,
+       "p95_ms": 0.3673,
+       "switches": 4,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 176.64930555555557,
+       "decisions": 103,
+       "p50_ms": 0.3831,
+       "p95_ms": 9.134059999999925,
+       "switches": 2,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 215.46322601010104,
+       "decisions": 103,
+       "p50_ms": 0.3105,
+       "p95_ms": 1.099919999999999,
+       "switches": 2,
+       "fallbacks": 0
+      },
+      "mixture": {
+       "winrate": 205.7047032828283,
+       "decisions": 107,
+       "p50_ms": 5.9921,
+       "p95_ms": 31.958039999999965,
+       "switches": 2,
+       "fallbacks": 3
+      }
+     }
+    },
+    {
+     "name": "lag",
+     "scores": {
+      "pot_odds": {
+       "winrate": 71.30681818181819,
+       "decisions": 351,
+       "p50_ms": 0.2823,
+       "p95_ms": 0.38155,
+       "switches": 2,
+       "fallbacks": 0
+      },
+      "legacy_prior": {
+       "winrate": 142.578125,
+       "decisions": 122,
+       "p50_ms": 0.279,
+       "p95_ms": 9.7423,
+       "switches": 2,
+       "fallbacks": 0
+      },
+      "matched_mean": {
+       "winrate": 141.09375,
+       "decisions": 121,
+       "p50_ms": 0.323,
+       "p95_ms": 16.0134,
+       "switches": 2,
+       "fallbacks": 2
+      },
+      "mixture": {
+       "winrate": 68.90625,
+       "decisions": 117,
+       "p50_ms": 6.6963,
+       "p95_ms": 24.569239999999994,
+       "switches": 2,
+       "fallbacks": 2
+      }
+     }
+    }
+   ],
+   "families": {
+    "lag": {
+     "n": 2,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": 88.12934027777779,
+       "lower": -126.07228430913203,
+       "upper": 302.3309648646876,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": 106.79411300505052,
+       "lower": -363.4267078640156,
+       "upper": 577.0149338741167,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": 65.82110164141415,
+       "lower": -801.0174025762867,
+       "upper": 932.6596058591151,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": -40.973011363636374,
+      "lower": -437.59069471227104,
+      "upper": 355.6446719849983,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": -22.30823863636364,
+      "lower": -674.9451182671546,
+      "upper": 630.3286409944274,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 2
+    },
+    "maniac": {
+     "n": 2,
+     "by_arm_vs_pot_odds": {
+      "pot_odds": {
+       "estimate": 0.0,
+       "lower": 0.0,
+       "upper": 0.0,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "legacy_prior": {
+       "estimate": 371.0645517676768,
+       "lower": -203.63251614098147,
+       "upper": 945.761619676335,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "matched_mean": {
+       "estimate": 405.24226641414134,
+       "lower": -779.9482321779112,
+       "upper": 1590.432765006194,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      },
+      "mixture": {
+       "estimate": 648.332544191919,
+       "lower": 542.1366679602066,
+       "upper": 754.5284204236315,
+       "n": 2,
+       "method": "t",
+       "confidence": 0.95
+      }
+     },
+     "mixture_vs_matched_mean": {
+      "estimate": 243.09027777777771,
+      "lower": -1048.2960970459867,
+      "upper": 1534.4766526015424,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_vs_legacy": {
+      "estimate": 277.2679924242423,
+      "lower": -403.624951716128,
+      "upper": 958.1609365646127,
+      "n": 2,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "mixture_loses_to_mean": 0
+    }
+   }
+  }
+ },
+ "predictions": {
+  "P1": true,
+  "P2": true,
+  "P3": false
+ },
+ "primary_supported": true
+}
