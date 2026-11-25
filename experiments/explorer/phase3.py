@@ -42,6 +42,7 @@ HOLDEM_FIT_FOLLOWUP = "experiments/results/phase3/holdem_fit_followup/report.jso
 HOLDEM_RESPONSE_DRIFT = "experiments/results/phase3/holdem_response_drift/report.json"
 HOLDEM_RESPONSE_EVALUATION = "experiments/results/phase3/holdem_response_evaluation/report.json"
 HOLDEM_PRIOR_AVERAGING = "experiments/results/phase3/holdem_prior_averaging/report.json"
+HOLDEM_VALUE_AUDIT = "experiments/results/phase3/holdem_value_audit/report.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3667,6 +3668,57 @@ def holdem_prior_averaging(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_value_audit(result: dict[str, Any]) -> dict[str, Any]:
+    streets = [("flop", "Flop"), ("river", "River"), ("all", "Both streets")]
+    labels = [("known", "Known opponent policy", "c1"), ("fitted", "Fitted policy", "c2"),
+              ("unfitted", "Zero-history mixture", "c3")]
+    views = {}
+    for street, _ in streets:
+        modes = result["scores"][street]
+        charts = []
+        for mode, title in (("play", "Natural play"), ("checkdown", "Checkdown control")):
+            scores = modes[mode]["scores"]
+            actions = list(scores["known"]["bias"])
+            charts.append(dots_chart(
+                f"{title} action-value error",
+                [a.replace("_", " ").title() for a in actions],
+                axis("Predicted minus simulated gain (bb)", fmt="signed"),
+                [dot_series(label, color, [
+                    [i["estimate"], i["lower"], i["upper"]] if i["lower"] is not None
+                    else [i["estimate"]]
+                    for a in actions for i in (scores[name]["bias"][a],)
+                ]) for name, label, color in labels],
+                refs=[ref(0, "Equal value", axis_name="x")],
+                subtitle="All gains are relative to checking or calling at the same spot.",
+            ))
+        play = modes["play"]
+        charts.append(dots_chart(
+            "Simulated gain of the recommended action",
+            [label for _, label, _ in labels],
+            axis("Gain over checking or calling (bb)", fmt="signed"),
+            [dot_series("Natural play", "c1", [
+                [play["scores"][key]["gain"][k] for k in ("estimate", "lower", "upper")]
+                for key, _, _ in labels
+            ])],
+            refs=[ref(0, "Check or call", axis_name="x")],
+        ))
+        views[street] = view(*charts)
+    checks = ", ".join(
+        f"{key} {'held' if passed else 'failed'}" for key, passed in result["predictions"].items()
+    )
+    return section(
+        "holdem-value-audit",
+        "Auditing the betting evaluator",
+        "Replay the same conditional deals under every candidate bet, call or fold.",
+        sources=[HOLDEM_VALUE_AUDIT],
+        controls=[control("street", "Street", streets)],
+        views=views,
+        takeaways=[checks + "."],
+        method="Use identical private cards and runouts across candidate actions. The checkdown "
+        "control isolates the value approximation from subsequent betting.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3686,6 +3738,7 @@ def build(load) -> dict[str, Any]:
     hd = load(HOLDEM_RESPONSE_DRIFT)
     he = load(HOLDEM_RESPONSE_EVALUATION)
     hm = load(HOLDEM_PRIOR_AVERAGING)
+    hv = load(HOLDEM_VALUE_AUDIT)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3713,6 +3766,7 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_RESPONSE_DRIFT, hd),
             provenance(HOLDEM_RESPONSE_EVALUATION, he),
             provenance(HOLDEM_PRIOR_AVERAGING, hm),
+            provenance(HOLDEM_VALUE_AUDIT, hv),
         ],
         "sections": [
             charts(r),
@@ -3754,6 +3808,7 @@ def build(load) -> dict[str, Any]:
             holdem_response_drift(hd),
             holdem_response_evaluation(he),
             holdem_prior_averaging(hm),
+            holdem_value_audit(hv),
         ],
     }
 

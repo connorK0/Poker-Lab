@@ -88,6 +88,7 @@ $B(a,b)$ the beta function.
   * [Step 52: Detecting changes in an opponent's play](#step-52-detecting-changes-in-an-opponents-play)
   * [Step 53: Does fitting improve heads-up play?](#step-53-does-fitting-improve-heads-up-play)
   * [Step 54: Averaging action values with zero earlier hands](#step-54-averaging-action-values-with-zero-earlier-hands)
+  * [Step 55: Auditing the betting evaluator](#step-55-auditing-the-betting-evaluator)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7659,6 +7660,94 @@ gain attributed to learning now needs a direct comparison with this
 unfitted mixture as well as with pot odds. The per-target data and
 family results are in
 `experiments/results/phase3/holdem_prior_averaging/report.json`.
+
+## Step 55: Auditing the betting evaluator
+
+The previous steps separated hand-history fitting from averaging action values.
+This audit tests the value calculation itself. An exact table-based bot drives
+the simulated opponents and supplies the known policy to one scorer. The other
+scorers average action values using either the regularized fit to 100 completed
+hands or the same 165-vector bank at zero hands. They each use 24 midpoint
+draws. Each scorer sees the public action prefix and the hero's own cards.
+
+Capture the first hero decision with a legal raise on the requested street,
+one spot per source hand. Each of ten independent targets supplies five flop
+spots and five river spots. Record check or call, fold where legal, and the
+distinct half-pot, pot-size and all-in raises after legal sizing. Check or call
+is the reference action.
+
+For the rollouts, compute the conditional opponent range from the generating
+policy. For a compatible opponent combination $c$, the range weight is
+proportional to the product of the probabilities that policy gives the exact
+observed opponent actions with $c$. The hero's cards and the current board
+remove blocked combinations. For each of 32 draws per spot, sample a
+combination from that range and a uniform remaining deck. Replay the public
+history with each candidate action, sharing the cards and random seed across
+branches. The deck and the opponent's sampled combination stay on the
+evaluation side. The scorers choose before the draws.
+
+Natural play uses the true bot and a fixed pot-odds hero continuation.
+The checkdown control allows the bot's immediate fold after a raise,
+treats its other replies as calls, and has both players check or call
+from there. It approximates LBR's continuation assumptions. The simulator
+adds or subtracts actual chips under each planned continuation. Subtract
+the check/call branch on the same draw to estimate a candidate's gain.
+Signed error is predicted gain minus simulated gain. Average within
+opponents before constructing t intervals across opponents.
+
+A pair enters the descriptive ranking comparison when both halves of
+the rollouts agree on the direction and the full paired interval excludes
+zero. For a separate rollout selector, choose the highest estimated action
+on one half and evaluate that choice on the other half, then swap the
+halves. This measures a finite-rollout selector under this continuation
+policy and its performance depends on sampling noise.
+
+The registered benchmark ran once from clean commit `c708192`.
+
+| Street and candidate, known policy | Natural-play signed error (bb) | Checkdown signed error (bb) |
+|---|---:|---:|
+| Flop, half-pot | +1.63 [0.11, 3.16] | +0.05 [−0.35, 0.44] |
+| Flop, pot-size | +1.96 [0.02, 3.89] | +0.13 [−0.63, 0.89] |
+| Flop, all-in | −0.90 [−4.15, 2.36] | −0.39 [−4.06, 3.29] |
+| River, pot-size | +0.39 [−0.89, 1.67] | +0.28 [−0.21, 0.78] |
+| River, all-in | +1.82 [−0.68, 4.31] | +2.58 [0.24, 4.93] |
+
+Positive error means the scorer overestimated the candidate's gain over
+check or call. For the known scorer's chosen flop actions, that gain
+fell by 1.33 bb [0.48, 2.18] in natural play versus checkdown. On the river
+the change was +0.33 bb [−0.44, 1.11]. The fitted scorer exhibited a
+similar flop bias on mid-sized raises. Accurate opponent parameters
+therefore leave a flop value gap under the continuation used here.
+The river all-in error also appears in checkdown and warrants its own
+larger conditional sample before attributing it to later betting.
+
+A post hoc split found a +1.22 bb [0.20, 2.25] pot-size error across
+42 flop spots where checking was free. The eight flop spots facing a
+bet had a +5.46 bb estimate [−4.85, 15.78]. A future audit should sample
+more facing-bet spots before comparing the two situations.
+
+In natural play, the known scorer ranked 243 of 250 screened action
+pairs in the simulated direction, compared with 246 for the fitted
+scorer and 236 for the zero-history mixture. The screened pairs favor
+clear differences. The known and fitted models selected the same
+action in 84 of 100 spots. The known choices gained +0.25 bb
+[−0.14, 0.65] per spot over the fitted choices, while the fitted choices
+gained +0.95 bb [−0.03, 1.94] over zero-history play. Both intervals
+span zero.
+
+**Registered predictions.** P1, P2 and P3 held in the specified mean
+directions. Natural play reduced the known scorer's flop gain, its
+choice slightly outscored the fitted choice overall, and it overvalued
+pot-size raises more than half-pot raises on average.
+
+**Post hoc next experiment.** Compare the existing scorer with a
+flop evaluator that explicitly prices the opponent's raise and the
+hero's response before using a continuation value. Separate that change
+from looking ahead to another street. Hold the opponent model fixed
+and use fresh paired spots. Compare action value error,
+realized value and speed before training a larger value model. The
+per-spot forecasts and matched returns are in
+`experiments/results/phase3/holdem_value_audit/report.json`.
 
 # Part C: cross-cutting engineering
 
