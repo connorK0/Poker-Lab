@@ -59,7 +59,7 @@ from experiments.holdem_opponent_fit import (
     Target,
 )
 from poker_lab.bots import ARCHETYPES, sample_params
-from poker_lab.bots.archetypes import mean_params
+from poker_lab.bots.archetypes import policy_bank
 from poker_lab.bots.params import BotParams
 from poker_lab.engine.duplicate import duplicate_match
 from poker_lab.evaluation.intervals import t_interval
@@ -279,19 +279,6 @@ def outcomes(cohorts):
     }
     advance = all(c["response_gain"]["guarded"]["lower"] > 0 for c in cohorts.values())
     return {"predictions": predictions, "advance_guarded": advance}
-
-
-def policy_bank(seed: int, sparse: int, additional: int):
-    rng = np.random.default_rng(seed)
-    sparse_bank = tuple(
-        p
-        for a in ARCHETYPES
-        for p in (mean_params(a), *(sample_params(a, rng) for _ in range(sparse)))
-    )
-    atoms = sparse_bank + tuple(
-        sample_params(a, rng) for a in ARCHETYPES for _ in range(additional)
-    )
-    return atoms, len(sparse_bank)
 
 
 def run(seed: int, workers: int, quick: bool):

@@ -945,6 +945,11 @@ A local web page (Python's standard library, vanilla JS, nothing loaded from out
   (pot odds) loses at least 6.9 bb/hand to local best response (Phase 2, section 7), the yardstick
   a computed engine will be measured against.
 
+Select **Heads-up match** under **No-limit hold'em** to start with 100 bb per player and carry
+chips across hands at fixed blinds. The match ends when one player busts. **Rematch** starts both
+players at 100 bb again. Select **Computed model (experimental)** to play against the fixed-prior
+action-value mixture from the heads-up research.
+
 The heads-up baseline comparison at 100 bb retained pot odds. It won 65.8 bb/100 against
 an equal-weight synthetic bot population. TAG, nit and their 50/50 mix each conceded less
 to local best response, but all three won less against the same population. The registered

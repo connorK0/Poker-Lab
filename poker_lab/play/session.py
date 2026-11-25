@@ -34,7 +34,7 @@ from poker_lab.play.present import bb, describe_hand, describe_view
 from poker_lab.schema import HandHistory, SeatView, redact_hole_cards
 
 MODES = ("pushfold", "holdem")
-OPPONENTS = ("bots", "advisor")
+OPPONENTS = ("bots", "advisor", "model")
 ACTIONS = ("fold", "check", "call", "raise", "allin")
 YOU = 0  # your seat
 
@@ -48,6 +48,7 @@ class Settings:
     engine: str = DEFAULT  # hold'em advisors' exploit engine
     fresh: bool = False  # ignore earlier sessions when fitting the model
     seed: int | None = None
+    match: bool = False  # heads-up hold'em with chip carry-over
 
     @classmethod
     def parse(cls, obj: Any) -> Settings:
@@ -76,6 +77,11 @@ class Settings:
         opponents = obj.get("opponents", "bots")
         if opponents not in OPPONENTS:
             raise ValueError(f"opponents must be one of {OPPONENTS}")
+        match = obj.get("match", False)
+        if type(match) is not bool:
+            raise ValueError("match must be true or false")
+        if (match or opponents == "model") and (mode != "holdem" or players != 2):
+            raise ValueError("matches and the computed opponent require heads-up hold'em")
         engine = obj.get("engine", DEFAULT)
         if not isinstance(engine, str) or engine not in ENGINES:
             raise ValueError(f"engine must be one of {sorted(ENGINES)}")
@@ -83,7 +89,7 @@ class Settings:
         if type(fresh) is not bool:
             raise ValueError("fresh must be true or false")
         seed = integer("seed", None, 0, 2**31 - 1)
-        return cls(mode, stack, players, opponents, engine, fresh, seed)
+        return cls(mode, stack, players, opponents, engine, fresh, seed, match)
 
 
 def parse_decision(obj: Any, view: SeatView) -> tuple[int, Decision]:
@@ -165,6 +171,7 @@ class Session:
         self.net_by_player: dict[str, int] = {}
         self.log: list[dict[str, Any]] = []
         self.last_hand: dict[str, Any] | None = None
+        self.match_winner: int | None = None
         self.read_on = False
         self.read: dict[str, Any] | None = None
         self.report: dict[str, Any] | None = None
@@ -265,6 +272,8 @@ class Session:
             ]
             stack = holdem.STACK
             meta = {"mode": "holdem", "players": str(s.players), "opponents": s.opponents}
+            if s.match:
+                meta["match"] = "true"
         self.big_blind = table.big_blind
         self.sim = TableSimulator(
             table,
@@ -309,6 +318,7 @@ class Session:
             self.model.observe(hand)
         summary = self._summary(mine, self.sim.hands_played, result)
         self._update_read()
+        net = hand.net_results()
         with self.lock:
             self.hands += 1
             self.chips += result.actual
@@ -316,9 +326,7 @@ class Session:
             self.adjusted += result.adjusted
             for s in hand.seats:
                 pid = s.player_id
-                self.net_by_player[pid] = (
-                    self.net_by_player.get(pid, 0) + hand.net_results()[s.seat]
-                )
+                self.net_by_player[pid] = self.net_by_player.get(pid, 0) + net[s.seat]
             self.last_hand = summary
             self.log.append(
                 {
@@ -330,6 +338,12 @@ class Session:
                     "adjusted": result.adjusted,
                 }
             )
+            if self.settings.match:
+                self.sim.stacks.update({s.seat: s.starting_stack + net[s.seat] for s in hand.seats})
+                if 0 in self.sim.stacks.values():
+                    self.match_winner = next(
+                        seat for seat, chips in self.sim.stacks.items() if chips
+                    )
 
     def _run(self) -> None:
         try:
@@ -345,6 +359,15 @@ class Session:
                     self.status = "playing"
                 hand = self.sim.play_hand()
                 self._record(hand)
+                if self.match_winner is not None:
+                    # A simultaneous manual end already owns reporting and will join this thread.
+                    if self._end_lock.acquire(blocking=False):
+                        try:
+                            self.channel.close()
+                            self._finalize()
+                        finally:
+                            self._end_lock.release()
+                    return
         except SessionClosed:
             pass
         except Exception as exc:  # shown on the page; the traceback goes to the console
@@ -465,6 +488,7 @@ class Session:
                 "next_hand_number": self.sim.hands_played + 1 if hasattr(self, "sim") else 1,
                 "last_hand": self.last_hand,
                 "results": self.results(),
+                "match": self._match_state(),
                 "log": self.log[-40:],
                 "read": self.read if self.read_on else None,
                 "report": self.report,
@@ -485,24 +509,45 @@ class Session:
             self.channel.close()
             if self.thread.is_alive():
                 self.thread.join(timeout)
-            report: dict[str, Any] = {"session_id": self.id}
-            try:
-                report = self._build_report()
-                if self.thread.is_alive():
-                    report["notes"].append(
-                        "The session ended while the engine was still busy (for example "
-                        "preparing the model); it stops in the background."
-                    )
-                if self.hands:
-                    report["report_file"] = str(self.data.write_report(self.id, report))
-            except Exception as exc:  # never leave the page without an ended state
-                traceback.print_exc(file=sys.stderr)
-                report["report_error"] = f"{type(exc).__name__}: {exc}"
-            finally:
-                with self.lock:
-                    self.report = report
-                    self.status = "ended"
-            return report
+            return self._finalize(engine_busy=self.thread.is_alive())
+
+    def _finalize(self, *, engine_busy: bool = False) -> dict[str, Any]:
+        """Build and publish the sole final report while holding the end lock."""
+        report: dict[str, Any] = {"session_id": self.id}
+        try:
+            report = self._build_report()
+            if engine_busy:
+                report["notes"].append(
+                    "The session ended while the engine was still busy (for example "
+                    "preparing the model); it stops in the background."
+                )
+            if self.hands:
+                report["report_file"] = str(self.data.write_report(self.id, report))
+        except Exception as exc:  # never leave the page without an ended state
+            traceback.print_exc(file=sys.stderr)
+            report["report_error"] = f"{type(exc).__name__}: {exc}"
+        finally:
+            with self.lock:
+                self.report = report
+                self.status = "ended"
+        return report
+
+    def _match_state(self) -> dict[str, Any] | None:
+        if not self.settings.match or not hasattr(self, "sim"):
+            return None
+        return {
+            "winner": self.match_winner,
+            "dealt": self.sim.hands_played,
+            "big_blind": self.big_blind,
+            "stacks": [
+                {
+                    "seat": seat,
+                    "player": "You" if seat == YOU else player.player_id,
+                    "chips": self.sim.stacks[seat],
+                }
+                for seat, player in self.sim.players.items()
+            ],
+        }
 
     def _build_report(self) -> dict[str, Any]:
         with self.lock:
@@ -516,6 +561,7 @@ class Session:
                 "ended": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "hands_file": str(self.data.hands_path(self.id)) if self.hands else None,
                 "results": self.results(),
+                "match": self._match_state(),
                 "model": read,
                 "error": self.error,
             }
@@ -546,10 +592,16 @@ class Session:
                     }
                     for pid, info in self.revealed.items()
                 ]
-                notes.append(
-                    "The hold'em read is Phase 1's profile and archetype classifier, trained on "
-                    "bots. Any exploit in hold'em is a heuristic, not a computed exploit."
-                )
+                notes.append("The hold'em read uses the Phase 1 classifier trained on bot tables.")
+                if self.settings.opponents == "model":
+                    notes.append(
+                        "The experimental computed opponent averages action values "
+                        "over a fixed prior. The profile is shown separately."
+                    )
+                elif self.settings.opponents == "advisor":
+                    notes.append(
+                        "The advisor's exploit slot uses a heuristic or unadjusted pot odds."
+                    )
             if self.skipped_lines:
                 notes.append(
                     f"{self.skipped_lines} unreadable line(s) in earlier sessions' hand files "

@@ -166,6 +166,7 @@ class Handler(BaseHTTPRequestHandler):
                     "default_engine": DEFAULT,
                     "data_dir": str(self.server.data.root),
                     "delete_hands": True,
+                    "heads_up_match": True,
                 },
             )
         self._error(HTTPStatus.NOT_FOUND, "not found")

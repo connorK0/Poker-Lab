@@ -33,8 +33,10 @@
         <label>Effective stack (bb) <input type="number" id="stack" min="5" max="20" step="1" value="10" required></label>
       </div>
       <div class="opts" data-for="holdem" hidden>
-        <label>Table <select id="players"><option value="6">6-max (you + 5)</option><option value="2">Heads-up</option></select></label>
-        <label>Opponents <select id="opponents"><option value="bots">Archetype bots</option><option value="advisor">Advisors (baseline + exploit slot)</option></select></label>
+        <label>Table <select id="players"><option value="6">6-max (you + 5)</option><option value="2">Heads-up practice</option><option value="match" id="match-option" hidden disabled>Heads-up match</option></select></label>
+        <label>Opponents <select id="opponents"><option value="bots">Archetype bots</option><option value="advisor">Advisors (baseline + exploit slot)</option><option value="model" id="model-option" hidden disabled>Computed model (experimental)</option></select></label>
+        <p id="match-desc" class="note" hidden>Start with 100 bb each and play until one player runs out of chips.</p>
+        <p id="model-desc" class="note" hidden>The model averages betting values across candidate opponent policies from the first hand.</p>
         <label id="engine-row" hidden>Exploit slot <select id="engine"></select></label>
         <p id="engine-desc" class="note" hidden></p>
       </div>
@@ -110,6 +112,7 @@
   <section id="report" class="panel" hidden aria-labelledby="report-h">
     <h2 id="report-h">Session report</h2>
     <div id="report-body"></div>
+    <button id="rematch-btn" class="primary" type="button" hidden>Rematch</button>
     <button id="again-btn" class="primary">New session</button>
   </section>
 </main>

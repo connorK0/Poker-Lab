@@ -63,6 +63,13 @@ function setStatus(text, error) {
 function mode() { return document.querySelector("input[name=mode]:checked").value; }
 function syncSetup() {
   for (const el of document.querySelectorAll(".opts")) el.hidden = el.dataset.for !== mode();
+  const matchSupported = Boolean(options?.heads_up_match);
+  $("match-option").hidden = $("match-option").disabled = !matchSupported;
+  const headsUp = $("players").value !== "6";
+  $("model-option").hidden = $("model-option").disabled = !matchSupported || !headsUp;
+  if ($("model-option").disabled && $("opponents").value === "model") $("opponents").value = "bots";
+  $("match-desc").hidden = $("players").value !== "match";
+  $("model-desc").hidden = $("opponents").value !== "model";
   const adv = $("opponents").value === "advisor";
   $("engine-row").hidden = !adv;
   $("engine-desc").hidden = !adv;
@@ -73,12 +80,22 @@ async function start(ev) {
   if (ev) ev.preventDefault();
   const s = { mode: mode(), fresh: $("fresh").checked };
   if (s.mode === "pushfold") s.stack_bb = parseInt($("stack").value, 10);
-  else { s.players = parseInt($("players").value, 10); s.opponents = $("opponents").value; if (s.opponents === "advisor") s.engine = $("engine").value; }
+  else {
+    const table = $("players").value;
+    s.players = table === "match" ? 2 : Number(table);
+    if (table === "match") s.match = true;
+    s.opponents = $("opponents").value;
+    if (s.opponents === "advisor") s.engine = $("engine").value;
+  }
   if ($("seed").value !== "") s.seed = parseInt($("seed").value, 10);
+  await newSession(s);
+}
+
+async function newSession(settings) {
   shownToken = null; showSetup = false;
   showAllHands = false;
   archivedSession = null;
-  await mutate("/api/new", s);
+  await mutate("/api/new", settings);
 }
 
 // ---------------------------------------------------------------- actions
@@ -162,10 +179,12 @@ function render(s) {
   state = s;
   const sess = s.session;
   const ended = !sess || sess.status === "ended";
+  const wonMatch = s.match?.winner != null;
   $("setup").hidden = !(!sess || (ended && (showSetup || !s.report)));
-  $("game").hidden = !sess || ended;
-  $("results").hidden = !sess || !s.results || s.results.hands === 0;
+  $("game").hidden = !sess || (ended && (!wonMatch || showSetup));
+  $("results").hidden = !sess || !s.results || (s.results.hands === 0 && !s.match);
   $("report").hidden = !s.report || showSetup;
+  $("rematch-btn").hidden = !wonMatch;
   $("read-toggle").disabled = !sess || ended;
   $("read-toggle").checked = !!(sess && sess.read_on);
   $("end-btn").disabled = !sess || ended;
@@ -173,10 +192,10 @@ function render(s) {
   renderHistory(s.log, sess, s.results?.hands ?? 0);
   if (!sess) { setStatus(""); schedule(); return; }
 
-  const msg = { preparing: sess.message || "Preparing", playing: "", ready: "", hand_over: "", error: `Error: ${sess.error}`, ended: "Session ended." }[sess.status];
+  const msg = { preparing: sess.message || "Preparing", playing: "", ready: "", hand_over: "", error: `Error: ${sess.error}`, ended: wonMatch ? matchOutcome(s.match) : "Session ended." }[sess.status];
   setStatus(s.turn ? "Your move." : msg, sess.status === "error");
   renderTable(s);
-  renderResults(s.results, sess);
+  renderResults(s.results, sess, s.match);
   if (s.read && !ended) renderRead($("read-body"), s.read, sess.mode);
   if (s.report) renderReport(s.report);
   schedule();
@@ -211,7 +230,7 @@ function actionBadge(a, big) {
     actionText(a, big), a.all_in ? h("span", { class: "all-in", text: "All-in" }) : null);
 }
 
-function renderSeat(seat, slot, headsUp, src, recent, aggression, active, over) {
+function renderSeat(seat, slot, headsUp, src, recent, aggression, active, over, match) {
   const last = recent.get(seat.seat);
   const cards = seat.you ? src.your_cards : seat.cards;
   const activeSeat = active && seat.actor;
@@ -223,8 +242,8 @@ function renderSeat(seat, slot, headsUp, src, recent, aggression, active, over) 
     h("span", { class: "seat-name", text: seat.player }),
     h("span", { class: "seat-position", title: fullPosition(seat, headsUp), text: seatPosition(seat, headsUp) }),
     seat.button ? h("span", { class: "dealer", title: "Dealer button", "aria-label": "Dealer button", text: "D" }) : null),
-  h("div", { class: "seat-stack " + (over ? cls(seat.net) : ""),
-    text: over ? fmtBB(bbOf(seat.net, src.big_blind)) : chipsAsBB(seat.stack, src.big_blind) }),
+  h("div", { class: "seat-stack " + (over && !match ? cls(seat.net) : ""),
+    text: over && !match ? fmtBB(bbOf(seat.net, src.big_blind)) : chipsAsBB(seat.stack, src.big_blind) }),
   !over && seat.bet ? h("span", { class: "seat-committed",
     text: chipsAsBB(seat.bet, src.big_blind) + " in" }) : null,
   cards ? h("div", { class: "cards seat-cards", "aria-label": seat.you ? "Your cards" : "Shown cards" },
@@ -255,7 +274,8 @@ function renderActionHistory(src, bySeat) {
 
 function renderTable(s) {
   const t = s.turn, sess = s.session;
-  const over = !t && sess.status === "hand_over" && s.last_hand;
+  const wonMatch = s.match?.winner != null;
+  const over = !t && (sess.status === "hand_over" || wonMatch) && s.last_hand;
   if (t) tableSnapshot = { session: sess.id, turn: t };
   else if (over || tableSnapshot?.session !== sess.id || sess.status !== "playing") tableSnapshot = null;
   const src = t || over || tableSnapshot?.turn;
@@ -263,11 +283,12 @@ function renderTable(s) {
   const players = sess.mode === "pushfold" ? 2 : sess.settings.players;
   $("table-h").textContent = gameName;
   const handNumber = over ? src.number : (s.next_hand_number ?? ((s.results?.hands || 0) + 1));
-  $("table-meta").textContent = (players === 2 ? "Heads-up" : "6-max") + " · Hand " + handNumber;
+  $("table-meta").textContent = (s.match ? "Heads-up match" : players === 2 ? "Heads-up" : "6-max") + " · Hand " + handNumber;
   $("table-stage").hidden = !src;
   $("decision-bar").hidden = !src || !!over;
   $("action-history").hidden = !src;
-  $("hand-over").hidden = sess.status !== "hand_over";
+  $("hand-over").hidden = sess.status !== "hand_over" && !wonMatch;
+  $("next-btn").hidden = wonMatch;
 
   if (src) {
     const streetIndex = src.street ? STREETS.indexOf(src.street) : Math.max(0, src.board.length - 2);
@@ -287,7 +308,8 @@ function renderTable(s) {
     const recent = new Map(currentEvents.map((a) => [a.seat, a]));
     const aggression = currentEvents.findLast(isAggression);
     fill($("seats"), clockwise.map((seat, i) => renderSeat(
-      seat, headsUp && i === 1 ? 3 : i, headsUp, src, recent, aggression, !!t, !!over)));
+      over && s.match ? { ...seat, stack: s.match.stacks.find((row) => row.seat === seat.seat).chips } : seat,
+      headsUp && i === 1 ? 3 : i, headsUp, src, recent, aggression, !!t, !!over, !!s.match)));
     fill($("board"), Array.from({ length: 5 }, (_, i) => src.board[i] ? card(src.board[i])
       : h("span", { class: "board-slot", "aria-hidden": "true" })));
     $("pot-label").textContent = over ? "Pot awarded" : "Pot";
@@ -316,8 +338,8 @@ function renderTable(s) {
       r.adjusted ? h("span", { class: "note", text: "All-in EV " + fmtBB(bbOf(r.ev, r.big_blind))
         + " (equity " + pct(r.equity) + ", " + (r.method === "exact" ? "exact" : "Monte Carlo") + ")" }) : null);
     const nb = $("next-btn");
-    if (document.activeElement === document.body || document.activeElement === null) nb.focus({ preventScroll: true });
-  } else if (sess.status === "hand_over") {
+    if (!wonMatch && (document.activeElement === document.body || document.activeElement === null)) nb.focus({ preventScroll: true });
+  } else if (sess.status === "hand_over" || wonMatch) {
     fill($("hand-result"));
   }
 }
@@ -355,10 +377,20 @@ function renderControls(t, gameMode) {
   if (first && !$("actions").contains(document.activeElement)) first.focus({ preventScroll: true });
 }
 
-function renderResults(r, sess) {
-  if (!r || !r.hands) return;
+function matchOutcome(match) {
+  return match.winner === 0 ? "You win the match" : "The opponent wins the match";
+}
+
+function renderResults(r, sess, match) {
+  if (!r) return;
+  $("results-h").textContent = match ? "Match" : "Session";
   const items = [["Hands", r.hands], ["Won", fmtBB(r.bb)], ["All-in EV", fmtBB(r.allin_ev_bb)],
-    ["Per hand", `${signed(r.bb_per_hand)} bb`], ["All-in EV per hand", `${signed(r.allin_ev_bb_per_hand)} bb`], ["All-in hands adjusted", r.adjusted_hands]];
+    ["Per hand", r.hands ? `${signed(r.bb_per_hand)} bb` : "—"],
+    ["All-in EV per hand", r.hands ? `${signed(r.allin_ev_bb_per_hand)} bb` : "—"], ["All-in hands adjusted", r.adjusted_hands]];
+  if (match) {
+    items.unshift(...match.stacks.map((seat) => [seat.seat === 0 ? "Your stack" : "Opponent stack", chipsAsBB(seat.chips, match.big_blind)]));
+    if (match.dealt !== r.hands) items.unshift(["Deals played", match.dealt]);
+  }
   $("results-dl").replaceChildren(...items.map(([k, v]) => h("div", {}, h("dt", { text: k }), h("dd", { text: String(v) }))));
   $("results-dl").title = `Seed ${sess.seed}`;
 }
@@ -465,6 +497,7 @@ function renderReport(rep) {
   const kids = [
     h("p", { text: `${rep.mode === "pushfold" ? `Push/fold at ${rep.settings.stack_bb} bb` : `No-limit hold'em, ${rep.settings.players} players, ${rep.settings.opponents}`} · ${r.hands} hands · seed ${rep.seed}` }),
     dl([["Won", fmtBB(r.bb)], ["All-in EV", fmtBB(r.allin_ev_bb)], ["Per hand", r.hands ? `${signed(r.bb_per_hand)} bb` : "—"], ["All-in EV per hand", r.hands ? `${signed(r.allin_ev_bb_per_hand)} bb` : "—"]])];
+  if (rep.match?.winner != null) kids.unshift(h("h3", { text: matchOutcome(rep.match) }));
   if (rep.model) { const box = h("div", {}); renderRead(box, rep.model, rep.mode); kids.push(h("h3", { text: "The model's read at the end" }), box); }
   if (rep.model_choices) kids.push(h("p", { class: "note", text: `The model's choices over the session: ${Object.entries(rep.model_choices).map(([k, v]) => `${k.replaceAll("_", " ")} ×${v}`).join(", ")}; fallbacks: ${rep.fallbacks}.` }));
   if (rep.opponents) kids.push(h("h3", { text: "Your opponents" }), h("ul", {}, rep.opponents.map((o) => h("li", { text: `${o.player}: ${o.archetype ? o.archetype.replaceAll("_", " ") : `${o.engine.replaceAll("_", " ")} (${o.kind})`}, ${fmtBB(o.net_bb)}` }))));
@@ -525,6 +558,13 @@ $("setup-form").addEventListener("change", syncSetup);
 $("raise-go").addEventListener("click", sendRaise);
 $("next-btn").addEventListener("click", nextHand);
 $("end-btn").addEventListener("click", endSession);
+$("rematch-btn").addEventListener("click", () => {
+  if (!busy && state?.match?.winner != null) {
+    const settings = { ...state.session.settings };
+    delete settings.seed;
+    newSession(settings);
+  }
+});
 $("again-btn").addEventListener("click", () => { showSetup = true; render(state); document.querySelector("input[name=mode]:checked").focus(); });
 $("read-toggle").addEventListener("change", (e) => toggleRead(e.target.checked));
 $("history-toggle").addEventListener("click", () => { if (!busy) { showAllHands = !showAllHands; poll(); } });

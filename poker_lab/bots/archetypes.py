@@ -193,3 +193,17 @@ def mean_params(archetype: Archetype) -> BotParams:
     """The archetype's central parameters (Beta means, log-normal medians)."""
     dists = PARAM_DISTRIBUTIONS[archetype]
     return BotParams(**{n: _clip(n, dists[n].mean) for n in PARAM_NAMES})
+
+
+def policy_bank(seed: int, sparse: int, additional: int) -> tuple[tuple[BotParams, ...], int]:
+    """Build a fixed stratified bank with a smaller bank at the front."""
+    rng = np.random.default_rng(seed)
+    sparse_bank = tuple(
+        p
+        for a in ARCHETYPES
+        for p in (mean_params(a), *(sample_params(a, rng) for _ in range(sparse)))
+    )
+    atoms = sparse_bank + tuple(
+        sample_params(a, rng) for a in ARCHETYPES for _ in range(additional)
+    )
+    return atoms, len(sparse_bank)

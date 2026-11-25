@@ -13,7 +13,7 @@ import time
 import numpy as np
 import pytest
 
-from poker_lab.engine import SeatedPlayer, TableSimulator
+from poker_lab.engine import CallingAgent, SeatedPlayer, TableSimulator
 from poker_lab.engine.agent import IllegalActionError
 from poker_lab.games.preflop import CLASS_INDEX, load_matchups
 from poker_lab.play import holdem, pushfold
@@ -454,6 +454,77 @@ def test_delete_saved_holdem_hand_updates_totals_and_keeps_recovery_copy(server)
     request["hand_id"] = before[0]["hand_id"]
     assert _req(server, "POST", "/api/delete-hand", request)[0] == 200
     assert [h.hand_id for h in server.data.completed_hands(s.id)] == [s.log[-1]["hand_id"]]
+
+
+def test_heads_up_match_carries_chips_and_finishes_with_a_winner(server, monkeypatch):
+    monkeypatch.setattr(
+        holdem, "opponents", lambda *_: [("caller", CallingAgent(), {"archetype": "station"})]
+    )
+    settings = {"mode": "holdem", "players": 2, "match": True, "fresh": True, "seed": 1}
+    assert _req(server, "POST", "/api/new", settings)[0] == 200
+    s = server.session
+    _play(s, 1, lambda _: {"action": "fold"})
+    first = s.state()
+    assert [row["chips"] for row in first["match"]["stacks"]] == [199, 201]
+    assert _req(server, "POST", "/api/next", {})[0] == 200
+    second = _wait(s, lambda state: state["turn"] is not None)["turn"]
+    assert [seat["stack"] + seat["bet"] for seat in second["seats"]] == [199, 201]
+    assert [seat["seat"] for seat in second["seats"] if seat["button"]] == [1]
+
+    for _ in range(20):
+        state = _wait(
+            s, lambda state: state["turn"] or state["session"]["status"] in ("ended", "hand_over")
+        )
+        if state["session"]["status"] == "ended":
+            break
+        if state["turn"]:
+            turn = state["turn"]
+            action = (
+                "allin"
+                if turn["legal"]["can_raise"]
+                else "check"
+                if turn["legal"]["can_check"]
+                else "call"
+            )
+            s.submit({"token": turn["token"], "action": action})
+        else:
+            s.next_hand()
+    else:
+        pytest.fail("deterministic match did not finish")
+
+    assert sorted(row["chips"] for row in state["match"]["stacks"]) == [0, 400]
+    assert state["match"]["winner"] in (0, 1)
+    assert state["report"]["match"] == state["match"]
+    assert _req(server, "POST", "/api/next", {})[0] == 409
+    hands = list(server.data.completed_hands(s.id))
+    assert [seat.starting_stack for seat in hands[1].seats] == [199, 201]
+    assert (
+        _req(
+            server, "POST", "/api/delete-hand", {"session_id": s.id, "hand_id": hands[-1].hand_id}
+        )[0]
+        == 200
+    )
+    assert s.state()["match"] == state["match"]
+    assert _req(server, "POST", "/api/new", settings)[0] == 200
+    fresh = _wait(server.session, lambda state: state["turn"] is not None)
+    assert fresh["session"]["id"] != s.id
+    assert [row["chips"] for row in fresh["match"]["stacks"]] == [200, 200]
+
+
+@pytest.mark.parametrize("short", [1, 2, 3, 5, 199])
+def test_computed_opponent_can_play_uneven_match_stacks(short):
+    for hero, villain, button in ((short, 400 - short, 0), (400 - short, short, 1)):
+        name, model, label = holdem.opponents("model", 1, seed=5, engine="none")[0]
+        assert label["kind"] == "computed"
+        sim = TableSimulator(
+            holdem.table(2),
+            [SeatedPlayer(0, "you", CallingAgent()), SeatedPlayer(1, name, model)],
+            seed=98,
+            starting_stack={0: hero, 1: villain},
+            button_seat=button,
+        )
+        hand = sim.play_hand()
+        assert sum(hand.net_results().values()) == 0
 
 
 def test_deleting_the_only_pushfold_hand_updates_the_fit(cache_dir):

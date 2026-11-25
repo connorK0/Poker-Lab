@@ -1,9 +1,9 @@
 """No-limit hold'em mode: you against archetype bots or advisors, and the model's read of you.
 
-The table is heads-up or six-handed, blinds 1/2, 100 bb, with every stack topped up each hand
-(the simulator's cash game). Opponents are either Phase 1's archetype bots (archetypes drawn at
-random and revealed in the report) or advisors: a pot-odds baseline adjusted by the exploit slot
-(``exploit_slot``), each profiling the table from completed hands.
+The table is heads-up or six-handed, blinds 1/2, and starts at 100 bb. A heads-up match
+carries stacks forward, while practice deals reset the stacks. Opponents include Phase 1's
+archetype bots and advisors using pot odds and the exploit slot. Heads-up tables also offer
+a computed opponent that averages action values across a fixed policy bank.
 
 The read is Phase 1's profile of you: shrunk stats with 95% intervals (empirical-Bayes priors
 from a bot league) and archetype probabilities from the calibrated logistic classifier. Both were
@@ -27,8 +27,12 @@ import numpy as np
 
 from poker_lab.advisor import Advisor, AdvisorAgent
 from poker_lab.bots import ARCHETYPES, ParametricBot, make_population, sample_params
+from poker_lab.bots.archetypes import policy_bank
 from poker_lab.bots.league import LeagueConfig, run_league
 from poker_lab.engine.agent import Agent
+from poker_lab.exploit.lbr.agent import LBRConfig
+from poker_lab.exploit.lbr.opponent_fit import FLOP_SAMPLE
+from poker_lab.exploit.lbr.posterior_response import PosteriorResponse
 from poker_lab.play.data import write_atomic
 from poker_lab.play.exploit_slot import ENGINES
 from poker_lab.profiling.classifier import ArchetypeClassifier
@@ -184,6 +188,19 @@ def opponents(
     kind: str, n: int, seed: int, engine: str, shrinker: EmpiricalBayesShrinker | None = None
 ) -> list[tuple[str, Agent, dict[str, str]]]:
     """``n`` opponents as (player id, agent, what the report reveals about them)."""
+    if kind == "model":
+        if n != 1:
+            raise ValueError("the computed opponent requires heads-up hold'em")
+        atoms, _ = policy_bank(2026, 12, 20)
+        model = PosteriorResponse(
+            atoms,
+            np.full(len(atoms), 1 / len(atoms)),
+            PotOddsStrategy(seed=seed + 1),
+            LBRConfig(actions=("fold", "call", "half", "pot", "allin"), flop_sample=FLOP_SAMPLE),
+            draws=24,
+            guard=False,
+        )
+        return [("model", model, {"engine": "policy_average", "kind": "computed"})]
     rng = np.random.default_rng([seed, 7])
     out = []
     for i in range(1, n + 1):

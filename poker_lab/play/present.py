@@ -168,6 +168,7 @@ def describe_hand(hand: HandHistory, you: int) -> dict[str, Any]:
                 "paid": paid[s.seat],
                 "cards": cards,
                 "net": net[s.seat],
+                "stack": s.starting_stack + net[s.seat],
             }
         )
     for award in hand.payouts:
