@@ -40,6 +40,7 @@ HOLDEM_SCALE = "experiments/results/phase3/holdem_action_scaling/action_scaling.
 HOLDEM_OPPONENT_FIT = "experiments/results/phase3/holdem_opponent_fit/report.json"
 HOLDEM_FIT_FOLLOWUP = "experiments/results/phase3/holdem_fit_followup/report.json"
 HOLDEM_RESPONSE_DRIFT = "experiments/results/phase3/holdem_response_drift/report.json"
+HOLDEM_RESPONSE_EVALUATION = "experiments/results/phase3/holdem_response_evaluation/report.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3517,6 +3518,83 @@ def holdem_response_drift(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_response_evaluation(result: dict[str, Any]) -> dict[str, Any]:
+    cohorts = [
+        ("archetypes", "Archetype opponents"),
+        ("off_family", "Control policies"),
+        ("adaptive", "Adaptive opponents"),
+    ]
+    labels = {
+        "pot_odds": ("Pot odds", "c1"),
+        "prior": ("Prior-only local best response", "c2"),
+        "fold_heuristic": ("Fold-equity heuristic", "c3"),
+        "average": ("Posterior averaging", "c4"),
+        "pot_guard": ("Value guard with pot odds", "c5"),
+        "prior_guard": ("Value guard with prior-only play", "c6"),
+        "true_params": ("True parameters", "c7"),
+    }
+    fits = ("average", "pot_guard", "prior_guard")
+    config = result["metadata"]["config"]
+    histories = config["histories"]
+    primary = str(config["primary_history"])
+    earlier = {**axis("Earlier hands", scale="point"), "categories": [f"{n:,}" for n in histories]}
+    views = {}
+    for cohort, _ in cohorts:
+        data = result["cohorts"][cohort]
+        scores = data["scores"]
+        charts = []
+        for title, reference, arms in (
+            ("Win rate compared with prior-only play", "gain_vs_prior", scores[primary]),
+            ("Value of fitting from hand history", "gain_vs_own_zero", fits),
+        ):
+            charts.append(line_chart(
+                title, earlier, axis("Paired difference (bb/100)", fmt="signed"),
+                [
+                    series(*labels[arm], [
+                        [i, scores[str(n)][arm][reference]["estimate"]]
+                        for i, n in enumerate(histories)
+                    ])
+                    for arm in arms
+                ],
+                refs=[ref(0, "Equal win rate")],
+            ))
+        families = data["families"]
+        chart = dots_chart(
+            f"Primary candidate vs prior-only play at {primary} hands",
+            [name.replace("_", " ").title() for name in families],
+            axis("Paired difference (bb/100)", fmt="signed"),
+            [
+                dot_series("Opponent family mean", "c5", [
+                    [row[config["primary_arm"]]["gain_vs_prior"]["estimate"]]
+                    for row in families.values()
+                ])
+            ],
+            refs=[ref(0, "Equal win rate", axis_name="x")],
+            subtitle="Family means summarize two opponents from each original policy.",
+        )
+        views[cohort] = view(*charts, chart)
+    checks = ", ".join(
+        f"{p} {'held' if passed else 'failed'}" for p, passed in result["predictions"].items()
+    )
+    headline = (
+        "The primary fitted response passed its advancement rule."
+        if result["advance_primary"]
+        else "The primary fitted response missed its advancement rule."
+    )
+    return section(
+        "holdem-response-evaluation",
+        "How much do earlier heads-up hands improve play?",
+        "Fitted responses face stationary and adaptive opponents on matched deals. "
+        "The study compares them with prior-only play and with their own zero-history versions.",
+        sources=[HOLDEM_RESPONSE_EVALUATION],
+        controls=[control("cohort", "Opponent cohort", cohorts)],
+        views=views,
+        takeaways=[checks + ".", headline],
+        method="Fit to nested histories of completed synthetic hands. Freeze each fit before "
+        "its duplicate evaluation. Adjust all-in returns and pair the comparison by opponent.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3534,6 +3612,7 @@ def build(load) -> dict[str, Any]:
     hf = load(HOLDEM_OPPONENT_FIT)
     hff = load(HOLDEM_FIT_FOLLOWUP)
     hd = load(HOLDEM_RESPONSE_DRIFT)
+    he = load(HOLDEM_RESPONSE_EVALUATION)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3559,6 +3638,7 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_OPPONENT_FIT, hf),
             provenance(HOLDEM_FIT_FOLLOWUP, hff),
             provenance(HOLDEM_RESPONSE_DRIFT, hd),
+            provenance(HOLDEM_RESPONSE_EVALUATION, he),
         ],
         "sections": [
             charts(r),
@@ -3598,6 +3678,7 @@ def build(load) -> dict[str, Any]:
             holdem_opponent_fit(hf),
             holdem_fit_followup(hff),
             holdem_response_drift(hd),
+            holdem_response_evaluation(he),
         ],
     }
 

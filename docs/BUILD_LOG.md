@@ -86,6 +86,7 @@ $B(a,b)$ the beta function.
   * [Step 50: Fitting a heads-up opponent](#step-50-fitting-a-heads-up-opponent)
   * [Step 51: Broader opponent fits and a betting fallback](#step-51-broader-opponent-fits-and-a-betting-fallback)
   * [Step 52: Detecting changes in an opponent's play](#step-52-detecting-changes-in-an-opponents-play)
+  * [Step 53: Does fitting improve heads-up play?](#step-53-does-fitting-improve-heads-up-play)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7512,6 +7513,92 @@ fitting improves the same response over its zero-history version in
 addition to comparing with prior-only LBR. The result and per-match
 alarm traces are in
 `experiments/results/phase3/holdem_response_drift/report.json`.
+
+## Step 53: Does fitting improve heads-up play?
+
+Step 52 found that the drift monitor could detect policy changes and could
+also fire repeatedly against stationary controls. The drift fallback missed
+its advancement rule. This evaluation keeps the fifth-percentile value
+guard, tests pot odds and prior-only play as separate fallbacks, and asks
+whether an observed hand history improves either response.
+
+For each of 20 independent synthetic targets, a pot-odds hero generates
+one 3,000-hand training history. Each fit and statistical profile uses a
+prefix of that history with 0, 30, 100, 300, 1,000 or 3,000 completed hands.
+The fit uses the 165-vector regularized model from Step 51. Evaluations
+start on the same separate sequence of 32 duplicate deals, with 100 bb
+starting stacks. Each fit is frozen for a match. Fixed policies share the
+same dealt cards and seed across history sizes, so their match is reused.
+
+There are ten stationary archetype targets, six controls, and four adaptive
+targets. An adaptive target begins with a pressure policy. It tracks the
+fraction of the hero's actions that bet or raise in the last 12 completed
+hands. After at least 12 hero decisions, it switches to call-down play at
+a share of 0.40 or more. It returns to pressure at 0.26 or less. The two
+thresholds reduce immediate reversals close to the boundary. Both states
+play fixed policies drawn from the declared archetype pair. History
+generation and evaluation each start the target in pressure mode.
+
+Compare pot odds, local best response to the prior mean, the fold-equity
+heuristic, posterior averaging, and both value guards. Stationary archetype
+matches also include LBR with their true parameters. Each guard computes
+the look-ahead gain over its concrete fallback action and uses the fallback
+when the best mean gain or its fifth percentile is nonpositive. Hero
+returns use duplicate dealing and all-in adjustment. For each pair of
+policies $a,b$, form one mean difference $d_i=R_i(a)-R_i(b)$ per opponent,
+then use $\bar d\pm t_{.975,n-1}s_d/\sqrt{n}$ across opponents. Comparing a
+response with itself at zero earlier hands tests the benefit of fitting
+within that response. Comparing it with prior-mean LBR tests against the
+stronger unfitted policy from Step 52.
+
+The registration selects the pot-odds value guard at 100 hands. Its lower
+paired 95% bounds must exceed zero against both comparators in all three
+cohorts. At 100 hands, a separate probe attacks the frozen configured hero
+from the first target in each cohort. The attackers are fixed local best
+responses to pot-odds and prior-mean opponent models. Their measured gains
+are lower-bound probes of the configured heroes' vulnerabilities. Full-game exploitability would require a stronger best-response calculation. The procedure also records decision
+latency within the worker pool. The registered commit is `57c2369`.
+
+**Seed-2026 primary comparison at 100 completed hands.** All estimates
+are paired bb/100 with 95% intervals across opponents.
+
+| Cohort | Targets | Pot-odds guard vs prior-mean LBR | Pot-odds guard vs its zero-history version |
+|---|---:|---:|---:|
+| Archetypes | 10 | +22.2 [−70.3, +114.8] | +31.5 [−63.3, +126.3] |
+| Controls | 6 | −25.2 [−457.3, +406.9] | +208.2 [−448.7, +865.0] |
+| Adaptive | 4 | +37.4 [−129.0, +203.8] | +1.2 [−465.8, +468.2] |
+
+The primary response missed the advancement rule. Prior-mean LBR beat
+pot odds on stationary archetypes by +243.1 [63.6, 422.6]. Averaging at
+100 hands was +35.0 [−102.9, 172.9] over that prior on archetypes and
++8.2 [−115.3, 131.6] higher on adaptive opponents. Averaging was
++80.7 bb/100 above the prior on archetypes at 3,000 hands. The paired
+change from 100 to 3,000 hands was +45.6 [−21.9, 113.2]. For controls
+the same change was −168.4 [−405.7, 68.8].
+
+On controls, averaging at 100 hands beat the prior on all six targets,
+with a gain of +446.2 [154.9, 737.6]. Its gain over its own zero-history
+version was +203.1 [−75.6, 481.9]. The adaptive pot-odds guard earned
++100.6 [−396.9, 598.1] vs the prior-anchored guard. The 100-hand primary
+arm's largest per-target 95th percentile decision latency was 46.0 ms
+within the four-worker run. The prior-model LBR attacker gained
++172.9 [30.5, 315.3] against the configured averaging hero for the first
+control target, a 24-deal probe of one configuration.
+
+**Registered predictions.** P1 failed because averaging had a higher
+archetype mean than prior-mean LBR at 100 hands. P2 held on both control
+mean comparisons. P3 held by the sign of the adaptive comparison. P4
+failed because averaging had a higher archetype mean at 3,000 hands.
+
+**Post hoc breakdown.** At zero hands, averaging already gained
++243.1 bb/100 [63.4, 422.8] over prior-mean LBR on controls. Removing
+the two always-call controls leaves a 100-hand averaging gain over prior
+LBR of +341.9 [−43.1, 726.9] on four opponents and a gain over zero-history
+averaging of +109.2 [−309.1, 527.6]. The strongest follow-up compares
+the action-value mixture with the mean-parameter LBR using the same prior
+bank and fresh opponents. The evaluated histories, paired results, family
+breakdowns and attack probes are in
+`experiments/results/phase3/holdem_response_evaluation/report.json`.
 
 # Part C: cross-cutting engineering
 
