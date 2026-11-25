@@ -23,12 +23,13 @@ from poker_lab.exploit.lbr.models import ParametricBotModel
 from poker_lab.schema import FULL_DECK, Street, seat_order_from_button
 
 
-@pytest.fixture(scope="module")
-def river_spot():
+@pytest.fixture(scope="module", params=[200, 17, 383], ids=["even", "hero-short", "opponent-short"])
+def river_spot(request):
     model = ParametricBotModel(mean_params(Archetype.TAG))
     hero = Capture(98)
     hero.street = Street.RIVER
-    simulator = table(hero, opponent(model), 99)
+    starting_stacks = {HERO: request.param, VILLAIN: 400 - request.param}
+    simulator = table(hero, opponent(model), 99, starting_stacks=starting_stacks)
     for hand in simulator.play(100):
         if hero.spot is not None:
             return hero.spot, hand, model

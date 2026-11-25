@@ -107,11 +107,14 @@ class Replay(Agent):
             return to_decision(previous)
         if self.pivot is not None and not self.used_pivot:
             spot = self.pivot
-            if (view.public.actions, view.public.board, view.hole_cards, view.legal) != (
-                spot.public.actions,
-                spot.public.board,
-                spot.hole_cards,
-                spot.legal,
+            if (
+                view.public.actions != spot.public.actions
+                or view.public.board != spot.public.board
+                or view.public.stacks != spot.public.stacks
+                or view.public.street_bets != spot.public.street_bets
+                or view.public.pot != spot.public.pot
+                or view.hole_cards != spot.hole_cards
+                or view.legal != spot.legal
             ):
                 raise ValueError("replay reached a different hero decision")
             self.used_pivot = True
@@ -133,13 +136,13 @@ def opponent(model):
     return StrategyAgent(RangeModelStrategy(model, flop_sample=FLOP_SAMPLE))
 
 
-def table(hero, villain, seed, *, button=None):
+def table(hero, villain, seed, *, button=None, starting_stacks=STACK_BB * TABLE.big_blind):
     return TableSimulator(
         TABLE,
         [SeatedPlayer(HERO, "hero", hero), SeatedPlayer(VILLAIN, "opponent", villain)],
         seed=seed,
         button_seat=button,
-        starting_stack=STACK_BB * TABLE.big_blind,
+        starting_stack=starting_stacks,
         validate=False,
     )
 
@@ -190,7 +193,10 @@ def rollout(spot, action, deck, seed, truth, *, checkdown):
         checkdown=checkdown,
         respond=action.kind is DecisionKind.BET_RAISE,
     )
-    hand = table(hero, villain, seed, button=spot.public.button_seat).play_hand(deck)
+    starting_stacks = {seat.seat: seat.starting_stack for seat in spot.public.seats}
+    hand = table(
+        hero, villain, seed, button=spot.public.button_seat, starting_stacks=starting_stacks
+    ).play_hand(deck)
     if not hero.used_pivot:
         raise ValueError("replay ended before the selected decision")
     return hand.net_results()[HERO] / TABLE.big_blind
