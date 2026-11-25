@@ -124,6 +124,18 @@ class ProfileStore:
     def ingest_many(self, hands: Iterable[HandHistory]) -> int:
         return sum(self.ingest(h) for h in hands)
 
+    def discard(self, hand: HandHistory) -> None:
+        """Subtract a completed hand that was ingested for every player."""
+        if hand.hand_id not in self._hand_ids:
+            return
+        half = hand_half(hand.hand_id)
+        for player_id, row in hand_counters(redact_hole_cards(hand)):
+            counters = self._counters[player_id]
+            counters[half] -= row
+            if not counters.any():
+                del self._counters[player_id]
+        self._hand_ids.remove(hand.hand_id)
+
     # ------------------------------------------------------------------ queries
     def players(self) -> list[str]:
         return sorted(self._counters)

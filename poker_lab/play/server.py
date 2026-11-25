@@ -11,7 +11,8 @@ Local only, by construction:
 * the page loads nothing from outside (vanilla HTML, CSS and JS served from ``static/``, with a
   Content-Security-Policy of ``'self'``), and the server makes no outgoing requests.
 
-API (JSON in and out): ``GET /api/state``, ``GET /api/options``; ``POST /api/new`` (settings),
+API (JSON in and out): ``GET /api/state``, ``GET /api/options``, ``GET /api/hands``;
+``POST /api/delete-hand`` (session and hand IDs), ``POST /api/new`` (settings),
 ``/api/act`` ({token, action, amount?}), ``/api/next``, ``/api/read`` ({on}), ``/api/end``.
 Bad input is 400 with ``{"error": ...}``; a stale decision or a request that does not fit the
 session's state is 409; a forbidden origin or host is 403.
@@ -27,12 +28,14 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs
 
 from poker_lab.play import pushfold
 from poker_lab.play.channel import StaleDecision
 from poker_lab.play.data import DataDir
 from poker_lab.play.exploit_slot import DEFAULT, ENGINES
-from poker_lab.play.session import Conflict, Session, Settings
+from poker_lab.play.present import bb
+from poker_lab.play.session import YOU, Conflict, Session, Settings
 
 HOST = "127.0.0.1"
 MAX_BODY = 4096
@@ -137,13 +140,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get(self) -> None:
         self._check_host()
-        path = self.path.split("?", 1)[0]
+        path, _, query = self.path.partition("?")
         if path in FILES:
             name, ctype = FILES[path]
             return self._send(HTTPStatus.OK, (STATIC / name).read_bytes(), ctype)
         self._check_token()
         if path == "/api/state":
             return self._json(HTTPStatus.OK, self.server.current_state())
+        if path == "/api/hands":
+            try:
+                log = self._hands(parse_qs(query).get("session_id", [None])[0])
+            except ValueError as exc:
+                raise BadRequest(str(exc)) from exc
+            return self._json(HTTPStatus.OK, log)
         if path == "/api/options":
             return self._json(
                 HTTPStatus.OK,
@@ -156,9 +165,35 @@ class Handler(BaseHTTPRequestHandler):
                     ],
                     "default_engine": DEFAULT,
                     "data_dir": str(self.server.data.root),
+                    "delete_hands": True,
                 },
             )
         self._error(HTTPStatus.NOT_FOUND, "not found")
+
+    def _hands(self, session_id: str | None) -> dict[str, Any]:
+        srv = self.server
+        with srv.session_lock:
+            current = srv.session
+            sessions = srv.data.saved_sessions()
+            if current is not None and session_id in (None, current.id):
+                return {**current.hand_log(), "sessions": sessions}
+            if session_id is None:
+                return {"session_id": None, "log": [], "sessions": sessions}
+            rows = []
+            for i, hand in enumerate(srv.data.completed_hands(session_id), 1):
+                cards = hand.hole_cards_of(YOU)
+                saved_number = hand.metadata.get("hand_number", "")
+                rows.append(
+                    {
+                        "number": int(saved_number) + 1 if saved_number.isdecimal() else i,
+                        "hand_id": hand.hand_id,
+                        "your_cards": [c.card for c in cards.cards]
+                        if cards and cards.cards
+                        else [],
+                        "net_bb": bb(hand.net_results()[YOU], hand.table.big_blind),
+                    }
+                )
+            return {"session_id": session_id, "log": rows, "sessions": sessions}
 
     # ------------------------------------------------------------------ POST
     def _body(self) -> Any:
@@ -213,8 +248,10 @@ class Handler(BaseHTTPRequestHandler):
             if old is not None:
                 old.end()  # outside the lock; idempotent, and waits only briefly
             return srv.current_state()
-        if path not in ("/api/act", "/api/next", "/api/read", "/api/end"):
+        if path not in ("/api/act", "/api/next", "/api/read", "/api/end", "/api/delete-hand"):
             raise BadRequest("not found", HTTPStatus.NOT_FOUND)
+        if path == "/api/delete-hand":
+            return self._delete_hand(body)
         with srv.session_lock:
             session = srv.session
             if session is None:
@@ -238,6 +275,25 @@ class Handler(BaseHTTPRequestHandler):
                 return session.state()
         session.end()  # may wait for the engine
         return srv.current_state()
+
+    def _delete_hand(self, body: Any) -> dict[str, Any]:
+        if (
+            not isinstance(body, dict)
+            or set(body) != {"session_id", "hand_id"}
+            or not all(isinstance(value, str) and value for value in body.values())
+        ):
+            raise BadRequest("expected a session ID and hand ID")
+        srv = self.server
+        with srv.session_lock:
+            current = srv.session
+            if current is not None and body["session_id"] == current.id:
+                current.delete_hand(body["hand_id"])
+            else:
+                if current is not None and not current.finished():
+                    raise Conflict("end the current session before deleting from an earlier one")
+                if srv.data.delete_hand(body["session_id"], body["hand_id"]) is None:
+                    raise ValueError("hand is no longer in the saved history")
+            return current.state() if current is not None else {"session": None}
 
 
 def make_server(port: int, data: DataDir, **session_kw: Any) -> PlayServer:

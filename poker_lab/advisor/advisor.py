@@ -133,3 +133,8 @@ class AdvisorAgent(Agent):
     def hand_completed(self, hand: HandHistory) -> None:
         self.store.ingest(hand)
         self._snapshot = None
+
+    def discard_hand(self, hand: HandHistory) -> None:
+        self.store.discard(hand)
+        self._snapshot = None
+        self.advice_log = [a for a in self.advice_log if a.hand_id != hand.hand_id]

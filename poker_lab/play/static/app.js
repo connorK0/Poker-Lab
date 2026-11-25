@@ -11,6 +11,10 @@ let pollTimer = null;
 let pollGeneration = 0;
 const launchToken = new URLSearchParams(location.hash.slice(1)).get("token");
 let showSetup = false; // after a session ends: report first, setup on request
+let showAllHands = false;
+let savedSessions = [];
+let archivedSession = null;
+let archivedHands = [];
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -72,6 +76,8 @@ async function start(ev) {
   else { s.players = parseInt($("players").value, 10); s.opponents = $("opponents").value; if (s.opponents === "advisor") s.engine = $("engine").value; }
   if ($("seed").value !== "") s.seed = parseInt($("seed").value, 10);
   shownToken = null; showSetup = false;
+  showAllHands = false;
+  archivedSession = null;
   await mutate("/api/new", s);
 }
 
@@ -81,7 +87,14 @@ async function mutate(path, body) {
   busy = true;
   ++pollGeneration;
   clearTimeout(pollTimer);
-  try { render(await api(path, body)); }
+  try {
+    const snapshot = await api(path, body);
+    if (path === "/api/delete-hand" && archivedSession) await loadArchive(archivedSession);
+    if (options?.delete_hands && (path === "/api/new" || path === "/api/end")) {
+      savedSessions = (await api("/api/hands")).sessions || [];
+    }
+    render(await withFullHistory(snapshot));
+  }
   catch (e) { setStatus(e.message, true); }
   finally { busy = false; schedule(); }
 }
@@ -125,6 +138,25 @@ async function toggleRead(on) {
   await mutate("/api/read", { on });
 }
 
+async function withFullHistory(snapshot) {
+  if (!showAllHands || !snapshot.session || snapshot.results.hands <= snapshot.log.length) return snapshot;
+  const full = await api("/api/hands");
+  if (full.session_id === snapshot.session.id) snapshot.log = full.log;
+  return snapshot;
+}
+
+async function loadArchive(sessionId) {
+  const saved = await api("/api/hands?session_id=" + encodeURIComponent(sessionId));
+  savedSessions = saved.sessions;
+  archivedSession = saved.session_id;
+  archivedHands = saved.log;
+}
+
+async function deleteHand(sessionId, hand) {
+  if (!window.confirm(`Delete hand ${hand.number} from this session? A local recovery copy is kept.`)) return;
+  await mutate("/api/delete-hand", { session_id: sessionId, hand_id: hand.hand_id });
+}
+
 // ---------------------------------------------------------------- render
 function render(s) {
   state = s;
@@ -133,19 +165,18 @@ function render(s) {
   $("setup").hidden = !(!sess || (ended && (showSetup || !s.report)));
   $("game").hidden = !sess || ended;
   $("results").hidden = !sess || !s.results || s.results.hands === 0;
-  $("history").hidden = !sess || !s.log || s.log.length === 0;
   $("report").hidden = !s.report || showSetup;
   $("read-toggle").disabled = !sess || ended;
   $("read-toggle").checked = !!(sess && sess.read_on);
   $("end-btn").disabled = !sess || ended;
   $("read").hidden = !s.read || ended;
+  renderHistory(s.log, sess, s.results?.hands ?? 0);
   if (!sess) { setStatus(""); schedule(); return; }
 
   const msg = { preparing: sess.message || "Preparing", playing: "", ready: "", hand_over: "", error: `Error: ${sess.error}`, ended: "Session ended." }[sess.status];
   setStatus(s.turn ? "Your move." : msg, sess.status === "error");
   renderTable(s);
   renderResults(s.results, sess);
-  renderHistory(s.log);
   if (s.read && !ended) renderRead($("read-body"), s.read, sess.mode);
   if (s.report) renderReport(s.report);
   schedule();
@@ -231,12 +262,12 @@ function renderTable(s) {
   const gameName = sess.mode === "pushfold" ? "Push / fold" : "No-limit hold’em";
   const players = sess.mode === "pushfold" ? 2 : sess.settings.players;
   $("table-h").textContent = gameName;
-  const handNumber = over ? src.number : (s.results?.hands || 0) + 1;
+  const handNumber = over ? src.number : (s.next_hand_number ?? ((s.results?.hands || 0) + 1));
   $("table-meta").textContent = (players === 2 ? "Heads-up" : "6-max") + " · Hand " + handNumber;
   $("table-stage").hidden = !src;
   $("decision-bar").hidden = !src || !!over;
   $("action-history").hidden = !src;
-  $("hand-over").hidden = !over;
+  $("hand-over").hidden = sess.status !== "hand_over";
 
   if (src) {
     const streetIndex = src.street ? STREETS.indexOf(src.street) : Math.max(0, src.board.length - 2);
@@ -286,6 +317,8 @@ function renderTable(s) {
         + " (equity " + pct(r.equity) + ", " + (r.method === "exact" ? "exact" : "Monte Carlo") + ")" }) : null);
     const nb = $("next-btn");
     if (document.activeElement === document.body || document.activeElement === null) nb.focus({ preventScroll: true });
+  } else if (sess.status === "hand_over") {
+    fill($("hand-result"));
   }
 }
 
@@ -330,10 +363,39 @@ function renderResults(r, sess) {
   $("results-dl").title = `Seed ${sess.seed}`;
 }
 
-function renderHistory(log) {
-  $("history-body").replaceChildren(...(log || []).slice().reverse().map((x) => h("tr", {},
+function renderHistory(log, sess, hands) {
+  const supported = Boolean(options?.delete_hands);
+  const archived = Boolean(archivedSession);
+  const canDelete = archived ? !sess || sess.status === "ended"
+    : sess?.status === "hand_over" || sess?.status === "ended";
+  const history = archived ? archivedHands : (log || []);
+  const archivedIds = savedSessions.filter((id) => id !== sess?.id);
+  const sessionId = archivedSession || sess?.id;
+  $("history").hidden = history.length === 0 && !(supported && archivedIds.length);
+  $("history-session-row").hidden = !supported || !archivedIds.length;
+  const picker = $("history-session");
+  const sessionOptions = sess ? ["", ...archivedIds] : archivedIds;
+  if (JSON.stringify(sessionOptions) !== JSON.stringify([...picker.options].map((x) => x.value))) {
+    fill(picker, sessionOptions.map((id) => h("option", { value: id, text: id ? sessionLabel(id) : "Current session" })));
+  }
+  picker.value = archivedSession || "";
+  $("history-empty").hidden = history.length > 0;
+  $("history-actions").hidden = !supported;
+  $("history-toggle").hidden = !supported || archived || hands <= 40;
+  $("history-toggle").textContent = showAllHands ? "Show recent hands" : "Show all hands";
+  $("history-body").replaceChildren(...history.slice().reverse().map((x) => h("tr", {},
     h("td", { text: x.number }), h("td", {}, h("span", { class: "cards" }, ...(x.your_cards || []).map((c) => card(c, true)))),
-    h("td", { class: cls(x.net_bb), text: fmtBB(x.net_bb) }), h("td", { class: cls(x.ev_bb), text: x.adjusted ? fmtBB(x.ev_bb) : "—" }))));
+    h("td", { class: cls(x.net_bb), text: fmtBB(x.net_bb) }), h("td", { class: cls(x.ev_bb), text: x.adjusted ? fmtBB(x.ev_bb) : "—" }),
+    supported ? h("td", {}, h("button", { type: "button", class: "ghost", text: "Delete",
+      disabled: !canDelete, "aria-label": `Delete hand ${x.number}`,
+      title: canDelete ? "Delete this hand" : archived ? "End the current session first" : "Delete hands between deals",
+      onclick: () => deleteHand(sessionId, x),
+    })) : null)));
+}
+
+function sessionLabel(id) {
+  const [mode, date, time] = id.split("-");
+  return `${mode === "nl" ? "Hold’em" : "Push/fold"} · ${date.slice(4, 6)}/${date.slice(6)}/${date.slice(0, 4)} ${time.slice(0, 2)}:${time.slice(2, 4)}:${time.slice(4)}`;
 }
 
 // ---------------------------------------------------------------- the read
@@ -423,7 +485,7 @@ async function poll() {
   if (busy) return;
   const generation = ++pollGeneration;
   try {
-    const snapshot = await api("/api/state");
+    const snapshot = await withFullHistory(await api("/api/state"));
     if (generation === pollGeneration) render(snapshot);
   } catch (e) {
     if (generation !== pollGeneration) return;
@@ -465,6 +527,19 @@ $("next-btn").addEventListener("click", nextHand);
 $("end-btn").addEventListener("click", endSession);
 $("again-btn").addEventListener("click", () => { showSetup = true; render(state); document.querySelector("input[name=mode]:checked").focus(); });
 $("read-toggle").addEventListener("change", (e) => toggleRead(e.target.checked));
+$("history-toggle").addEventListener("click", () => { if (!busy) { showAllHands = !showAllHands; poll(); } });
+$("history-session").addEventListener("change", async (event) => {
+  if (busy) return;
+  busy = true;
+  ++pollGeneration;
+  clearTimeout(pollTimer);
+  try {
+    if (event.target.value) await loadArchive(event.target.value);
+    else archivedSession = null;
+    render(state);
+  } catch (e) { setStatus(e.message, true); }
+  finally { busy = false; schedule(); }
+});
 
 (async function init() {
   try {
@@ -473,6 +548,11 @@ $("read-toggle").addEventListener("change", (e) => toggleRead(e.target.checked))
     $("stack").min = options.stack[0]; $("stack").max = options.stack[1];
     $("engine").replaceChildren(...options.engines.map((e) => h("option", { value: e.name, selected: e.name === options.default_engine }, `${e.name.replaceAll("_", " ")} (${e.kind})`)));
     syncSetup();
+    if (options.delete_hands) {
+      const past = await api("/api/hands");
+      savedSessions = past.sessions || [];
+      if (!past.session_id && savedSessions.length) await loadArchive(savedSessions[0]);
+    }
     await poll();
   } catch (e) { setStatus(e.message, true); }
 })();

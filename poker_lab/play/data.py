@@ -9,11 +9,13 @@ Layout::
 
     sessions/<session id>.jsonl         every completed hand, full record (your own cards too)
     sessions/<session id>-report.json   the end-of-session report
+    deleted/<session id>/               recovery copies of removed hands
     cache/                               calibrated fit-check thresholds, classifier training rows
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -55,7 +57,7 @@ class DataDir:
         return f"{prefix}-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
 
     def hands_path(self, session_id: str) -> Path:
-        if not SESSION_ID.match(session_id):
+        if not SESSION_ID.fullmatch(session_id):
             raise ValueError("bad session id")
         return self.sessions / f"{session_id}.jsonl"
 
@@ -64,6 +66,63 @@ class DataDir:
 
     def append_hand(self, session_id: str, hand: HandHistory) -> None:
         write_jsonl([hand], self.hands_path(session_id), append=True)
+
+    def delete_hand(self, session_id: str, hand_id: str) -> HandHistory | None:
+        """Archive one completed record before atomically removing it from the live log."""
+        path = self.hands_path(session_id)
+        try:
+            with path.open(encoding="utf-8", newline="") as fh:
+                lines = fh.readlines()
+        except FileNotFoundError:
+            return None
+        for i, line in enumerate(lines):
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                continue  # Keep malformed and truncated lines verbatim.
+            if isinstance(record, dict) and record.get("hand_id") == hand_id:
+                hand = loads_hand(line)
+                if not hand.is_complete:
+                    raise ValueError("only completed hands can be deleted")
+                backup = self.root / "deleted" / session_id
+                backup.mkdir(parents=True, exist_ok=True)
+                key = hashlib.sha256(hand_id.encode("utf-8")).hexdigest()[:32]
+                write_atomic(backup / f"{key}.jsonl", line)
+                write_atomic(path, "".join(lines[:i] + lines[i + 1:]))
+                return hand
+        return None
+
+    def saved_sessions(self) -> list[str]:
+        return sorted(
+            (p.stem for p in self.sessions.glob("*.jsonl") if SESSION_ID.fullmatch(p.stem)),
+            key=lambda name: name[3:],
+            reverse=True,
+        )
+
+    def completed_hands(self, session_id: str) -> Iterator[HandHistory]:
+        path = self.hands_path(session_id)
+        if not path.exists():
+            return
+        with path.open(encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                try:
+                    hand = loads_hand(line)
+                except (ValueError, TypeError, KeyError):
+                    continue
+                if hand.is_complete:
+                    yield hand
+
+    def last_hand(self, session_id: str) -> HandHistory | None:
+        with self.hands_path(session_id).open(encoding="utf-8") as fh:
+            lines = fh.readlines()
+        for line in reversed(lines):
+            try:
+                hand = loads_hand(line)
+            except (ValueError, TypeError, KeyError):
+                continue
+            if hand.is_complete:
+                return hand
+        return None
 
     def write_report(self, session_id: str, report: dict[str, Any]) -> Path:
         path = self.report_path(session_id)
@@ -111,7 +170,7 @@ def write_atomic(path: Path, text: str) -> None:
     reader sees either the old file or the whole new one, never half of it."""
     tmp = path.with_name(f"{path.name}.{os.getpid()}.{secrets.token_hex(3)}.tmp")
     try:
-        tmp.write_text(text, encoding="utf-8")
+        tmp.write_text(text, encoding="utf-8", newline="")
         os.replace(tmp, path)
     finally:
         tmp.unlink(missing_ok=True)

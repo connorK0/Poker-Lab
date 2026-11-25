@@ -416,6 +416,66 @@ def _req(srv, method, path, body=None, *, ctype="application/json", headers=None
         return res.status, payload, res
 
 
+def test_delete_saved_holdem_hand_updates_totals_and_keeps_recovery_copy(server):
+    settings = Settings.parse(
+        {"mode": "holdem", "players": 2, "opponents": "advisor", "fresh": True, "seed": 9}
+    )
+    s = Session(settings, server.data, **KW)
+    with server.session_lock:
+        server.session = s
+
+    def choose(turn):
+        return {"action": "check" if turn["legal"]["can_check"] else "fold"}
+
+    _play(s, 2, choose)
+    before = list(s.log)
+    request = {"session_id": s.id, "hand_id": before[1]["hand_id"]}
+    status, state, _ = _req(server, "POST", "/api/delete-hand", request)
+    assert status == 200
+    assert state["results"]["hands"] == 1
+    assert state["results"]["bb"] == pytest.approx(before[0]["net_bb"])
+    assert state["last_hand"]["hand_id"] == before[0]["hand_id"]
+    assert s.model.store.hands_ingested == 1
+    assert s.agents[0].store.hands_ingested == 1
+    assert [h.hand_id for h in server.data.completed_hands(s.id)] == [before[0]["hand_id"]]
+    backups = list((server.data.root / "deleted" / s.id).glob("*.jsonl"))
+    assert len(backups) == 1
+    assert json.loads(backups[0].read_text())["hand_id"] == request["hand_id"]
+    assert _req(server, "POST", "/api/delete-hand", request)[0] == 400
+    s.next_hand()
+    _play(s, 1, choose)
+    assert s.log[-1]["number"] == 3
+    s.end()
+    with server.session_lock:
+        server.session = None  # An earlier session on a later launch.
+    status, archived, _ = _req(server, "GET", f"/api/hands?session_id={s.id}")
+    assert status == 200
+    assert [row["number"] for row in archived["log"]] == [1, 3]
+    request["hand_id"] = before[0]["hand_id"]
+    assert _req(server, "POST", "/api/delete-hand", request)[0] == 200
+    assert [h.hand_id for h in server.data.completed_hands(s.id)] == [s.log[-1]["hand_id"]]
+
+
+def test_deleting_the_only_pushfold_hand_updates_the_fit(cache_dir):
+    s = Session(
+        Settings.parse({"mode": "pushfold", "fresh": True, "seed": 4}), DataDir(cache_dir), **KW
+    )
+    try:
+        _play(s, 1, lambda _: {"action": "fold"})
+        s.delete_hand(s.log[0]["hand_id"])
+        before = s.state()
+        assert before["results"]["hands"] == 0
+        assert before["last_hand"] is None
+        assert before["next_hand_number"] == 2
+        assert s.model.history == []
+        assert len(s.model.timeline) == 1
+        s.next_hand()
+        _play(s, 1, lambda _: {"action": "fold"})
+        assert s.log[0]["number"] == 2
+    finally:
+        s.end()
+
+
 def test_server_binds_loopback_only(cache_dir):
     with pytest.raises(ValueError, match="binds 127"):
         PlayServer(0, DataDir(cache_dir), host="0.0.0.0")

@@ -170,6 +170,12 @@ class PushFoldModel:
         self._add(hand)
         self.refit()
 
+    def discard_hand(self, hand_id: str, log_index: int) -> None:
+        self.history = [hand for hand in self.history if hand.hand_id != hand_id]
+        del self.timeline[log_index + 1]  # The first entry is the read at session start.
+        self.refit()
+        self.timeline.pop()  # The refreshed read is not a new hand.
+
     def refit(self) -> None:
         rec = self.recommender
         self.observed: PushFoldHistory = push_fold_observations(

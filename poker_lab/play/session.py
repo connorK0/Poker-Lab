@@ -6,9 +6,9 @@
 for ``next_hand``. Every completed hand is appended to the session's JSON Lines file in the data
 folder, scored (chips and all-in EV) and, in hold'em, profiled.
 
-The model's read is computed on the engine thread after each hand and kept as plain JSON, so the
-server threads never touch the model while it refits. ``state()`` includes it only while the
-read is switched on (off by default); the report always includes it.
+The model's read is computed after each hand and when a saved hand is deleted between deals.
+It is kept as plain JSON. ``state()`` includes it only while the read is switched on
+(off by default); the report always includes it.
 """
 
 from __future__ import annotations
@@ -26,12 +26,12 @@ from poker_lab.advisor import AdvisorAgent
 from poker_lab.engine import SeatedPlayer, TableSimulator
 from poker_lab.engine.agent import Decision, DecisionKind, IllegalActionError
 from poker_lab.play import holdem, pushfold
-from poker_lab.play.allin_ev import all_in_result
+from poker_lab.play.allin_ev import AllInResult, all_in_result
 from poker_lab.play.channel import DecisionChannel, HumanAgent, SessionClosed, StaleDecision
 from poker_lab.play.data import DataDir
 from poker_lab.play.exploit_slot import DEFAULT, ENGINES
 from poker_lab.play.present import bb, describe_hand, describe_view
-from poker_lab.schema import HandHistory, SeatView
+from poker_lab.schema import HandHistory, SeatView, redact_hole_cards
 
 MODES = ("pushfold", "holdem")
 OPPONENTS = ("bots", "advisor")
@@ -289,6 +289,16 @@ class Session:
     def _on_your_hand(self, hand: HandHistory) -> None:
         self._your_hand = hand  # redacted to your seat by the simulator
 
+    @staticmethod
+    def _summary(mine: HandHistory, number: int, result: AllInResult) -> dict[str, Any]:
+        return describe_hand(mine, YOU) | {
+            "number": number,
+            "ev": round(result.ev, 2),
+            "adjusted": result.adjusted,
+            "equity": result.equity,
+            "method": result.method,
+        }
+
     def _record(self, hand: HandHistory) -> None:
         self.data.append_hand(self.id, hand)
         mine = self._your_hand
@@ -297,14 +307,7 @@ class Session:
         result = all_in_result(mine, YOU)
         if self.mode == "holdem":
             self.model.observe(hand)
-        summary = describe_hand(mine, YOU)
-        summary |= {
-            "number": self.hands + 1,
-            "ev": round(result.ev, 2),
-            "adjusted": result.adjusted,
-            "equity": result.equity,
-            "method": result.method,
-        }
+        summary = self._summary(mine, self.sim.hands_played, result)
         self._update_read()
         with self.lock:
             self.hands += 1
@@ -372,6 +375,61 @@ class Session:
         with self.lock:
             self.read_on = on
 
+    def delete_hand(self, hand_id: str) -> None:
+        with self._end_lock, self.lock:
+            if self.status not in ("hand_over", "ended") or (
+                self.status == "ended" and self.thread.is_alive()
+            ):
+                raise Conflict("wait until the current hand finishes before deleting")
+            index = next((i for i, row in enumerate(self.log) if row["hand_id"] == hand_id), None)
+            if index is None:
+                raise ValueError("hand is no longer in this session")
+            hand = self.data.delete_hand(self.id, hand_id)
+            if hand is None:
+                raise Conflict("hand is no longer in the saved history")
+            mine = redact_hole_cards(hand, viewer_seat=YOU)
+            result = all_in_result(mine, YOU)
+            if self.mode == "pushfold":
+                self.model.discard_hand(hand_id, index)
+            else:
+                self.model.store.discard(hand)
+                for agent in self.agents:
+                    if isinstance(agent, AdvisorAgent):
+                        agent.discard_hand(hand)
+            self.hands -= 1
+            self.chips -= result.actual
+            self.ev = self.ev - result.ev if self.hands else 0.0
+            self.adjusted -= result.adjusted
+            net = hand.net_results()
+            for seat in hand.seats:
+                self.net_by_player[seat.player_id] -= net[seat.seat]
+            del self.log[index]
+            if index == len(self.log):
+                last = self.data.last_hand(self.id) if self.log else None
+                self.last_hand = None
+                if last is not None:
+                    visible = redact_hole_cards(last, viewer_seat=YOU)
+                    self.last_hand = self._summary(
+                        visible, self.log[-1]["number"], all_in_result(visible, YOU)
+                    )
+            self._update_read()
+            if self.report is not None:
+                report = self._build_report()
+                report["ended"] = self.report.get("ended", report["ended"])
+                try:
+                    report["report_file"] = str(self.data.write_report(self.id, report))
+                except OSError as exc:
+                    report["report_error"] = str(exc)
+                self.report = report
+
+    def hand_log(self) -> dict[str, Any]:
+        with self.lock:
+            return {"session_id": self.id, "log": list(self.log)}
+
+    def finished(self) -> bool:
+        with self.lock:
+            return self.status == "ended" and not self.thread.is_alive()
+
     def results(self) -> dict[str, Any]:
         with self.lock:
             n, big = self.hands, self.big_blind
@@ -404,6 +462,7 @@ class Session:
                     "data_dir": str(self.data.root),
                 },
                 "turn": turn,
+                "next_hand_number": self.sim.hands_played + 1 if hasattr(self, "sim") else 1,
                 "last_hand": self.last_hand,
                 "results": self.results(),
                 "log": self.log[-40:],
