@@ -44,6 +44,7 @@ HOLDEM_RESPONSE_EVALUATION = "experiments/results/phase3/holdem_response_evaluat
 HOLDEM_PRIOR_AVERAGING = "experiments/results/phase3/holdem_prior_averaging/report.json"
 HOLDEM_VALUE_AUDIT = "experiments/results/phase3/holdem_value_audit/report.json"
 HOLDEM_CONTINUATION = "experiments/results/phase3/holdem_continuation/report.json"
+HOLDEM_LABEL_STABILITY = "experiments/results/phase3/holdem_label_stability/report.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3812,6 +3813,107 @@ def holdem_continuation(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_label_stability(result: dict[str, Any]) -> dict[str, Any]:
+    subsets = [
+        ("all", "All decisions"),
+        ("preflop", "Preflop"),
+        ("flop", "Flop"),
+        ("turn", "Turn"),
+        ("river", "River"),
+        ("free_check", "Checking was free"),
+        ("facing_bet", "Facing a bet"),
+        ("stacks_100_100", "100 bb each"),
+        ("stacks_20_180", "Hero 20 bb, opponent 180 bb"),
+        ("stacks_180_20", "Hero 180 bb, opponent 20 bb"),
+    ]
+    kinds = [("allin_ev", "All-ins scored at equity", "c1"), ("raw", "Raw results", "c2")]
+    summary = result["summary"]
+    draws_axis = axis("Draws per action", scale="log", fmt="int")
+
+    def within(spot: dict[str, Any], name: str) -> bool:
+        hero, villain = (chips // 2 for chips in spot["starting_stacks"])  # 2 chips per bb
+        state = "facing_bet" if spot["facing_bet"] else "free_check"
+        return name in ("all", spot["street"], state, f"stacks_{hero}_{villain}")
+
+    def band(cells: dict[str, dict[str, float]]) -> list[list[float]]:
+        return [[int(n), c["estimate"], c["lower"], c["upper"]] for n, c in cells.items()]
+
+    views = {}
+    for name, label in subsets:
+        cells = {kind: summary[kind][name] for kind, _, _ in kinds}
+        spots = sum(within(s, name) for t in result["targets"] for s in t["spots"])
+        reliability = line_chart(
+            "Agreement between two independent sets of labels",
+            draws_axis,
+            axis("Correlation of the two halves' labels", lo=0, hi=1),
+            [
+                series(title, color, band(cells[kind]["reliability"]))
+                for kind, title, color in kinds
+            ],
+            refs=[ref(0.8, "Rule threshold")],
+            subtitle=f"{label}: {spots} decisions. Pooled within each opponent, "
+            "intervals across 15 opponents.",
+        )
+        gain = line_chart(
+            "Held-out gain of the action chosen from n draws",
+            draws_axis,
+            axis("Gain over checking or calling (bb)", fmt="signed"),
+            [
+                series(title, color, band(cells[kind]["choice_gain"]))
+                for kind, title, color in kinds
+            ],
+            refs=[ref(0, "Check or call")],
+            subtitle="Scored on all 64 draws of the other half.",
+        )
+        shortfall = line_chart(
+            "Shortfall against the 64-draw choice",
+            draws_axis,
+            axis("Gain lost by choosing from fewer draws (bb)", fmt="signed"),
+            [series(title, color, band(cells[kind]["shortfall"])) for kind, title, color in kinds],
+            refs=[ref(0.25, "Rule limit"), ref(0, "No loss")],
+            subtitle="Paired within opponents.",
+        )
+        views[name] = view(reliability, gain, shortfall)
+
+    adjusted = summary["allin_ev"]["all"]
+    rel = adjusted["reliability"]
+    lift = summary["allin_ev_minus_raw"]["reliability"]["16"]
+    short16 = adjusted["shortfall"]["16"]
+    agree = adjusted["agreement"]["64"]
+    streets = {k: summary["allin_ev"][k]["reliability"]["64"]["estimate"] for k, _ in subsets[1:5]}
+    weakest = min(streets, key=streets.get)
+    checks = ", ".join(
+        f"{p} {'held' if passed else 'failed'}" for p, passed in result["predictions"].items()
+    )
+    return section(
+        "holdem-label-stability",
+        "How many draws a betting label needs",
+        "Replay every candidate action on the same draws and play the hand out. A label is an "
+        "action's mean gain over checking or calling. Compare two independent halves of the "
+        "draws to see how much the labels and the chosen action move.",
+        sources=[HOLDEM_LABEL_STABILITY],
+        controls=[control("subset", "Decisions", subsets)],
+        views=views,
+        takeaways=[
+            f"With all-ins scored at equity, the two halves' labels correlate "
+            f"{rel['16']['estimate']:.2f} at 16 draws, {rel['32']['estimate']:.2f} at 32 and "
+            f"{rel['64']['estimate']:.2f} at 64. Scoring all-ins at equity changed the 16-draw "
+            f"correlation by {lift['estimate']:+.2f} against raw results (95% interval "
+            f"{lift['lower']:+.2f} to {lift['upper']:+.2f}).",
+            f"Choosing from 16 draws instead of 64 loses {short16['estimate']:.2f} bb per "
+            f"decision ({short16['lower']:.2f} to {short16['upper']:.2f}). Even at 64 draws the "
+            f"halves pick the same best action {agree['estimate']:.0%} of the time.",
+            f"{weakest.capitalize()} labels are the least stable at 64 draws "
+            f"({streets[weakest]:.2f}). The registered rule chose {result['label_draws']} "
+            f"draws per action for the betting-model pilot. {checks}, each by its point estimate.",
+        ],
+        method="128 draws of the opponent's cards from its exact conditional range per "
+        "decision, shared across actions, split into two halves of 64. Twenty-four decisions "
+        "per opponent cover four streets, free checks and bets, and three stack depths. "
+        "Average within each of 15 opponents before forming t intervals.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3833,6 +3935,7 @@ def build(load) -> dict[str, Any]:
     hm = load(HOLDEM_PRIOR_AVERAGING)
     hv = load(HOLDEM_VALUE_AUDIT)
     hc = load(HOLDEM_CONTINUATION)
+    hl = load(HOLDEM_LABEL_STABILITY)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3862,6 +3965,7 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_PRIOR_AVERAGING, hm),
             provenance(HOLDEM_VALUE_AUDIT, hv),
             provenance(HOLDEM_CONTINUATION, hc),
+            provenance(HOLDEM_LABEL_STABILITY, hl),
         ],
         "sections": [
             charts(r),
@@ -3905,6 +4009,7 @@ def build(load) -> dict[str, Any]:
             holdem_prior_averaging(hm),
             holdem_value_audit(hv),
             holdem_continuation(hc),
+            holdem_label_stability(hl),
         ],
     }
 

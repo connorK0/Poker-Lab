@@ -90,6 +90,7 @@ $B(a,b)$ the beta function.
   * [Step 54: Averaging action values with zero earlier hands](#step-54-averaging-action-values-with-zero-earlier-hands)
   * [Step 55: Auditing the betting evaluator](#step-55-auditing-the-betting-evaluator)
   * [Step 56: Playing more of the betting before scoring](#step-56-playing-more-of-the-betting-before-scoring)
+  * [Step 57: How many draws a betting label needs](#step-57-how-many-draws-a-betting-label-needs)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7867,6 +7868,171 @@ how stable those outcomes are as labels: how much a spot's natural-play gain
 moves between independent sets of draws, and how many draws a label needs.
 The per-spot gains and errors are in
 `experiments/results/phase3/holdem_continuation/report.json`.
+
+## Step 57: How many draws a betting label needs
+
+The next milestone is a network that chooses its own bets. It will learn
+from labels. For a sampled decision, it replays each legal action through
+the end of the hand and records the mean chip gain over checking or
+calling. Step 56 kept the shallow scorer for live play and named these full
+natural-play outcomes as the target. This step measures how noisy that
+target is before any network is trained on it. How much does a decision's
+label move between independent sets of draws? How many draws does a label
+need before the action it ranks first stops changing?
+
+**Labels.** At decision $s$, candidate $a$ and draw $i$, let $Y(i, a)$ be the
+hero's net result in big blinds. A draw fixes three things: the opponent's
+hole cards, sampled from the exact conditional range of its known policy;
+the rest of the deck; and the random seed. Every candidate shares the draw.
+The label from $n$ draws is
+
+$$L_n(a) = \frac{1}{n} \sum_{i=1}^{n} \bigl[Y(i, a) - Y(i, \text{ref})\bigr],$$
+
+where the reference is check or call. The candidates are fold, check or
+call, half-pot, pot-size and all-in, where they are legal and distinct.
+After the replayed action, the hero plays pot odds and the opponent plays
+its own policy. `rollout` now wraps a new `replay_hand`, which returns the
+whole hand so that the label can be scored two ways. The results of
+`rollout` are unchanged.
+
+**Removing the luck of the board.** When both players are all in before the
+river, the rest of the board decides the result but carries no information
+about the decision. The second kind of label scores such a hand at its
+expectation: the hero's equity against the opponent's actual cards times
+the contested pot, minus the hero's share of it. This reuses `lbr_result`
+from the local best-response matches (Step 45). The equity is exact from
+the flop on and uses 1,000 sampled boards preflop. Write $C$ for everything
+except the remaining board. The adjusted value replaces $Y$ by an estimate of
+$E[Y \mid C]$, and the law of total variance gives
+
+$$\operatorname{Var} Y = \operatorname{Var} E[Y \mid C] + E\bigl[\operatorname{Var}(Y \mid C)\bigr] \ge \operatorname{Var} E[Y \mid C].$$
+
+So the adjustment cannot add variance (the Rao-Blackwell argument). The
+1,000-board average keeps a thousandth of the second term. Its expectation
+is the same, so the label stays unbiased. In development the adjustment took
+about 1.4% of labeling time.
+
+**Reliability from two halves.** Each decision gets 128 draws, split into two
+independent halves $A$ and $B$ of 64. Model a label as truth plus noise,
+$L_n = \mu + e_n$ with $\operatorname{Var} e_n = \sigma^2 / n$. Let $\tau^2$ be
+the spread of the true values $\mu$ across one opponent's decisions and
+actions. The two halves share $\mu$ and have independent noise, so their
+correlation is
+
+$$r(n) = \operatorname{corr}\bigl(L_n^A, L_n^B\bigr) = \frac{\tau^2}{\tau^2 + \sigma^2 / n}.$$
+
+This is the classical reliability coefficient: the share of the label
+variance that is signal. So a perfect model can explain at most $r(n)$ of
+the variance in $n$-draw labels. The correlation itself measures this, not
+its square root, because both halves are noisy measurements of the same
+thing. Write $\rho = r(1)$ for the reliability of one draw. Then the
+Spearman-Brown formula gives $r(n) = n\rho / (1 + (n - 1)\rho)$. Reliability
+is pooled over each opponent's decisions and non-reference actions, then
+averaged across opponents.
+
+**Ranking from the other half.** A label set is only useful for choosing if
+the action it ranks first is good. Choose $\hat a = \arg\max_a L_n^A(a)$ and
+score it on all 64 draws of the other half, $L_{64}^B(\hat a)$. Then swap
+the halves and average. Because the halves are independent, this held-out
+gain avoids the winner's curse from Step 56. The *shortfall* at $n$ is the
+held-out gain of the 64-draw choice minus that of the $n$-draw choice,
+paired within opponents. *Agreement* is how often the two halves'
+$n$-draw labels rank the same action first.
+
+**Sample and inference.** There are three independent opponents per
+archetype (15 in all). Each opponent supplies one decision for every
+combination of three things:
+* street, from preflop to river;
+* bet state, a free check or facing a bet;
+* starting stacks, 100/100, 20/180 or 180/20 bb.
+
+That makes 360 decisions, 1,590 candidate branches and 203,520 rollout
+hands. Results are averaged within each opponent before forming 95% $t$
+intervals with 14 degrees of freedom. The registered rule uses
+all-in-adjusted labels. It chooses the smallest of 8, 16 and 32 draws that
+passes two tests: a mean reliability of at least 0.8, and a shortfall upper
+bound of at most 0.25 bb. Otherwise it uses 64.
+
+The registered run used clean commit `9cb61b6`. It took 543.4 s awake on AC
+power with four workers and about 2.4 GB of free memory.
+
+| Draws per action | Reliability, all-ins at equity | Reliability, raw | Chosen-action gain (bb) | Shortfall vs 64 draws (bb) |
+|---:|---:|---:|---:|---:|
+| 8 | 0.74 [0.57, 0.91] | 0.65 [0.49, 0.82] | +2.00 [+1.10, +2.90] | +0.50 [+0.21, +0.79] |
+| 16 | 0.87 [0.79, 0.94] | 0.82 [0.73, 0.92] | +2.23 [+1.43, +3.03] | +0.26 [+0.15, +0.38] |
+| 32 | 0.92 [0.88, 0.97] | 0.89 [0.85, 0.93] | +2.47 [+1.66, +3.28] | +0.03 [−0.03, +0.08] |
+| 64 | 0.95 [0.92, 0.98] | 0.94 [0.91, 0.97] | +2.50 [+1.70, +3.30] | — |
+
+The gain and shortfall columns use all-in-adjusted labels. Their reference
+is check or call on held-out draws.
+
+| All-in-adjusted labels | Reliability at 32 draws | Reliability at 64 draws | Shortfall at 32 draws (bb) |
+|---|---:|---:|---:|
+| Preflop | 0.70 [0.56, 0.83] | 0.82 [0.72, 0.92] | +0.06 [−0.11, +0.23] |
+| Flop | 0.85 [0.75, 0.94] | 0.94 [0.92, 0.97] | +0.05 [−0.10, +0.20] |
+| Turn | 0.91 [0.84, 0.98] | 0.94 [0.90, 0.99] | −0.04 [−0.24, +0.16] |
+| River | 0.97 [0.94, 1.00] | 0.98 [0.97, 0.99] | +0.05 [−0.06, +0.15] |
+| Checking was free | 0.81 [0.73, 0.89] | 0.88 [0.83, 0.94] | +0.04 [−0.04, +0.12] |
+| Facing a bet | 0.94 [0.90, 0.98] | 0.96 [0.93, 0.99] | +0.02 [−0.06, +0.09] |
+
+**Registered predictions.** All four held by their point estimates.
+* **P1** predicted that all-in-adjusted labels would be more reliable than
+  raw labels at 16 draws. The paired gap was +0.04, with an interval of
+  +0.01 to +0.08 that excludes zero.
+* **P2** predicted that preflop would be the least reliable street at
+  64 draws. It was, at 0.82 against 0.94 or more for the other three.
+* **P3** predicted that free checks would be less reliable than facing a bet
+  at 32 draws. They were, at 0.81 against 0.94.
+* **P4** predicted that the 16-draw choice would fall short of the 64-draw
+  choice by more than 0.25 bb. It did by 0.265 bb, so this prediction held
+  by only 0.015 bb.
+
+**Decision.** At 16 draws reliability was 0.87, but the shortfall's upper
+bound was 0.38 bb. At 32 draws reliability was 0.92 and the shortfall's
+upper bound was 0.08 bb, so the rule chose 32 draws per action.
+
+Both development seeds pointed to 64 instead:
+* their reliability at 32 draws was 0.87 and 0.79;
+* their shortfall bounds were 0.26 and 0.16 bb.
+
+The registered seed's labels were more stable than either development
+seed's. The rule's threshold sat between the seeds, so the choice depends on
+which opponents were drawn.
+
+**Reading it.** These analyses are *post hoc*.
+* **The Spearman-Brown fit matches the curve.** Fitting $\rho$ from the
+  32- and 64-draw reliabilities gives $\rho \approx 0.26$ for one draw. That
+  implies about 12 draws per action for a reliability of 0.8 and 26 for 0.9.
+* **Preflop is the bottleneck.** Preflop $\rho$ is about 0.07, so a
+  preflop label needs about 56 draws for 0.8 reliability. Raw preflop labels
+  would need about 155. Preflop all-ins are where the equity adjustment
+  helps most. It cut the median per-draw standard deviation of the preflop
+  all-in label from 12.9 to 8.7 bb.
+* **Small-sample preflop choices are harmful.** With raw labels and at most
+  8 draws, the action ranked first preflop did worse than checking or
+  calling on held-out draws (−0.80 bb at 8 draws).
+* **Pairing helps.** Sharing a draw across actions changes the gain's
+  per-draw standard deviation by a factor of about 0.82 compared with giving
+  each action its own draws. That removes a third of the variance. The
+  independent-draw baseline is
+  $\sqrt{\operatorname{Var} Y(a) + \operatorname{Var} Y(\text{ref})}$. The
+  report's `paired_over_unpaired` field divides by $\operatorname{sd} Y(a)$
+  alone, which understates the benefit.
+* **Many choices look close.** Even at 64 draws, the two halves rank the same
+  action first only 58% of the time. Yet the 32-draw shortfall is near zero.
+  That suggests most disagreements are between actions worth about the same.
+
+These thresholds are about ranking one decision's actions. A network trained
+by least squares averages label noise across many nearby decisions. Its
+training set can trade draws per decision for more decisions, and the
+right balance depends on the model.
+
+**Next.** Train the betting model (Section 3, step 2) on all-in-adjusted
+labels with 32 draws per action. In this run, labeling took about 5.1 s of
+worker time per decision at 128 draws, so about 1.3 s per decision at 32.
+The pilot should hold out opponents and score the network's choices on
+independent draws, as here. The per-decision labels and splits are in
+`experiments/results/phase3/holdem_label_stability/report.json`.
 
 # Part C: cross-cutting engineering
 
