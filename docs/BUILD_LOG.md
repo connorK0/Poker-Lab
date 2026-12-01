@@ -89,6 +89,7 @@ $B(a,b)$ the beta function.
   * [Step 53: Does fitting improve heads-up play?](#step-53-does-fitting-improve-heads-up-play)
   * [Step 54: Averaging action values with zero earlier hands](#step-54-averaging-action-values-with-zero-earlier-hands)
   * [Step 55: Auditing the betting evaluator](#step-55-auditing-the-betting-evaluator)
+  * [Step 56: Playing more of the betting before scoring](#step-56-playing-more-of-the-betting-before-scoring)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
@@ -7748,6 +7749,124 @@ and use fresh paired spots. Compare action value error,
 realized value and speed before training a larger value model. The
 per-spot forecasts and matched returns are in
 `experiments/results/phase3/holdem_value_audit/report.json`.
+
+## Step 56: Playing more of the betting before scoring
+
+Step 55 found that the shallow scorer overvalued mid-sized flop raises in
+natural play, while its errors were much smaller under checkdown. The shallow
+score is LBR's one-decision look-ahead. It lets the opponent fold to a raise
+and then assumes both players check or call to the river. This step asks
+whether playing out more of the betting fixes that. The candidates either
+play the rest of the flop (the opponent's re-raise and the hero's reply) or
+the flop and the turn before checking down. The answer decides which values
+are worth using as training labels for a learned betting player.
+
+**Replaying with the real stacks.** The replay now gives every seat the
+starting stack it had in the source hand (`ef56d63`). The benchmark can then
+sample decisions at 100/100, 20/180 and 180/20 bb, not only at equal stacks.
+A new `play_through` street tells the replay agents where real betting stops.
+On later streets both players check or call.
+
+**Four rollouts per draw.** At a flop spot $s$, candidate $a$ and conditional
+draw $i$, let $Y_d(i, a)$ be the hero's net result in big blinds after
+continuation $d$. The continuations are checkdown (Step 55's control),
+*flop* (real betting through the flop), *turn* (through the turn) and
+*natural* (through the river). Each draw fixes the opponent's hole cards,
+sampled from the exact conditional range, the rest of the deck and the
+random seed. That draw is shared by every candidate and every continuation.
+Gains are relative to the reference action, check or call, on the same draw:
+
+$$\Delta_d(i, a) = Y_d(i, a) - Y_d(i, \text{ref}).$$
+
+**A paired correction.** The shallow score $S(a)$ approximates the checkdown
+value, so the rollouts only need to estimate what later betting adds:
+
+$$\hat S_d(a) = S(a) + \frac{1}{|T|} \sum_{i \in T} \bigl[\Delta_d(i, a) - \Delta_{\text{check}}(i, a)\bigr].$$
+
+The difference inside the sum is taken on one deck, so most of the card luck
+cancels. Its variance is
+$\operatorname{Var}\Delta_d + \operatorname{Var}\Delta_{\text{check}} - 2\operatorname{Cov}(\Delta_d, \Delta_{\text{check}})$,
+and the shared cards make the covariance large and positive. This is the
+control-variate idea from Step 38 applied inside a single spot. The
+development seeds showed that it matters. Without the correction, the
+uncorrected deeper rollouts chose worse on average than the shallow score on
+both seeds.
+
+**Choosing on one half and scoring on the other.** If a scorer picks
+$\hat a = \arg\max_a \hat S_d(a)$ and is graded on the same draws, its grade
+is biased upward. For noisy averages, $E[\max_a \bar X_a] \ge \max_a E[\bar X_a]$,
+the "winner's curse". So the 32 draws are split into halves $T$ and $H$. The
+correction uses $T$, and the choice is graded by its natural-play gain on
+$H$, $\frac{1}{|H|}\sum_{i \in H} \Delta_{\text{nat}}(i, \hat a)$. Then the halves
+swap and the two grades are averaged. The shallow choice uses no draws and is
+graded on the same halves. Sizing error is
+$|\hat S_d(a) - \bar\Delta_{\text{nat}, H}(a)|$ for the half-pot and pot-size
+raises when they are distinct. The 16-draw target is itself noisy, which
+inflates every scorer's error by about the same amount. The paired gaps are
+fair comparisons, but the error levels overstate how wrong any scorer is.
+
+**Sample and inference.** There are three independent opponents per
+archetype (15 in all). Each opponent supplies two free-check and two
+facing-a-bet flop spots at each of the three stack pairs. That makes 180
+spots, 788 candidate branches and 100,864 rollout hands. Spots are averaged
+within each opponent, so the independent unit is the opponent. Intervals are
+95% $t$ intervals with 14 degrees of freedom ($t_{0.975,14} \approx 2.14$).
+The registered rule advances the flop correction only if its paired gain
+interval over shallow is strictly positive and its sizing-error gap is
+strictly negative. The turn would then need the same against the flop.
+
+The registered run used clean commit `cba56b0`. It took 150.6 s awake on AC
+power with four workers and about 3.1 GB of free memory.
+
+| Scorer | Chosen-action gain, all spots (bb) | Free check | Facing a bet |
+|---|---:|---:|---:|
+| Shallow estimate | +1.70 [+0.99, +2.41] | +1.08 [−0.02, +2.18] | +2.32 [+1.26, +3.38] |
+| Flop correction | +1.76 [+1.01, +2.51] | +1.25 [+0.14, +2.35] | +2.28 [+1.26, +3.29] |
+| Flop and turn correction | +1.67 [+1.15, +2.18] | +0.86 [+0.27, +1.46] | +2.47 [+1.50, +3.44] |
+
+| Scorer | Sizing error, all spots (bb) | Free check | Facing a bet |
+|---|---:|---:|---:|
+| Shallow estimate | 2.69 [2.10, 3.28] | 1.63 [0.84, 2.41] | 3.88 [3.05, 4.71] |
+| Flop correction | 2.76 [2.09, 3.43] | 1.64 [0.98, 2.29] | 4.05 [3.08, 5.02] |
+| Flop and turn correction | 2.77 [2.04, 3.49] | 1.68 [1.07, 2.29] | 4.03 [2.90, 5.15] |
+
+| Paired comparison, all spots | Gain difference (bb) | Sizing-error difference (bb) |
+|---|---:|---:|
+| Flop minus shallow | +0.06 [−0.16, +0.27] | +0.07 [−0.14, +0.28] |
+| Flop and turn minus shallow | −0.04 [−0.60, +0.52] | +0.08 [−0.27, +0.43] |
+| Flop and turn minus flop | −0.10 [−0.65, +0.46] | +0.01 [−0.18, +0.19] |
+
+**Registered predictions.** P1, P2 and P3 held by their point estimates,
+but none of the differences is distinguishable from zero. P1 predicted that
+the flop correction would choose better than shallow. It did by 0.06 bb, with
+an interval from −0.16 to +0.27. On the development seeds this estimate was
+−0.14 on seed 98 and +1.12 on seed 99. P2 predicted that adding the turn
+would raise sizing error over the flop correction. The difference was
++0.01 bb, which means no detectable change. P3 predicted that the turn would
+not improve choices over the flop correction, and the estimate was −0.10 bb.
+
+**Decision.** The flop correction missed the rule. Its gain interval
+includes zero, and its sizing error went slightly up, not down. The live
+scorer stays shallow. None of the six paired intervals excludes zero.
+
+**Reading it.** The shallow scorer's own choices gained +1.70 bb per spot
+over checking or calling in natural play. That figure was not a registered
+quantity. Its main use is scale: the corrections moved that gain by less
+than a tenth of a big blind. *Post hoc*, sizing errors were more than twice
+as large facing a bet (3.88 bb) as when checking was free (1.63 bb). Part of
+that gap is likely scale. Facing a bet, the pot is larger, and the noise in
+the 16-draw target grows with it. Step 55 had too few facing-bet spots to
+compare the two. One untested explanation for
+the null result: a 16-draw correction per spot is about as noisy as the bias
+it is meant to remove. If so, the deeper continuations are not wrong, they
+are just too expensive to estimate per decision at play time.
+
+**Next.** Keep the shallow scorer for live play. Before training a betting
+network on full natural-play outcomes, the next development pilot measures
+how stable those outcomes are as labels: how much a spot's natural-play gain
+moves between independent sets of draws, and how many draws a label needs.
+The per-spot gains and errors are in
+`experiments/results/phase3/holdem_continuation/report.json`.
 
 # Part C: cross-cutting engineering
 

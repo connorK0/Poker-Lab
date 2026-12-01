@@ -1,0 +1,4646 @@
+{
+ "metadata": {
+  "seed": 2026,
+  "config": {
+   "workers": 4,
+   "quick": false,
+   "reps": 3,
+   "spots": 2,
+   "rolls": 32
+  },
+  "git": {
+   "commit": "cba56b08723bb22e68403525996ace08759124ff",
+   "dirty": false
+  },
+  "timestamp_utc": "2026-12-01T02:18:51+00:00",
+  "python": "3.13.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+   "numpy": "2.4.6",
+   "pandas": "2.3.3",
+   "scipy": "1.18.0",
+   "scikit-learn": "1.9.0",
+   "matplotlib": "3.11.0",
+   "pokerkit": "0.7.7",
+   "phevaluator": "0.6.0",
+   "torch": "2.14.1"
+  }
+ },
+ "summary": {
+  "all": {
+   "spots": 180,
+   "sizing_spots": 172,
+   "gain": {
+    "shallow": {
+     "estimate": 1.7032118055555554,
+     "lower": 0.9949517204282827,
+     "upper": 2.411471890682828,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "flop": {
+     "estimate": 1.7618923611111115,
+     "lower": 1.0106172594802398,
+     "upper": 2.513167462741983,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn": {
+     "estimate": 1.666232638888889,
+     "lower": 1.1542983377804577,
+     "upper": 2.1781669399973205,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "error": {
+    "shallow": {
+     "estimate": 2.689051068375025,
+     "lower": 2.0988393961272145,
+     "upper": 3.279262740622835,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "flop": {
+     "estimate": 2.7601360559102597,
+     "lower": 2.0928511708652695,
+     "upper": 3.42742094095525,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn": {
+     "estimate": 2.7657808565927677,
+     "lower": 2.043389310767637,
+     "upper": 3.4881724024178986,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "gain_gaps": {
+    "flop_minus_shallow": {
+     "estimate": 0.05868055555555556,
+     "lower": -0.1550091861990345,
+     "upper": 0.2723702973101456,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_shallow": {
+     "estimate": -0.036979166666666605,
+     "lower": -0.5963593799293415,
+     "upper": 0.5224010465960084,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_flop": {
+     "estimate": -0.09565972222222223,
+     "lower": -0.6469413763909005,
+     "upper": 0.4556219319464561,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "error_gaps": {
+    "flop_minus_shallow": {
+     "estimate": 0.07108498753523415,
+     "lower": -0.13563091032859087,
+     "upper": 0.27780088539905917,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_shallow": {
+     "estimate": 0.07672978821774222,
+     "lower": -0.274933122209777,
+     "upper": 0.42839269864526147,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_flop": {
+     "estimate": 0.00564480068250807,
+     "lower": -0.1780433742857394,
+     "upper": 0.18933297565075558,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   }
+  },
+  "free_check": {
+   "spots": 90,
+   "sizing_spots": 90,
+   "gain": {
+    "shallow": {
+     "estimate": 1.0833333333333333,
+     "lower": -0.018171135013987483,
+     "upper": 2.1848378016806542,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "flop": {
+     "estimate": 1.2451388888888888,
+     "lower": 0.1391035170515329,
+     "upper": 2.3511742607262445,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn": {
+     "estimate": 0.8626736111111111,
+     "lower": 0.2653006666961325,
+     "upper": 1.4600465555260898,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "error": {
+    "shallow": {
+     "estimate": 1.626831034121764,
+     "lower": 0.8426346500721487,
+     "upper": 2.411027418171379,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "flop": {
+     "estimate": 1.635927428823934,
+     "lower": 0.9769125261513388,
+     "upper": 2.294942331496529,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn": {
+     "estimate": 1.6813856461935615,
+     "lower": 1.0718081060301123,
+     "upper": 2.2909631863570104,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "gain_gaps": {
+    "flop_minus_shallow": {
+     "estimate": 0.16180555555555562,
+     "lower": -0.16848659506829386,
+     "upper": 0.49209770617940507,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_shallow": {
+     "estimate": -0.22065972222222224,
+     "lower": -0.9106478127277429,
+     "upper": 0.4693283682832983,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_flop": {
+     "estimate": -0.38246527777777783,
+     "lower": -1.104849411081196,
+     "upper": 0.3399188555256403,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "error_gaps": {
+    "flop_minus_shallow": {
+     "estimate": 0.009096394702170012,
+     "lower": -0.21766392708456267,
+     "upper": 0.23585671648890272,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_shallow": {
+     "estimate": 0.05455461207179791,
+     "lower": -0.32663338877339865,
+     "upper": 0.43574261291699445,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_flop": {
+     "estimate": 0.04545821736962792,
+     "lower": -0.15443485663097406,
+     "upper": 0.24535129137022987,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   }
+  },
+  "facing_bet": {
+   "spots": 90,
+   "sizing_spots": 82,
+   "gain": {
+    "shallow": {
+     "estimate": 2.3230902777777773,
+     "lower": 1.264753978573074,
+     "upper": 3.3814265769824807,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "flop": {
+     "estimate": 2.2786458333333335,
+     "lower": 1.263610155479153,
+     "upper": 3.293681511187514,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn": {
+     "estimate": 2.469791666666667,
+     "lower": 1.5025606731235468,
+     "upper": 3.437022660209787,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "error": {
+    "shallow": {
+     "estimate": 3.877153652979102,
+     "lower": 3.045434730227475,
+     "upper": 4.708872575730729,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "flop": {
+     "estimate": 4.053662909481945,
+     "lower": 3.0831017316325546,
+     "upper": 5.024224087331335,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn": {
+     "estimate": 4.02744144866898,
+     "lower": 2.904472077174952,
+     "upper": 5.150410820163008,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "gain_gaps": {
+    "flop_minus_shallow": {
+     "estimate": -0.044444444444444405,
+     "lower": -0.2732091576418074,
+     "upper": 0.1843202687529186,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_shallow": {
+     "estimate": 0.14670138888888887,
+     "lower": -0.3963622972438319,
+     "upper": 0.6897650750216096,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_flop": {
+     "estimate": 0.1911458333333333,
+     "lower": -0.29492416979629305,
+     "upper": 0.6772158364629597,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "error_gaps": {
+    "flop_minus_shallow": {
+     "estimate": 0.17650925650284233,
+     "lower": -0.32466322344059073,
+     "upper": 0.6776817364462754,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_shallow": {
+     "estimate": 0.15028779568987735,
+     "lower": -0.580980676288812,
+     "upper": 0.8815562676685668,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "turn_minus_flop": {
+     "estimate": -0.026221460812964947,
+     "lower": -0.3367092100632779,
+     "upper": 0.284266288437348,
+     "n": 15,
+     "method": "t",
+     "confidence": 0.95
+    }
+   }
+  }
+ },
+ "predictions": {
+  "P1": true,
+  "P2": true,
+  "P3": true
+ },
+ "selected": "shallow",
+ "targets": [
+  {
+   "name": "nit",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.90625,
+      "flop": 0.90625,
+      "turn": 0.8125
+     },
+     "error": {
+      "shallow": 0.578125,
+      "flop": 0.578125,
+      "turn": 0.53125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.609375,
+      "flop": 0.609375,
+      "turn": 0.609375
+     },
+     "error": {
+      "shallow": 0.390625,
+      "flop": 0.390625,
+      "turn": 0.5625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 6.859375,
+      "flop": 6.859375,
+      "turn": 6.859375
+     },
+     "error": {
+      "shallow": 2.15625,
+      "flop": 2.15625,
+      "turn": 2.5625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.21875,
+      "flop": 2.21875,
+      "turn": 2.65625
+     },
+     "error": {
+      "shallow": 5.695217211599431,
+      "flop": 5.695217211599431,
+      "turn": 5.695217211599431
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.59375,
+      "flop": 0.59375,
+      "turn": 0.59375
+     },
+     "error": {
+      "shallow": 0.20052588197084542,
+      "flop": 0.20052588197084542,
+      "turn": 0.21615088197084542
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.875,
+      "flop": 1.875,
+      "turn": 1.875
+     },
+     "error": {
+      "shallow": 0.7568601035393057,
+      "flop": 0.6474851035393057,
+      "turn": 0.6474851035393057
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 1.3125,
+      "flop": 0.90625,
+      "turn": -0.25
+     },
+     "error": {
+      "shallow": 1.4053276284669995,
+      "flop": 1.5147026284669995,
+      "turn": 3.3046875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 5.25,
+      "flop": 5.25,
+      "turn": 5.25
+     },
+     "error": {
+      "shallow": 2.9756617870320126,
+      "flop": 3.0694117870320126,
+      "turn": 2.6162867870320126
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.484375,
+      "flop": 1.484375,
+      "turn": 1.484375
+     },
+     "error": {
+      "shallow": 0.8281250000000001,
+      "flop": 1.46875,
+      "turn": 1.46875
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 3.375,
+      "flop": 3.375,
+      "turn": 3.375
+     },
+     "error": {
+      "shallow": 1.4560752131844383,
+      "flop": 2.341208944334938,
+      "turn": 1.5859375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 4.46875,
+      "flop": 4.46875,
+      "turn": 4.46875
+     },
+     "error": {
+      "shallow": 5.386876740892287,
+      "flop": 5.824376740892287,
+      "turn": 3.7618767408922866
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 4.40625,
+      "flop": 4.40625,
+      "turn": 4.40625
+     },
+     "error": {
+      "shallow": 4.1600762859321545,
+      "flop": 4.0663262859321545,
+      "turn": 3.2225762859321545
+     }
+    }
+   ]
+  },
+  {
+   "name": "tag",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.46875,
+      "flop": 0.515625,
+      "turn": 0.546875
+     },
+     "error": {
+      "shallow": 0.34952234013372574,
+      "flop": 0.19327234013372574,
+      "turn": 0.2109375
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.90625,
+      "flop": 0.90625,
+      "turn": 0.90625
+     },
+     "error": {
+      "shallow": 0.4023263277359934,
+      "flop": 0.359375,
+      "turn": 0.390625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -7.1875,
+      "flop": -4.421875,
+      "turn": 9.3125
+     },
+     "error": {
+      "shallow": 12.423293107956836,
+      "flop": 13.015625,
+      "turn": 15.3984375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -2.546875,
+      "flop": -2.546875,
+      "turn": -4.0
+     },
+     "error": {
+      "shallow": 7.919330080306461,
+      "flop": 6.044330080306461,
+      "turn": 5.765625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.09375,
+      "flop": 0.09375,
+      "turn": 0.09375
+     },
+     "error": {
+      "shallow": 0.33711704117457275,
+      "flop": 0.234375,
+      "turn": 0.265625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 4.40625,
+      "flop": 4.5,
+      "turn": 4.40625
+     },
+     "error": {
+      "shallow": 2.805944204090258,
+      "flop": 2.532506704090258,
+      "turn": 1.5481317040902578
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -2.125,
+      "flop": -2.125,
+      "turn": -1.859375
+     },
+     "error": {
+      "shallow": 6.355045608088183,
+      "flop": 7.636295608088183,
+      "turn": 2.01545003961714
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 4.03125,
+      "flop": 3.75,
+      "turn": 4.546875
+     },
+     "error": {
+      "shallow": 1.0625,
+      "flop": 0.96875,
+      "turn": 1.0625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.078125,
+      "flop": 1.296875,
+      "turn": 1.296875
+     },
+     "error": {
+      "shallow": 0.5372119791861671,
+      "flop": 0.44346197918616714,
+      "turn": 0.375
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 4.859375,
+      "flop": 4.859375,
+      "turn": 4.859375
+     },
+     "error": {
+      "shallow": 0.890625,
+      "flop": 1.3046875000000002,
+      "turn": 1.5859375000000002
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 7.015625,
+      "flop": 7.015625,
+      "turn": 7.015625
+     },
+     "error": {
+      "shallow": 3.3377179512829986,
+      "flop": 4.423655451282999,
+      "turn": 2.9949308957013043
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 4.359375,
+      "flop": 4.359375,
+      "turn": 4.359375
+     },
+     "error": {
+      "shallow": 2.046875,
+      "flop": 1.8124999999999998,
+      "turn": 2.2734375
+     }
+    }
+   ]
+  },
+  {
+   "name": "lag",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.609375,
+      "flop": 0.609375,
+      "turn": 0.609375
+     },
+     "error": {
+      "shallow": 0.1736795012836279,
+      "flop": 0.21875,
+      "turn": 0.375
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.203125,
+      "flop": 1.203125,
+      "turn": 1.203125
+     },
+     "error": {
+      "shallow": 0.5841500904904463,
+      "flop": 0.453125,
+      "turn": 0.796875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 7.25,
+      "flop": 7.25,
+      "turn": 7.25
+     },
+     "error": {
+      "shallow": 2.9875746700593195,
+      "flop": 3.543895841080034,
+      "turn": 4.953125
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -1.53125,
+      "flop": 0.0,
+      "turn": -1.5
+     },
+     "error": {
+      "shallow": 6.400307795957875,
+      "flop": 4.9765625,
+      "turn": 6.625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.921875,
+      "flop": 0.921875,
+      "turn": 0.921875
+     },
+     "error": {
+      "shallow": 1.4224636045372563,
+      "flop": 1.1724636045372563,
+      "turn": 1.3130886045372563
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.484375,
+      "flop": 0.34375,
+      "turn": 0.34375
+     },
+     "error": {
+      "shallow": 0.45207348400199643,
+      "flop": 0.65625,
+      "turn": 0.609375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 5.984375,
+      "flop": 5.984375,
+      "turn": 5.984375
+     },
+     "error": {
+      "shallow": 2.734375,
+      "flop": 2.859375,
+      "turn": 3.6875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 6.375,
+      "flop": 6.375,
+      "turn": 6.375
+     },
+     "error": {
+      "shallow": null,
+      "flop": null,
+      "turn": null
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -1.1875,
+      "flop": -0.609375,
+      "turn": 1.484375
+     },
+     "error": {
+      "shallow": 1.2537819594310082,
+      "flop": 1.2069069594310082,
+      "turn": 1.0
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.21875,
+      "flop": 0.21875,
+      "turn": 0.21875
+     },
+     "error": {
+      "shallow": 0.96875,
+      "flop": 0.96875,
+      "turn": 1.1015625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 1.390625,
+      "flop": 1.390625,
+      "turn": 1.390625
+     },
+     "error": {
+      "shallow": 1.671875,
+      "flop": 1.578125,
+      "turn": 3.578125
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 14.75,
+      "flop": 14.75,
+      "turn": 14.75
+     },
+     "error": {
+      "shallow": 8.0554775251627,
+      "flop": 8.0554775251627,
+      "turn": 6.430477525162701
+     }
+    }
+   ]
+  },
+  {
+   "name": "calling_station",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 0.63114644981741,
+      "flop": 0.81083394981741,
+      "turn": 0.68583394981741
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -1.640625,
+      "flop": -2.359375,
+      "turn": -1.765625
+     },
+     "error": {
+      "shallow": 2.2234189035327314,
+      "flop": 2.2702939035327314,
+      "turn": 2.6140439035327314
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 1.28125,
+      "turn": -0.65625
+     },
+     "error": {
+      "shallow": 3.552211336599072,
+      "flop": 3.895961336599072,
+      "turn": 4.208461336599072
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -0.453125,
+      "flop": -0.453125,
+      "turn": -0.453125
+     },
+     "error": {
+      "shallow": 0.3861422580295353,
+      "flop": 0.5111422580295353,
+      "turn": 0.6205172580295353
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.390625,
+      "flop": -0.390625,
+      "turn": -0.390625
+     },
+     "error": {
+      "shallow": 0.7391688266755219,
+      "flop": 0.8016688266755219,
+      "turn": 0.7001063266755219
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.875,
+      "flop": 0.875,
+      "turn": 0.875
+     },
+     "error": {
+      "shallow": 1.015625,
+      "flop": 1.046875,
+      "turn": 1.6406249999999998
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 1.625,
+      "flop": -0.609375,
+      "turn": -0.609375
+     },
+     "error": {
+      "shallow": 2.8984374999999996,
+      "flop": 3.3984375000000004,
+      "turn": 3.5703125000000004
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": -0.78125,
+      "turn": -0.359375
+     },
+     "error": {
+      "shallow": 0.7162624184784675,
+      "flop": 1.0546875,
+      "turn": 0.640625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.171875,
+      "flop": -0.171875,
+      "turn": -0.171875
+     },
+     "error": {
+      "shallow": 0.6588544302023618,
+      "flop": 0.5746870930994759,
+      "turn": 0.5668745930994759
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.09375,
+      "flop": 0.109375,
+      "turn": 0.109375
+     },
+     "error": {
+      "shallow": 0.29203496133668216,
+      "flop": 0.171875,
+      "turn": 0.11234746133668222
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 2.484375
+     },
+     "error": {
+      "shallow": 2.8125,
+      "flop": 3.6328125,
+      "turn": 2.9296875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 2.505552271989057,
+      "flop": 1.4118022719890566,
+      "turn": 1.1015625
+     }
+    }
+   ]
+  },
+  {
+   "name": "maniac",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.03125,
+      "flop": -0.203125,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 0.6484375,
+      "flop": 0.8984375,
+      "turn": 0.9375
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -3.6875,
+      "flop": -3.6875,
+      "turn": -3.6875
+     },
+     "error": {
+      "shallow": 5.6875,
+      "flop": 6.78125,
+      "turn": 7.25
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 14.703125,
+      "flop": 8.015625,
+      "turn": 9.6875
+     },
+     "error": {
+      "shallow": 6.4453125,
+      "flop": 7.28125,
+      "turn": 8.84375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 3.984375,
+      "flop": 3.984375,
+      "turn": 3.984375
+     },
+     "error": {
+      "shallow": 18.63179721107334,
+      "flop": 18.25,
+      "turn": 16.8203125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.96875,
+      "flop": 2.375,
+      "turn": 2.375
+     },
+     "error": {
+      "shallow": 0.8551530882372962,
+      "flop": 0.9486905550891063,
+      "turn": 0.5268155550891063
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.046875,
+      "flop": -0.046875,
+      "turn": -0.046875
+     },
+     "error": {
+      "shallow": 1.0078125,
+      "flop": 3.785157417324635,
+      "turn": 3.25
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 3.328125,
+      "flop": 3.328125,
+      "turn": 3.328125
+     },
+     "error": {
+      "shallow": 1.123230186213097,
+      "flop": 1.230973460473488,
+      "turn": 0.7856609604734881
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.1875,
+      "flop": 0.1875,
+      "turn": 0.1875
+     },
+     "error": {
+      "shallow": 1.417466498720926,
+      "flop": 1.9296875,
+      "turn": 1.9296875
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.59375,
+      "flop": -1.59375,
+      "turn": -1.59375
+     },
+     "error": {
+      "shallow": 3.5546875,
+      "flop": 4.9609375,
+      "turn": 6.140625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -1.203125,
+      "flop": -1.203125,
+      "turn": -1.203125
+     },
+     "error": {
+      "shallow": 2.3162851684459858,
+      "flop": 1.3397226684459858,
+      "turn": 0.6368398315540144
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -1.25,
+      "flop": -1.328125,
+      "turn": 0.40625
+     },
+     "error": {
+      "shallow": 1.452533005523171,
+      "flop": 1.9921875,
+      "turn": 2.3984375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.625,
+      "flop": 2.625,
+      "turn": 2.625
+     },
+     "error": {
+      "shallow": 2.249386071489841,
+      "flop": 1.34375,
+      "turn": 0.872248038689433
+     }
+    }
+   ]
+  },
+  {
+   "name": "nit",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.71875,
+      "flop": 0.71875,
+      "turn": 0.71875
+     },
+     "error": {
+      "shallow": 0.2228286935130917,
+      "flop": 0.2228286935130917,
+      "turn": 0.2540786935130917
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0625,
+      "flop": 0.0625,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 0.29191486574232905,
+      "flop": 0.29191486574232905,
+      "turn": 0.26066486574232905
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 1.25,
+      "flop": 1.25,
+      "turn": 1.25
+     },
+     "error": {
+      "shallow": 4.436951142594162,
+      "flop": 3.874451142594162,
+      "turn": 3.140076142594162
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 4.734375,
+      "flop": 4.734375,
+      "turn": 4.734375
+     },
+     "error": {
+      "shallow": 3.1328125,
+      "flop": 3.3203125,
+      "turn": 4.1640625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.3125,
+      "flop": 1.3125,
+      "turn": 1.3125
+     },
+     "error": {
+      "shallow": 0.11371610240837782,
+      "flop": 0.11371610240837782,
+      "turn": 0.11371610240837782
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.3125,
+      "flop": 1.3125,
+      "turn": 1.3125
+     },
+     "error": {
+      "shallow": 0.21875,
+      "flop": 0.21875,
+      "turn": 0.21875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -0.15625,
+      "flop": -0.65625,
+      "turn": -1.59375
+     },
+     "error": {
+      "shallow": 1.2111707255182438,
+      "flop": 1.0947189019728734,
+      "turn": 1.0634689019728734
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 1.125,
+      "flop": 1.125,
+      "turn": 1.125
+     },
+     "error": {
+      "shallow": 1.2135597412885115,
+      "flop": 1.2135597412885115,
+      "turn": 1.46875
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.234375,
+      "flop": 1.640625,
+      "turn": 0.203125
+     },
+     "error": {
+      "shallow": 0.75,
+      "flop": 1.5,
+      "turn": 1.421875
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.6875,
+      "flop": 0.71875,
+      "turn": 0.71875
+     },
+     "error": {
+      "shallow": 0.8125,
+      "flop": 0.890625,
+      "turn": 1.0625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.5,
+      "flop": 2.5,
+      "turn": 2.0
+     },
+     "error": {
+      "shallow": 2.0939596840946724,
+      "flop": 1.8439596840946724,
+      "turn": 2.063677336587182
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.875,
+      "flop": 0.875,
+      "turn": 0.875
+     },
+     "error": {
+      "shallow": 3.1659715987585972,
+      "flop": 3.1034715987585972,
+      "turn": 3.0409715987585972
+     }
+    }
+   ]
+  },
+  {
+   "name": "tag",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.5625,
+      "flop": 1.0,
+      "turn": 1.0
+     },
+     "error": {
+      "shallow": 0.5478865917463149,
+      "flop": 0.5635115917463149,
+      "turn": 0.6015625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.15625,
+      "flop": 1.3125,
+      "turn": 1.25
+     },
+     "error": {
+      "shallow": 1.109375,
+      "flop": 1.3125,
+      "turn": 1.921875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -0.84375,
+      "flop": -2.453125,
+      "turn": -2.453125
+     },
+     "error": {
+      "shallow": 4.933664098670695,
+      "flop": 5.9765625,
+      "turn": 7.105539098670695
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -5.40625,
+      "flop": -7.921875,
+      "turn": -2.0
+     },
+     "error": {
+      "shallow": 9.357048610322776,
+      "flop": 8.497673610322776,
+      "turn": 6.043790011500054
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -2.0625,
+      "flop": -0.78125,
+      "turn": -1.484375
+     },
+     "error": {
+      "shallow": 1.1875,
+      "flop": 0.6980990283474888,
+      "turn": 2.4453125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.953125,
+      "flop": 0.953125,
+      "turn": 0.953125
+     },
+     "error": {
+      "shallow": 0.609375,
+      "flop": 0.7109375,
+      "turn": 0.8359375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 7.71875,
+      "flop": 7.71875,
+      "turn": 7.71875
+     },
+     "error": {
+      "shallow": null,
+      "flop": null,
+      "turn": null
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 3.9375,
+      "flop": 3.9375,
+      "turn": 3.9375
+     },
+     "error": {
+      "shallow": 1.46875,
+      "flop": 1.46875,
+      "turn": 1.515625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.109375,
+      "flop": 0.109375,
+      "turn": 0.109375
+     },
+     "error": {
+      "shallow": 1.1700974111792073,
+      "flop": 1.3893985631631438,
+      "turn": 1.3515625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.703125,
+      "flop": -2.234375,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 2.2665258379267876,
+      "flop": 2.25,
+      "turn": 2.6875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.875,
+      "flop": 2.875,
+      "turn": 2.875
+     },
+     "error": {
+      "shallow": 1.4490862913785447,
+      "flop": 1.0740862913785447,
+      "turn": 1.0115862913785447
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 6.359375,
+      "flop": 6.359375,
+      "turn": 6.359375
+     },
+     "error": {
+      "shallow": 6.015625,
+      "flop": 6.015625,
+      "turn": 6.90625
+     }
+    }
+   ]
+  },
+  {
+   "name": "lag",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -2.328125,
+      "flop": -2.328125,
+      "turn": -1.96875
+     },
+     "error": {
+      "shallow": 3.7421875,
+      "flop": 3.921875,
+      "turn": 6.6015625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.625,
+      "flop": 0.078125,
+      "turn": -0.34375
+     },
+     "error": {
+      "shallow": 0.8757178590829242,
+      "flop": 0.6413428590829242,
+      "turn": 1.0546875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -7.75,
+      "flop": -5.125,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 11.812029565483673,
+      "flop": 7.249529565483673,
+      "turn": 8.0625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -6.484375,
+      "flop": -4.984375,
+      "turn": 0.203125
+     },
+     "error": {
+      "shallow": 7.5784481291871,
+      "flop": 6.7425106291871,
+      "turn": 4.012948758427084
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.828125,
+      "flop": 1.828125,
+      "turn": 1.828125
+     },
+     "error": {
+      "shallow": 1.0014307556642177,
+      "flop": 0.9467432556642177,
+      "turn": 1.0170557556642177
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.078125,
+      "flop": 0.015625,
+      "turn": 0.015625
+     },
+     "error": {
+      "shallow": 0.1631774685782078,
+      "flop": 0.3984375,
+      "turn": 0.3984375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 3.875,
+      "flop": 3.875,
+      "turn": 3.875
+     },
+     "error": {
+      "shallow": null,
+      "flop": null,
+      "turn": null
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": -1.84375,
+      "turn": -4.625
+     },
+     "error": {
+      "shallow": 3.3515625,
+      "flop": 4.3125,
+      "turn": 4.609375
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.5,
+      "flop": 1.5,
+      "turn": 2.21875
+     },
+     "error": {
+      "shallow": 2.3671875,
+      "flop": 4.21875,
+      "turn": 3.2280336748147143
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.28125,
+      "flop": 0.28125,
+      "turn": 0.28125
+     },
+     "error": {
+      "shallow": 0.04680541015857259,
+      "flop": 0.04680541015857259,
+      "turn": 0.15980299603453363
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": -2.046875
+     },
+     "error": {
+      "shallow": 5.4474225432354455,
+      "flop": 5.4474225432354455,
+      "turn": 5.921875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 3.625,
+      "flop": 3.625,
+      "turn": 3.625
+     },
+     "error": {
+      "shallow": 1.175234133229142,
+      "flop": 1.190859133229142,
+      "turn": 1.815859133229142
+     }
+    }
+   ]
+  },
+  {
+   "name": "calling_station",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 1.6045025129132628,
+      "flop": 0.9716900129132628,
+      "turn": 0.84375
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 0.8203125,
+      "flop": 0.8203125,
+      "turn": 1.0
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.5,
+      "flop": 0.5,
+      "turn": 0.5
+     },
+     "error": {
+      "shallow": 0.9030129962950824,
+      "flop": 0.8248879962950824,
+      "turn": 0.90625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 3.4375,
+      "flop": 3.4375,
+      "turn": 3.4375
+     },
+     "error": {
+      "shallow": 2.5576039033335096,
+      "flop": 2.875,
+      "turn": 3.2578125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 0.359375,
+      "flop": 0.359375,
+      "turn": 0.484375
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": -1.6875,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 2.7578125,
+      "flop": 2.9765625,
+      "turn": 3.0859375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.578125,
+      "flop": 0.578125,
+      "turn": 0.578125
+     },
+     "error": {
+      "shallow": 2.664652865524933,
+      "flop": 2.539652865524933,
+      "turn": 1.9537153655249329
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -0.6875,
+      "flop": -0.6875,
+      "turn": -0.9375
+     },
+     "error": {
+      "shallow": 6.79154131183186,
+      "flop": 6.85404131183186,
+      "turn": 1.1665413118318604
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 2.078125,
+      "flop": 2.078125,
+      "turn": 2.078125
+     },
+     "error": {
+      "shallow": 2.8125,
+      "flop": 2.875,
+      "turn": 4.453125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 0.6066390007141629,
+      "flop": 0.5381405103770419,
+      "turn": 0.6015625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.859375,
+      "flop": 0.859375,
+      "turn": 0.859375
+     },
+     "error": {
+      "shallow": 1.1640625,
+      "flop": 1.1640625,
+      "turn": 1.453125
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 3.78125,
+      "flop": 3.78125,
+      "turn": 3.78125
+     },
+     "error": {
+      "shallow": 3.375,
+      "flop": 3.40625,
+      "turn": 2.71875
+     }
+    }
+   ]
+  },
+  {
+   "name": "maniac",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 13.203125,
+      "flop": 13.203125,
+      "turn": 0.984375
+     },
+     "error": {
+      "shallow": 2.469181280643544,
+      "flop": 2.609806280643544,
+      "turn": 5.578125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -8.828125,
+      "flop": -0.09375,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 17.661573335982133,
+      "flop": 15.221698143255324,
+      "turn": 5.9765625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 8.375,
+      "flop": 8.375,
+      "turn": 8.375
+     },
+     "error": {
+      "shallow": 6.65625,
+      "flop": 8.862384299500071,
+      "turn": 12.515625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 11.546875,
+      "flop": 11.546875,
+      "turn": 11.546875
+     },
+     "error": {
+      "shallow": 5.639834792956186,
+      "flop": 10.038272292956187,
+      "turn": 6.6953125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.546875,
+      "flop": -1.09375,
+      "turn": -1.09375
+     },
+     "error": {
+      "shallow": 2.53125,
+      "flop": 3.0,
+      "turn": 3.78125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 3.75,
+      "turn": 3.75
+     },
+     "error": {
+      "shallow": 5.4191798172744505,
+      "flop": 1.2275751838732158,
+      "turn": 2.6066798172744505
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.09375,
+      "flop": 2.34375,
+      "turn": 2.34375
+     },
+     "error": {
+      "shallow": 1.353089184563125,
+      "flop": 1.1875,
+      "turn": 2.15625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.859375,
+      "flop": 0.859375,
+      "turn": 0.859375
+     },
+     "error": {
+      "shallow": 1.8015980168568233,
+      "flop": 1.453125,
+      "turn": 1.0150180760154899
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -1.25,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 1.4527113343488907,
+      "flop": 2.96875,
+      "turn": 2.042780339129058
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -2.34375,
+      "flop": -1.875,
+      "turn": -1.875
+     },
+     "error": {
+      "shallow": 5.588765220835054,
+      "flop": 2.653422496917557,
+      "turn": 2.03125
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 1.25,
+      "flop": 1.25,
+      "turn": 1.25
+     },
+     "error": {
+      "shallow": 1.0438661428794878,
+      "flop": 1.3125,
+      "turn": 1.9375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 1.125,
+      "flop": 1.125,
+      "turn": 1.125
+     },
+     "error": {
+      "shallow": 2.0625,
+      "flop": 2.493337592158179,
+      "turn": 3.0625
+     }
+    }
+   ]
+  },
+  {
+   "name": "nit",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.625,
+      "flop": 0.625,
+      "turn": 0.625
+     },
+     "error": {
+      "shallow": 0.25,
+      "flop": 0.28125,
+      "turn": 0.3125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.671875,
+      "flop": 0.671875,
+      "turn": 0.828125
+     },
+     "error": {
+      "shallow": 0.34375,
+      "flop": 0.375,
+      "turn": 0.453125
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -1.421875,
+      "flop": 1.625,
+      "turn": 1.625
+     },
+     "error": {
+      "shallow": 3.581629217649514,
+      "flop": 3.375496085724329,
+      "turn": 4.0078125
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.875,
+      "flop": 0.875,
+      "turn": 0.875
+     },
+     "error": {
+      "shallow": 2.280990149932316,
+      "flop": 2.030990149932316,
+      "turn": 1.9488528747627478
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 3.53125,
+      "flop": 3.53125,
+      "turn": 3.515625
+     },
+     "error": {
+      "shallow": 1.1830126808892851,
+      "flop": 1.6673876808892851,
+      "turn": 1.6875
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.078125,
+      "flop": 0.078125,
+      "turn": 0.109375
+     },
+     "error": {
+      "shallow": 0.4289875243906879,
+      "flop": 0.4758625243906879,
+      "turn": 0.6875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.078125,
+      "flop": 1.359375,
+      "turn": 1.359375
+     },
+     "error": {
+      "shallow": 1.5024121673166269,
+      "flop": 1.7367871673166269,
+      "turn": 1.9008496673166264
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.515625,
+      "flop": 2.515625,
+      "turn": 1.578125
+     },
+     "error": {
+      "shallow": 3.1596736077612286,
+      "flop": 3.0034236077612286,
+      "turn": 3.0034236077612286
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.9375,
+      "flop": 0.9375,
+      "turn": 0.9375
+     },
+     "error": {
+      "shallow": 0.0709482423083263,
+      "flop": 0.0709482423083263,
+      "turn": 0.0709482423083263
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.84375,
+      "flop": 1.84375,
+      "turn": 1.84375
+     },
+     "error": {
+      "shallow": 0.53125,
+      "flop": 0.53125,
+      "turn": 0.578125
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 1.015625,
+      "flop": 1.015625,
+      "turn": 1.015625
+     },
+     "error": {
+      "shallow": 1.9277687021959506,
+      "flop": 2.1152687021959506,
+      "turn": 1.8496437021959506
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.375,
+      "flop": 2.375,
+      "turn": 2.375
+     },
+     "error": {
+      "shallow": 1.5073710816361183,
+      "flop": 0.7989004493697234,
+      "turn": 1.1973379493697234
+     }
+    }
+   ]
+  },
+  {
+   "name": "tag",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 5.125,
+      "flop": 4.9375,
+      "turn": 4.9375
+     },
+     "error": {
+      "shallow": 2.7875359621176594,
+      "flop": 2.2172234621176594,
+      "turn": 1.4980854845873441
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.5625,
+      "flop": 0.5625,
+      "turn": 0.5625
+     },
+     "error": {
+      "shallow": 0.53125,
+      "flop": 0.5625,
+      "turn": 0.578125
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 3.328125
+     },
+     "error": {
+      "shallow": 16.94928627937083,
+      "flop": 6.734200078972865,
+      "turn": 3.886651220629169
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.84375,
+      "flop": 2.84375,
+      "turn": 2.84375
+     },
+     "error": {
+      "shallow": 3.65625,
+      "flop": 3.6484375,
+      "turn": 3.7265625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.03125,
+      "flop": 0.15625,
+      "turn": 0.421875
+     },
+     "error": {
+      "shallow": 0.4921875,
+      "flop": 0.5546875,
+      "turn": 0.5390625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.015625,
+      "flop": 0.46875,
+      "turn": 0.375
+     },
+     "error": {
+      "shallow": 0.28035712499467036,
+      "flop": 0.3515625,
+      "turn": 0.4140625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 7.078125,
+      "flop": 7.453125,
+      "turn": 7.453125
+     },
+     "error": {
+      "shallow": 4.567614080765454,
+      "flop": 5.317614080765454,
+      "turn": 2.8332390807654537
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": -0.34375
+     },
+     "error": {
+      "shallow": 1.0552982504831299,
+      "flop": 1.6021732504831299,
+      "turn": 1.1568607504831299
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 2.109375,
+      "flop": 2.109375,
+      "turn": 2.109375
+     },
+     "error": {
+      "shallow": 3.0238791830963327,
+      "flop": 3.5941916830963327,
+      "turn": 1.546875
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 3.3125,
+      "flop": 3.3125,
+      "turn": 3.3125
+     },
+     "error": {
+      "shallow": 0.5426322244284961,
+      "flop": 0.4645072244284961,
+      "turn": 0.5191947244284961
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 6.75,
+      "flop": 6.5,
+      "turn": 6.5
+     },
+     "error": {
+      "shallow": 3.1039913734271183,
+      "flop": 3.2289913734271183,
+      "turn": 4.0625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -0.78125,
+      "flop": -0.09375,
+      "turn": -1.0625
+     },
+     "error": {
+      "shallow": 1.3035567318389334,
+      "flop": 1.1062481394074586,
+      "turn": 1.59375
+     }
+    }
+   ]
+  },
+  {
+   "name": "lag",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.453125,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 1.703125,
+      "flop": 1.6953125,
+      "turn": 1.5625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -2.1875,
+      "flop": -2.1875,
+      "turn": -2.1875
+     },
+     "error": {
+      "shallow": 2.297856542901151,
+      "flop": 2.297856542901151,
+      "turn": 2.297856542901151
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 6.34375,
+      "flop": 6.34375,
+      "turn": 6.34375
+     },
+     "error": {
+      "shallow": 2.796253075694146,
+      "flop": 4.983753075694146,
+      "turn": 6.233753075694146
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 9.84375,
+      "flop": 9.84375,
+      "turn": 9.84375
+     },
+     "error": {
+      "shallow": 6.25,
+      "flop": 10.03125,
+      "turn": 11.15625
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.875,
+      "flop": 0.875,
+      "turn": 0.875
+     },
+     "error": {
+      "shallow": 1.1606076307311823,
+      "flop": 0.9585931283377138,
+      "turn": 0.9585931283377138
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -0.140625,
+      "flop": -0.140625,
+      "turn": 0.046875
+     },
+     "error": {
+      "shallow": 0.6650191920926712,
+      "flop": 0.43064419209267124,
+      "turn": 0.21189419209267119
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 1.34375,
+      "flop": 1.34375,
+      "turn": 1.34375
+     },
+     "error": {
+      "shallow": null,
+      "flop": null,
+      "turn": null
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 9.03125,
+      "flop": 9.03125,
+      "turn": 9.03125
+     },
+     "error": {
+      "shallow": null,
+      "flop": null,
+      "turn": null
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -1.40625,
+      "flop": -1.40625,
+      "turn": -1.40625
+     },
+     "error": {
+      "shallow": 2.2754639830794408,
+      "flop": 2.3926514830794408,
+      "turn": 2.9453125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": -1.96875,
+      "flop": -1.96875,
+      "turn": -1.96875
+     },
+     "error": {
+      "shallow": 2.46875,
+      "flop": 2.9843749999999996,
+      "turn": 4.296875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -1.21875,
+      "flop": -1.78125,
+      "turn": -1.78125
+     },
+     "error": {
+      "shallow": 2.90625,
+      "flop": 3.46875,
+      "turn": 4.640625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 3.140625,
+      "flop": 3.140625,
+      "turn": 3.140625
+     },
+     "error": {
+      "shallow": 2.65625,
+      "flop": 2.75,
+      "turn": 2.546875
+     }
+    }
+   ]
+  },
+  {
+   "name": "calling_station",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 3.40625,
+      "flop": 3.40625,
+      "turn": 3.40625
+     },
+     "error": {
+      "shallow": 1.34375,
+      "flop": 1.46875,
+      "turn": 1.421875
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 0.265625,
+      "flop": 0.265625,
+      "turn": 0.640625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.46875,
+      "flop": 0.46875,
+      "turn": 0.46875
+     },
+     "error": {
+      "shallow": 0.759984055655688,
+      "flop": 0.759984055655688,
+      "turn": 0.18185905565568805
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 2.65625
+     },
+     "error": {
+      "shallow": 2.693647840397073,
+      "flop": 2.529585340397073,
+      "turn": 1.5686478403970734
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 0.5980053155970655,
+      "flop": 0.6761303155970655,
+      "turn": 0.7542553155970655
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 4.359375,
+      "flop": 4.359375,
+      "turn": 4.359375
+     },
+     "error": {
+      "shallow": 3.4296875,
+      "flop": 3.4296875,
+      "turn": 4.6171875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 1.28125,
+      "flop": 1.28125,
+      "turn": 1.28125
+     },
+     "error": {
+      "shallow": 0.5546875,
+      "flop": 0.65625,
+      "turn": 0.7566373777114281
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": null,
+      "flop": null,
+      "turn": null
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 6.671875,
+      "flop": 6.671875,
+      "turn": 6.671875
+     },
+     "error": {
+      "shallow": 0.8200745009612314,
+      "flop": 0.7731995009612314,
+      "turn": 0.6481995009612316
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 1.9035635212522557,
+      "flop": 1.2541821867457057,
+      "turn": 0.9973135212522558
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.984375,
+      "flop": 2.984375,
+      "turn": 2.984375
+     },
+     "error": {
+      "shallow": 0.8941036432144394,
+      "flop": 1.0262807639681384,
+      "turn": 0.890625
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": -0.65625,
+      "flop": 0.09375,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 0.8125,
+      "flop": 0.8125,
+      "turn": 0.9223174344276504
+     }
+    }
+   ]
+  },
+  {
+   "name": "maniac",
+   "spots": [
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 19.578125,
+      "flop": 19.578125,
+      "turn": 8.640625
+     },
+     "error": {
+      "shallow": 6.640625,
+      "flop": 6.78125,
+      "turn": 11.328125
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 23.453125,
+      "flop": 23.453125,
+      "turn": 5.546875
+     },
+     "error": {
+      "shallow": 9.8125,
+      "flop": 8.40625,
+      "turn": 7.8125
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 4.4375,
+      "flop": 4.4375,
+      "turn": -1.28125
+     },
+     "error": {
+      "shallow": 7.375,
+      "flop": 9.203125,
+      "turn": 10.671875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      200,
+      200
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": -2.1875
+     },
+     "error": {
+      "shallow": 14.640625,
+      "flop": 20.46875,
+      "turn": 22.9296875
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 1.1953812884936985,
+      "flop": 0.6916431716621907,
+      "turn": 0.5666431716621907
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 1.25,
+      "flop": 0.875,
+      "turn": 0.09375
+     },
+     "error": {
+      "shallow": 1.1766786651813663,
+      "flop": 1.46875,
+      "turn": 1.09375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 2.75,
+      "flop": 2.75,
+      "turn": 2.75
+     },
+     "error": {
+      "shallow": null,
+      "flop": null,
+      "turn": null
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      40,
+      360
+     ],
+     "labels": [
+      "check_call",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 5.3125,
+      "flop": 5.3125,
+      "turn": 5.3125
+     },
+     "error": {
+      "shallow": null,
+      "flop": null,
+      "turn": null
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.125,
+      "turn": 1.875
+     },
+     "error": {
+      "shallow": 1.6559049307240559,
+      "flop": 2.355055826531289,
+      "turn": 1.0824441734687111
+     }
+    },
+    {
+     "facing_bet": false,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in"
+     ],
+     "gain": {
+      "shallow": 0.0,
+      "flop": 0.0,
+      "turn": 0.0
+     },
+     "error": {
+      "shallow": 0.9375,
+      "flop": 1.4375,
+      "turn": 1.4375
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.953125,
+      "flop": 0.484375,
+      "turn": -3.265625
+     },
+     "error": {
+      "shallow": 0.7090970424575495,
+      "flop": 1.386035165260269,
+      "turn": 0.6875
+     }
+    },
+    {
+     "facing_bet": true,
+     "starting_stacks": [
+      360,
+      40
+     ],
+     "labels": [
+      "check_call",
+      "half",
+      "pot",
+      "all_in",
+      "fold"
+     ],
+     "gain": {
+      "shallow": 0.75,
+      "flop": 0.875,
+      "turn": 0.875
+     },
+     "error": {
+      "shallow": 1.1875,
+      "flop": 1.5625,
+      "turn": 1.2724058957732511
+     }
+    }
+   ]
+  }
+ ]
+}

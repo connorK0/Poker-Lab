@@ -43,6 +43,7 @@ HOLDEM_RESPONSE_DRIFT = "experiments/results/phase3/holdem_response_drift/report
 HOLDEM_RESPONSE_EVALUATION = "experiments/results/phase3/holdem_response_evaluation/report.json"
 HOLDEM_PRIOR_AVERAGING = "experiments/results/phase3/holdem_prior_averaging/report.json"
 HOLDEM_VALUE_AUDIT = "experiments/results/phase3/holdem_value_audit/report.json"
+HOLDEM_CONTINUATION = "experiments/results/phase3/holdem_continuation/report.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3719,6 +3720,98 @@ def holdem_value_audit(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_continuation(result: dict[str, Any]) -> dict[str, Any]:
+    situations = [
+        ("all", "All flop spots"),
+        ("free_check", "Checking was free"),
+        ("facing_bet", "Facing a bet"),
+    ]
+    scorers = [
+        ("shallow", "Shallow estimate"),
+        ("flop", "Flop correction"),
+        ("turn", "Flop and turn correction"),
+    ]
+    gaps = [
+        ("flop_minus_shallow", "Flop minus shallow"),
+        ("turn_minus_shallow", "Flop and turn minus shallow"),
+        ("turn_minus_flop", "Flop and turn minus flop"),
+    ]
+
+    def triple(i: dict[str, float]) -> list[float]:
+        return [i["estimate"], i["lower"], i["upper"]]
+
+    views = {}
+    for name, _ in situations:
+        s = result["summary"][name]
+        gain = dots_chart(
+            "Held-out gain of the chosen action",
+            [label for _, label in scorers],
+            axis("Gain over checking or calling (bb)", fmt="signed"),
+            [dot_series("Mean and 95% interval", "c1", [triple(s["gain"][k]) for k, _ in scorers])],
+            refs=[ref(0, "Check or call", axis_name="x")],
+            subtitle=f"{s['spots']} flop spots, intervals across opponents.",
+        )
+        gain_gaps = dots_chart(
+            "Paired change in chosen-action gain",
+            [label for _, label in gaps],
+            axis("Difference (bb)", fmt="signed"),
+            [
+                dot_series(
+                    "Mean and 95% interval", "c4", [triple(s["gain_gaps"][k]) for k, _ in gaps]
+                )
+            ],
+            refs=[ref(0, "No change", axis_name="x")],
+            subtitle="Positive means the first scorer chose better actions.",
+        )
+        error_gaps = dots_chart(
+            "Paired change in sizing error",
+            [label for _, label in gaps],
+            axis("Difference in mean absolute error (bb)", fmt="signed"),
+            [
+                dot_series(
+                    "Mean and 95% interval", "c2", [triple(s["error_gaps"][k]) for k, _ in gaps]
+                )
+            ],
+            refs=[ref(0, "No change", axis_name="x")],
+            subtitle=f"Half-pot and pot-size raises at {s['sizing_spots']} spots. "
+            "Negative means the first scorer was more accurate.",
+        )
+        views[name] = view(gain, gain_gaps, error_gaps)
+    checks = ", ".join(
+        f"{p} {'held' if passed else 'failed'}" for p, passed in result["predictions"].items()
+    )
+    primary = result["summary"]["all"]
+    g = primary["gain_gaps"]["flop_minus_shallow"]
+    e = primary["error_gaps"]["flop_minus_shallow"]
+    paired = [*primary["gain_gaps"].values(), *primary["error_gaps"].values()]
+    clear = sum(i["lower"] > 0 or i["upper"] < 0 for i in paired)
+    kept = {
+        "shallow": "the shallow estimate",
+        "flop": "the flop correction",
+        "turn": "the flop and turn correction",
+    }[result["selected"]]
+    return section(
+        "holdem-continuation",
+        "Playing more of the betting before scoring a flop action",
+        "Correct the shallow action value with paired rollouts that play out the flop, or the "
+        "flop and turn, before checking down. Score each choice on held-out natural play.",
+        sources=[HOLDEM_CONTINUATION],
+        controls=[control("situation", "Flop situation", situations)],
+        views=views,
+        takeaways=[
+            f"The flop correction changed the chosen action's gain by {g['estimate']:+.2f} bb "
+            f"(95% interval {g['lower']:+.2f} to {g['upper']:+.2f}) and its sizing error by "
+            f"{e['estimate']:+.2f} bb ({e['lower']:+.2f} to {e['upper']:+.2f}).",
+            f"{clear} of {len(paired)} paired intervals across all spots exclude zero. "
+            f"The registered rule kept {kept}.",
+            f"{checks}, each by its point estimate.",
+        ],
+        method="Thirty-two conditional draws per spot share decks and seeds across actions and "
+        "continuations. Choose on half the draws and score on the other half, then swap. "
+        "Average within each of 15 opponents before forming t intervals.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3739,6 +3832,7 @@ def build(load) -> dict[str, Any]:
     he = load(HOLDEM_RESPONSE_EVALUATION)
     hm = load(HOLDEM_PRIOR_AVERAGING)
     hv = load(HOLDEM_VALUE_AUDIT)
+    hc = load(HOLDEM_CONTINUATION)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3767,6 +3861,7 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_RESPONSE_EVALUATION, he),
             provenance(HOLDEM_PRIOR_AVERAGING, hm),
             provenance(HOLDEM_VALUE_AUDIT, hv),
+            provenance(HOLDEM_CONTINUATION, hc),
         ],
         "sections": [
             charts(r),
@@ -3809,6 +3904,7 @@ def build(load) -> dict[str, Any]:
             holdem_response_evaluation(he),
             holdem_prior_averaging(hm),
             holdem_value_audit(hv),
+            holdem_continuation(hc),
         ],
     }
 
