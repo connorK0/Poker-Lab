@@ -90,6 +90,7 @@ class Replay(Agent):
         forced=None,
         checkdown=False,
         respond=False,
+        play_through=Street.RIVER,
     ):
         self.prior = iter(prior)
         self.policy = policy
@@ -97,6 +98,7 @@ class Replay(Agent):
         self.forced = forced
         self.checkdown = checkdown
         self.respond = respond
+        self.play_through = play_through
         self.used_pivot = False
 
     def act(self, view, rng):
@@ -124,6 +126,8 @@ class Replay(Agent):
                 self.respond = False
                 if self.policy.act(view, rng).kind is DecisionKind.FOLD:
                     return Decision.fold()
+            return REFERENCE
+        if view.public.street.board_size > self.play_through.board_size:
             return REFERENCE
         return self.policy.act(view, rng)
 
@@ -178,7 +182,8 @@ def sampled_deck(spot, combo, rng):
     return (*fixed, *tail)
 
 
-def rollout(spot, action, deck, seed, truth, *, checkdown):
+def rollout(spot, action, deck, seed, truth, *, checkdown=False, play_through=Street.RIVER):
+    """Play real betting through a specified street, then check or call to the river."""
     prefix = [a for a in spot.public.actions if a.action_type.is_decision]
     hero = Replay(
         tuple(a for a in prefix if a.seat == HERO),
@@ -186,12 +191,14 @@ def rollout(spot, action, deck, seed, truth, *, checkdown):
         pivot=spot,
         forced=action,
         checkdown=checkdown,
+        play_through=play_through,
     )
     villain = Replay(
         tuple(a for a in prefix if a.seat == VILLAIN),
         opponent(truth),
         checkdown=checkdown,
         respond=action.kind is DecisionKind.BET_RAISE,
+        play_through=play_through,
     )
     starting_stacks = {seat.seat: seat.starting_stack for seat in spot.public.seats}
     hand = table(

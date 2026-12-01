@@ -11,6 +11,7 @@ from experiments.holdem_value_audit import (
     TABLE,
     VILLAIN,
     Capture,
+    Replay,
     exact_range,
     opponent,
     rollout,
@@ -18,6 +19,7 @@ from experiments.holdem_value_audit import (
     table,
 )
 from poker_lab.bots import Archetype, mean_params
+from poker_lab.engine.agent import Decision
 from poker_lab.exploit.lbr.equity import EquityCache, blocked_mask, cards_to_ids, combo_index
 from poker_lab.exploit.lbr.models import ParametricBotModel
 from poker_lab.schema import FULL_DECK, Street, seat_order_from_button
@@ -64,3 +66,15 @@ def test_river_checkdown_replays_known_board_and_matches_direct_payoff(river_spo
     sunk = sum(a.amount for a in spot.public.actions if a.seat == HERO)
     expected = (share * (spot.public.pot + call) - sunk - call) / TABLE.big_blind
     assert rollout(spot, REFERENCE, deck, 98, model, checkdown=True) == pytest.approx(expected)
+
+
+def test_replay_stops_betting_after_the_requested_street(river_spot):
+    spot, _, _ = river_spot
+    raise_to = Decision.bet_raise(spot.legal.min_raise_to)
+
+    class Raise:
+        def act(self, _view, _rng):
+            return raise_to
+
+    assert Replay((), Raise(), play_through=Street.TURN).act(spot, None) == REFERENCE
+    assert Replay((), Raise(), play_through=Street.RIVER).act(spot, None) == raise_to
