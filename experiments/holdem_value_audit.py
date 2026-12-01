@@ -182,7 +182,7 @@ def sampled_deck(spot, combo, rng):
     return (*fixed, *tail)
 
 
-def rollout(spot, action, deck, seed, truth, *, checkdown=False, play_through=Street.RIVER):
+def replay_hand(spot, action, deck, seed, truth, *, checkdown=False, play_through=Street.RIVER):
     """Play real betting through a specified street, then check or call to the river."""
     prefix = [a for a in spot.public.actions if a.action_type.is_decision]
     hero = Replay(
@@ -206,6 +206,14 @@ def rollout(spot, action, deck, seed, truth, *, checkdown=False, play_through=St
     ).play_hand(deck)
     if not hero.used_pivot:
         raise ValueError("replay ended before the selected decision")
+    return hand
+
+
+def rollout(spot, action, deck, seed, truth, *, checkdown=False, play_through=Street.RIVER):
+    """The hero's net result in big blinds on one replayed continuation."""
+    hand = replay_hand(
+        spot, action, deck, seed, truth, checkdown=checkdown, play_through=play_through
+    )
     return hand.net_results()[HERO] / TABLE.big_blind
 
 
