@@ -14,6 +14,7 @@ It is kept as plain JSON. ``state()`` includes it only while the read is switche
 from __future__ import annotations
 
 import dataclasses
+import json
 import secrets
 import sys
 import threading
@@ -25,15 +26,19 @@ from typing import Any
 from poker_lab.advisor import AdvisorAgent
 from poker_lab.engine import SeatedPlayer, TableSimulator
 from poker_lab.engine.agent import Decision, DecisionKind, IllegalActionError
+from poker_lab.games import min_raise
 from poker_lab.play import holdem, pushfold
 from poker_lab.play.allin_ev import AllInResult, all_in_result
 from poker_lab.play.channel import DecisionChannel, HumanAgent, SessionClosed, StaleDecision
+from poker_lab.play.coach import MIN_RAISE_MODEL_RANGES, MODEL_RANGES, encode_min_raise_ranges
 from poker_lab.play.data import DataDir
 from poker_lab.play.exploit_slot import DEFAULT, ENGINES
 from poker_lab.play.present import bb, describe_hand, describe_view
 from poker_lab.schema import HandHistory, SeatView, redact_hole_cards
+from poker_lab.strategy.base import StrategyAgent
+from poker_lab.strategy.min_raise import MinRaiseStrategy, min_raise_menu, min_raise_spot
 
-MODES = ("pushfold", "holdem")
+MODES = ("pushfold", "minraise", "holdem")
 OPPONENTS = ("bots", "advisor", "model")
 ACTIONS = ("fold", "check", "call", "raise", "allin")
 YOU = 0  # your seat
@@ -70,10 +75,13 @@ class Settings:
                 raise ValueError(f"{name} must be an integer in [{lo}, {hi}]")
             return v
 
-        stack = integer("stack_bb", 10, pushfold.MIN_STACK, pushfold.MAX_STACK)
-        players = integer("players", 6, 2, 6)
+        limits = min_raise if mode == "minraise" else pushfold
+        stack = integer("stack_bb", 10, limits.MIN_STACK, limits.MAX_STACK)
+        players = integer("players", 2 if mode == "minraise" else 6, 2, 6)
         if players not in (2, 6):
             raise ValueError("players must be 2 or 6")
+        if mode == "minraise" and players != 2:
+            raise ValueError("restricted preflop requires two players")
         opponents = obj.get("opponents", "bots")
         if opponents not in OPPONENTS:
             raise ValueError(f"opponents must be one of {OPPONENTS}")
@@ -135,6 +143,14 @@ def push_fold_only(view: SeatView, decision: Decision) -> None:
         ok = decision.kind in (DecisionKind.FOLD, DecisionKind.CHECK_CALL)
     if not ok:
         raise IllegalActionError("push/fold: push or fold, and call or fold facing a push")
+
+
+def min_raise_only(view: SeatView, decision: Decision) -> None:
+    legal = view.legal
+    assert legal is not None
+    _, history = min_raise_spot(view.public, view.seat)
+    if decision not in min_raise_menu(history, legal).values():
+        raise IllegalActionError("choose fold, min-raise, all-in, or call as shown")
 
 
 class Conflict(RuntimeError):
@@ -234,6 +250,24 @@ class Session:
             ]
             stack = s.stack_bb * pushfold.BIG_BLIND
             meta = {"mode": "pushfold", "stack_bb": str(s.stack_bb)}
+        elif self.mode == "minraise":
+            self._progress("Solving the restricted preflop equilibrium")
+            solution = min_raise.min_raise_equilibrium(s.stack_bb)
+            ranges = min_raise.MinRaiseRanges.from_policy(solution.policy)
+            self._progress("Equilibrium ready")
+            opponent = StrategyAgent(MinRaiseStrategy())
+            self.agents = [opponent]
+            table = pushfold.table()
+            players = [
+                SeatedPlayer(YOU, pushfold.HUMAN_ID, human),
+                SeatedPlayer(1, pushfold.MODEL_ID, opponent),
+            ]
+            stack = s.stack_bb * pushfold.BIG_BLIND
+            meta = {
+                "mode": "minraise",
+                "stack_bb": str(s.stack_bb),
+                MIN_RAISE_MODEL_RANGES: encode_min_raise_ranges(ranges),
+            }
         else:
             self._progress("Preparing the archetype classifier (the first time: a bot league)")
             rows = holdem.training_rows(self.classifier, self.data.cache)
@@ -286,6 +320,8 @@ class Session:
         self._update_read()
 
     def _update_read(self) -> None:
+        if self.mode == "minraise":
+            return
         if self.mode == "pushfold":
             read = self.model.read()
         else:
@@ -357,7 +393,17 @@ class Session:
                         return
                     self._deal = False
                     self.status = "playing"
+                # The agent refits in its completion callback. Capture the strategy before play.
+                ranges = None
+                if self.mode == "pushfold":
+                    ranges = self.model.strategy.ranges(self.settings.stack_bb)
                 hand = self.sim.play_hand()
+                if ranges is not None:
+                    hand = dataclasses.replace(
+                        hand,
+                        metadata=hand.metadata
+                        | {MODEL_RANGES: json.dumps([row.tolist() for row in ranges])},
+                    )
                 self._record(hand)
                 if self.match_winner is not None:
                     # A simultaneous manual end already owns reporting and will join this thread.
@@ -383,7 +429,7 @@ class Session:
         if isinstance(obj, dict) and type(obj.get("token")) is int and obj["token"] != pending[0]:
             raise StaleDecision("that decision is no longer pending")  # before judging the move
         token, decision = parse_decision(obj, pending[1])
-        check = push_fold_only if self.mode == "pushfold" else None
+        check = {"pushfold": push_fold_only, "minraise": min_raise_only}.get(self.mode)
         self.channel.submit(token, decision, check)
 
     def next_hand(self) -> None:
@@ -396,7 +442,7 @@ class Session:
 
     def set_read(self, on: bool) -> None:
         with self.lock:
-            self.read_on = on
+            self.read_on = on and self.mode != "minraise"
 
     def delete_hand(self, hand_id: str) -> None:
         with self._end_lock, self.lock:
@@ -414,7 +460,7 @@ class Session:
             result = all_in_result(mine, YOU)
             if self.mode == "pushfold":
                 self.model.discard_hand(hand_id, index)
-            else:
+            elif self.mode == "holdem":
                 self.model.store.discard(hand)
                 for agent in self.agents:
                     if isinstance(agent, AdvisorAgent):
@@ -602,6 +648,8 @@ class Session:
                     notes.append(
                         "The advisor's exploit slot uses a heuristic or unadjusted pot odds."
                     )
+            if self.mode == "minraise":
+                notes.append("The fixed equilibrium plays heads-up fold-or-all-in preflop lines.")
             if self.skipped_lines:
                 notes.append(
                     f"{self.skipped_lines} unreadable line(s) in earlier sessions' hand files "

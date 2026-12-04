@@ -51,6 +51,40 @@ legend { font-weight: 600; margin-bottom: 4px; }
 .opts label, form > label { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .switch { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .switch input { width: 18px; height: 18px; }
+
+.analysis-panel summary { cursor: pointer; font-weight: 600; }
+.analysis-scroll { max-width: 100%; overflow-x: auto; margin-block: 8px; }
+.analysis-table { min-width: max-content; }
+.analysis-table th, .analysis-table td { padding: 6px 10px; text-align: left; }
+.analysis-table tbody th { font-weight: 500; }
+.analysis-field { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.coach-grid { border-collapse: separate; border-spacing: 2px; font-size: 12px; text-align: center; }
+.coach-grid td { min-width: 44px; padding: 4px; background: rgba(var(--heat), var(--cell-intensity, 0.04)); }
+.coach-grid strong { display: block; }
+.coach-breakdowns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+
+.review-filters, .review-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.review-filters label { display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 4px; min-width: 0; max-width: 100%; }
+.review-seats { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; }
+.review-seats li { display: grid; gap: 4px; background: var(--bg); padding: 8px; border-radius: 6px; }
+#review-replay { border-block: 1px solid var(--line); margin-block: 12px; padding-block: 8px; }
+#review-replay .cards { min-height: 0; }
+
+#dashboard-chart { display: block; width: 100%; height: 220px; }
+.dashboard-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0; list-style: none; }
+.dashboard-legend li::before { content: ""; display: inline-block; width: 20px; border-top: 2px solid var(--accent); vertical-align: middle; margin-right: 6px; }
+.dashboard-legend li + li::before { border-top: 2px dashed var(--focus); }
+.river-form { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+.river-form p { margin: 0; }
+.river-form input, .river-form textarea { max-width: 100%; }
+.river-form input:not([type]), .river-form textarea { font: inherit; color: inherit;
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; background: var(--bg); }
+.river-ranges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.river-ranges label { display: grid; gap: 4px; min-width: 0; }
+.river-ranges textarea { resize: vertical; }
+.river-form input[type=number] { width: 9ch; }
+
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 [hidden] { display: none !important; }
 

@@ -62,7 +62,18 @@ function setStatus(text, error) {
 // ---------------------------------------------------------------- setup
 function mode() { return document.querySelector("input[name=mode]:checked").value; }
 function syncSetup() {
-  for (const el of document.querySelectorAll(".opts")) el.hidden = el.dataset.for !== mode();
+  const game = mode();
+  for (const el of document.querySelectorAll(".opts")) el.hidden = !el.dataset.for.split(" ").includes(game);
+  const stack = $("stack");
+  stack.disabled = game === "holdem";
+  const limits = game === "minraise" ? options?.min_raise_stack : options?.stack;
+  if (limits && (Number(stack.min) !== limits[0] || Number(stack.max) !== limits[1])) {
+    stack.min = limits[0]; stack.max = limits[1];
+    if (stack.valueAsNumber < limits[0] || stack.valueAsNumber > limits[1]) {
+      stack.value = Math.min(limits[1], Math.max(limits[0], stack.valueAsNumber));
+    }
+  }
+  $("fresh-row").hidden = game === "minraise";
   const matchSupported = Boolean(options?.heads_up_match);
   $("match-option").hidden = $("match-option").disabled = !matchSupported;
   const headsUp = $("players").value !== "6";
@@ -78,8 +89,8 @@ function syncSetup() {
 }
 async function start(ev) {
   if (ev) ev.preventDefault();
-  const s = { mode: mode(), fresh: $("fresh").checked };
-  if (s.mode === "pushfold") s.stack_bb = parseInt($("stack").value, 10);
+  const s = { mode: mode(), fresh: !$("fresh-row").hidden && $("fresh").checked };
+  if (s.mode !== "holdem") s.stack_bb = parseInt($("stack").value, 10);
   else {
     const table = $("players").value;
     s.players = table === "match" ? 2 : Number(table);
@@ -185,7 +196,7 @@ function render(s) {
   $("results").hidden = !sess || !s.results || (s.results.hands === 0 && !s.match);
   $("report").hidden = !s.report || showSetup;
   $("rematch-btn").hidden = !wonMatch;
-  $("read-toggle").disabled = !sess || ended;
+  $("read-toggle").disabled = !sess || ended || sess.mode === "minraise";
   $("read-toggle").checked = !!(sess && sess.read_on);
   $("end-btn").disabled = !sess || ended;
   $("read").hidden = !s.read || ended;
@@ -279,8 +290,8 @@ function renderTable(s) {
   if (t) tableSnapshot = { session: sess.id, turn: t };
   else if (over || tableSnapshot?.session !== sess.id || sess.status !== "playing") tableSnapshot = null;
   const src = t || over || tableSnapshot?.turn;
-  const gameName = sess.mode === "pushfold" ? "Push / fold" : "No-limit hold’em";
-  const players = sess.mode === "pushfold" ? 2 : sess.settings.players;
+  const gameName = { pushfold: "Push / fold", minraise: "Restricted preflop", holdem: "No-limit hold’em" }[sess.mode];
+  const players = sess.mode === "holdem" ? sess.settings.players : 2;
   $("table-h").textContent = gameName;
   const handNumber = over ? src.number : (s.next_hand_number ?? ((s.results?.hands || 0) + 1));
   $("table-meta").textContent = (s.match ? "Heads-up match" : players === 2 ? "Heads-up" : "6-max") + " · Hand " + handNumber;
@@ -353,7 +364,10 @@ function renderControls(t, gameMode) {
     if (b.action === "fold") { label = "Fold"; key = "F"; }
     else if (b.action === "check") { label = "Check"; key = "C"; }
     else if (b.action === "call") { label = `Call ${bbOf(b.amount, big)} bb`; key = "C"; }
-    else if (b.action === "allin") { label = b.label === "Push" ? `Push ${bbOf(L.max_raise_to, big)} bb` : `All-in ${bbOf(L.max_raise_to, big)} bb`; key = gameMode === "pushfold" ? "P" : "A"; }
+    else if (b.action === "allin") { label = `${b.label || "All-in"} ${bbOf(L.max_raise_to, big)} bb`; key = gameMode === "pushfold" ? "P" : "A"; }
+    else if (b.action === "raise" && b.amount != null) {
+      label = `${b.label} to ${bbOf(b.amount, big)} bb`; key = "R"; act = () => send("raise", b.amount);
+    }
     else { label = b.label || "Raise"; key = "R"; act = () => { $("raise-box").hidden = false; $("raise-amount").focus(); $("raise-amount").select(); }; }
     // Number keys first (1 push or all-in, 2 fold); the letter keys still work.
     const shown = NUMBER_KEY[b.action] || key;
@@ -362,7 +376,7 @@ function renderControls(t, gameMode) {
   $("actions").replaceChildren(...btns);
   const box = $("raise-box");
   box.hidden = true;
-  if (L.can_raise && gameMode !== "pushfold") {
+  if (L.can_raise && gameMode === "holdem") {
     const inp = $("raise-amount");
     inp.min = bbOf(L.min_raise_to, big); inp.max = bbOf(L.max_raise_to, big);
     inp.step = big === 2 ? 0.5 : 0.01;
@@ -427,7 +441,8 @@ function renderHistory(log, sess, hands) {
 
 function sessionLabel(id) {
   const [mode, date, time] = id.split("-");
-  return `${mode === "nl" ? "Hold’em" : "Push/fold"} · ${date.slice(4, 6)}/${date.slice(6)}/${date.slice(0, 4)} ${time.slice(0, 2)}:${time.slice(2, 4)}:${time.slice(4)}`;
+  const label = { pf: "Push/fold", mr: "Restricted preflop", nl: "Hold’em" }[mode];
+  return `${label} · ${date.slice(4, 6)}/${date.slice(6)}/${date.slice(0, 4)} ${time.slice(0, 2)}:${time.slice(2, 4)}:${time.slice(4)}`;
 }
 
 // ---------------------------------------------------------------- the read
@@ -495,7 +510,7 @@ function renderHoldemRead(el, r) {
 function renderReport(rep) {
   const r = rep.results;
   const kids = [
-    h("p", { text: `${rep.mode === "pushfold" ? `Push/fold at ${rep.settings.stack_bb} bb` : `No-limit hold'em, ${rep.settings.players} players, ${rep.settings.opponents}`} · ${r.hands} hands · seed ${rep.seed}` }),
+    h("p", { text: `${rep.mode === "holdem" ? `No-limit hold'em, ${rep.settings.players} players, ${rep.settings.opponents}` : `${rep.mode === "minraise" ? "Restricted preflop" : "Push/fold"} at ${rep.settings.stack_bb} bb`} · ${r.hands} hands · seed ${rep.seed}` }),
     dl([["Won", fmtBB(r.bb)], ["All-in EV", fmtBB(r.allin_ev_bb)], ["Per hand", r.hands ? `${signed(r.bb_per_hand)} bb` : "—"], ["All-in EV per hand", r.hands ? `${signed(r.allin_ev_bb_per_hand)} bb` : "—"]])];
   if (rep.match?.winner != null) kids.unshift(h("h3", { text: matchOutcome(rep.match) }));
   if (rep.model) { const box = h("div", {}); renderRead(box, rep.model, rep.mode); kids.push(h("h3", { text: "The model's read at the end" }), box); }
@@ -507,6 +522,464 @@ function renderReport(rep) {
 }
 
 // ---------------------------------------------------------------- polling and keys
+function reportTable(label, headings, rows) {
+  return h("div", { class: "analysis-scroll", tabindex: 0, role: "region", "aria-label": label },
+    h("table", { class: "log analysis-table" },
+      h("thead", {}, h("tr", {}, headings.map((text) => h("th", { scope: "col", text })))),
+      h("tbody", {}, rows.map(([first, ...cells]) => h("tr", {},
+        h("th", { scope: "row", text: String(first) }),
+        cells.map((text) => h("td", { text: String(text) })))))));
+}
+
+const coachCost = (cost) => cost == null ? "—" : Number(cost).toFixed(3);
+function coachSummary(label, row) {
+  return [label, row.hands, row.decisions, coachCost(row.equilibrium_bb), coachCost(row.model_bb),
+    coachCost(row.equilibrium_per_100), coachCost(row.model_per_100),
+    row.model_scored + "/" + row.decisions];
+}
+
+function coachGrid(role, grid, metric) {
+  const max = Math.max(...grid.flat().map((cell) => cell[metric] ?? 0));
+  const label = role + " cost by hand class";
+  return h("div", { class: "analysis-scroll", tabindex: 0, role: "region", "aria-label": label },
+    h("table", { class: "coach-grid", "aria-label": label },
+      h("tbody", {}, grid.map((row) => h("tr", {}, row.map((cell) => {
+        const cost = cell[metric];
+        const style = max && cost ? "--cell-intensity:" + (0.1 + 0.45 * cost / max) : null;
+        return h("td", { style }, h("strong", { text: cell.class }), coachCost(cost));
+      }))))));
+}
+
+function renderCoach(report, game) {
+  const body = $("coach-body");
+  if (!report.hands) {
+    fill(body, h("p", { text: "No saved " + game + " hands yet." }));
+    return;
+  }
+  const headings = ["Sample", "Hands", "Decisions", "Equilibrium bb", "Played model bb",
+    "Equilibrium bb/100", "Played model bb/100", "Model coverage"];
+  const scoreHeadings = ["Hand class", "Decisions", "Equilibrium bb", "Played model bb"];
+  const results = h("div", { class: "coach-breakdowns" });
+  for (const role of Object.keys(report.grids)) {
+    const grid = h("div");
+    const metric = h("select", {},
+      h("option", { value: "equilibrium_bb", text: "Equilibrium" }),
+      h("option", { value: "model_bb", text: "Played model" }));
+    const update = () => fill(grid, coachGrid(role, report.grids[role], metric.value));
+    metric.addEventListener("change", update);
+    update();
+    results.append(h("section", {},
+      h("h3", { text: role + " decisions" }),
+      h("p", { class: "note", text: "Costliest classes against equilibrium" }),
+      report.leaks[role].length ? reportTable(role + " costliest classes", scoreHeadings,
+        report.leaks[role].map((r) => [r.class, r.decisions,
+          coachCost(r.equilibrium_bb), coachCost(r.model_bb)]))
+        : h("p", { text: "No positive equilibrium cost recorded." }),
+      h("label", { class: "analysis-field" }, role + " cost grid", metric), grid));
+  }
+  const individual = h("details", {}, h("summary", { text: "Individual decisions" }));
+  individual.addEventListener("toggle", () => {
+    if (!individual.open || individual.children.length > 1) return;
+    individual.append(reportTable("Individual decisions",
+      ["Session", "Hand", "Spot", "Class", "Action", "Equilibrium bb", "Played model bb"],
+      report.rows.map((r) => [sessionLabel(r.session_id), r.number, r.role, r.class, r.action,
+        coachCost(r.equilibrium_bb), coachCost(r.model_bb)])));
+  });
+  fill(body,
+    h("p", { class: "note", text: "Model coverage counts decisions scored from a range saved with the hand. The model’s bb/100 appears when every decision in the sample can be scored. A dash means unavailable." }),
+    reportTable("Overall and by session", headings, [
+      coachSummary("All saved hands", report),
+      ...report.sessions.map((r) => coachSummary(sessionLabel(r.session_id), r)),
+    ]),
+    h("h3", { text: "Cost over time" }),
+    h("p", { class: "note", text: "Consecutive blocks of up to 100 hands, oldest first." }),
+    reportTable("Cost over time", headings, report.trend.map((r) =>
+      coachSummary("Through hand " + r.through_hand, r))),
+    results, individual);
+}
+
+let coachRequest = 0;
+async function loadCoach() {
+  const refresh = $("coach-refresh");
+  const selection = $("coach-mode");
+  const generation = ++coachRequest;
+  refresh.disabled = true;
+  $("coach-status").textContent = "Scoring saved hands…";
+  try {
+    const report = await api("/api/coach?mode=" + encodeURIComponent(selection.value));
+    if (generation !== coachRequest) return;
+    renderCoach(report, selection.selectedOptions[0].textContent.toLowerCase());
+    $("coach-status").textContent = "Coach updated.";
+  } catch (e) {
+    if (generation === coachRequest) $("coach-status").textContent = e.message;
+  } finally {
+    if (generation === coachRequest) refresh.disabled = false;
+  }
+}
+
+$("coach").addEventListener("toggle", (event) => { if (event.target.open) loadCoach(); });
+$("coach-refresh").addEventListener("click", loadCoach);
+$("coach-mode").addEventListener("change", loadCoach);
+
+const reviewFields = ["session", "mode", "stack", "result", "allin"];
+const reviewPageSize = 25;
+const reviewSelected = new Map();
+let reviewRows = [], reviewPage = 0, reviewFrame = 0, reviewReplay = null;
+let reviewRequest = 0;
+
+function reviewOptions(field, label, values) {
+  const select = $("review-" + field);
+  const current = select.value;
+  fill(select, h("option", { value: "", text: label }), values.map(([value, text]) =>
+    h("option", { value, text, selected: current === String(value) })));
+}
+
+function reviewSelection() {
+  $("review-export").disabled = reviewSelected.size === 0;
+  $("review-export").textContent = reviewSelected.size
+    ? "Export selected PHH (" + reviewSelected.size + ")" : "Export selected PHH";
+  $("review-export-session").disabled = !$("review-session").value;
+}
+
+function reviewKey(row) { return JSON.stringify([row.session_id, row.hand_id]); }
+
+function renderReview() {
+  const [session, modeFilter, stack, result, allin] = reviewFields.map((f) => $("review-" + f).value);
+  const rows = reviewRows.filter((row) =>
+    (!session || row.session_id === session) &&
+    (!modeFilter || row.mode === modeFilter) &&
+    (!stack || String(row.stack) === stack) &&
+    (!result || (row.net_bb > 0 ? "win" : row.net_bb < 0 ? "loss" : "tie") === result) &&
+    (!allin || String(row.all_in) === allin));
+  const first = reviewPage * reviewPageSize;
+  const group = rows.slice(first, first + reviewPageSize);
+  $("review-pages").hidden = rows.length <= reviewPageSize;
+  $("review-prev-page").disabled = first === 0;
+  $("review-next-page").disabled = first + reviewPageSize >= rows.length;
+  reviewSelection();
+  $("review-status").textContent = rows.length
+    ? "Showing " + (first + 1) + "–" + (first + group.length) + " of " + rows.length + " hands."
+    : "No saved hands match these filters.";
+  const cols = ["Select", "Session", "Hand", "Cards", "Mode", "Stack", "Result", "All-in"];
+  fill($("review-list"), rows.length ? h("div", { class: "analysis-scroll", tabindex: 0,
+    role: "region", "aria-label": "Saved hands" }, h("table", { class: "log analysis-table" },
+    h("thead", {}, h("tr", {}, cols.map((text) => h("th", { scope: "col", text })))),
+    h("tbody", {}, group.map((row) => h("tr", {},
+      h("td", {}, h("input", { type: "checkbox", checked: reviewSelected.has(reviewKey(row)),
+        "aria-label": "Select hand " + row.number + " from " + sessionLabel(row.session_id),
+        onchange: (e) => {
+          if (e.target.checked) reviewSelected.set(reviewKey(row), [row.session_id, row.hand_id]);
+          else reviewSelected.delete(reviewKey(row));
+          reviewSelection();
+        } })),
+      h("td", { text: sessionLabel(row.session_id) }),
+      h("th", { scope: "row" }, h("button", { type: "button", class: "ghost",
+        "aria-label": "Replay hand " + row.number + " from " + sessionLabel(row.session_id),
+        onclick: () => openReplay(row), text: "#" + row.number })),
+      h("td", {}, row.your_cards.map((c) => card(c, true))),
+      h("td", { text: row.mode }), h("td", { text: row.stack + " bb" }),
+      h("td", { text: fmtBB(row.net_bb) }), h("td", { text: row.all_in ? "Yes" : "No" })
+    ))))) : null);
+}
+
+async function loadReview() {
+  const refresh = $("review-refresh");
+  if (refresh.disabled) return;
+  refresh.disabled = true;
+  $("review-status").textContent = "Loading saved hands…";
+  try {
+    const data = await api("/api/review");
+    reviewRows = data.hands;
+    const keys = new Set(reviewRows.map(reviewKey));
+    for (const key of reviewSelected.keys()) {
+      if (!keys.has(key)) reviewSelected.delete(key);
+    }
+    reviewOptions("session", "All saved sessions", data.sessions.map((id) => [id, sessionLabel(id)]));
+    reviewOptions("mode", "All modes", [...new Set(reviewRows.map((r) => r.mode))].map((m) => [m, m]));
+    const stacks = [...new Set(reviewRows.map((r) => r.stack))].sort((a, b) => a - b);
+    reviewOptions("stack", "All stacks", stacks.map((s) => [s, s + " bb"]));
+    reviewPage = 0;
+    renderReview();
+  } catch (e) { $("review-status").textContent = e.message; }
+  finally { refresh.disabled = false; }
+}
+
+async function openReplay(hand) {
+  const generation = ++reviewRequest;
+  try {
+    const query = new URLSearchParams({ session_id: hand.session_id, hand_id: hand.hand_id });
+    const replay = await api("/api/review-hand?" + query);
+    if (generation !== reviewRequest) return;
+    reviewReplay = replay;
+    reviewFrame = 0;
+    $("review-replay").hidden = false;
+    $("review-heading").textContent = sessionLabel(hand.session_id) + " · Hand " + hand.number;
+    renderReplayFrame();
+    $("review-heading").focus();
+  } catch (e) {
+    if (generation === reviewRequest) $("review-status").textContent = e.message;
+  }
+}
+
+function renderReplayFrame() {
+  const r = reviewReplay;
+  const frame = r.frames[reviewFrame];
+  const result = reviewFrame === r.frames.length - 1;
+  $("review-prev-street").disabled = reviewFrame === 0;
+  $("review-next-street").disabled = result;
+  const seats = h("ul", { class: "review-seats" }, frame.seats.map((s) =>
+    h("li", {}, h("strong", { text: s.player + " (" + s.position + ")" }),
+      h("span", { text: (s.stack / r.big_blind) + " bb" + (s.folded ? " · Folded" : "") }),
+      h("div", { class: "cards" }, (s.cards || [null, null]).map((c) => card(c, true))))));
+  const stats = [["Result", fmtBB(r.actual_bb)], ["All-in EV", fmtBB(r.ev_bb)],
+    ["Adjustment", r.adjusted ? fmtBB(r.ev_bb - r.actual_bb) : "None"]];
+  if (r.adjusted) stats.push(["Equity", pct(r.equity) + (r.method === "exact" ? " (exact)" : " (sampled)")]);
+  fill($("review-frame"),
+    h("h4", { text: frame.name, "aria-live": "polite" }),
+    h("p", { text: "Pot " + (frame.pot / r.big_blind) + " bb" }),
+    h("div", { class: "cards", "aria-label": "Board" }, frame.board.map((c) => card(c, true))),
+    seats,
+    frame.actions.length
+      ? h("ol", {}, frame.actions.map((text) => h("li", { text })))
+      : h("p", { class: "note", text: "No betting actions." }),
+    result ? dl(stats) : null);
+}
+
+async function exportReview(wholeSession) {
+  try {
+    const body = wholeSession ? { session_id: $("review-session").value }
+      : { hands: [...reviewSelected.values()] };
+    const download = await api("/api/export-hands", body);
+    const url = URL.createObjectURL(new Blob([download.phh], { type: "text/plain;charset=utf-8" }));
+    h("a", { href: url, download: download.filename }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $("review-status").textContent = "Exported " + download.filename + ".";
+  } catch (e) { $("review-status").textContent = e.message; }
+}
+
+$("hand-review").addEventListener("toggle", (e) => { if (e.target.open) loadReview(); });
+$("review-refresh").addEventListener("click", loadReview);
+$("review-export").addEventListener("click", () => exportReview(false));
+$("review-export-session").addEventListener("click", () => exportReview(true));
+for (const field of reviewFields) $("review-" + field).addEventListener("change", () => {
+  reviewPage = 0;
+  renderReview();
+});
+for (const [direction, offset] of [["prev", -1], ["next", 1]]) {
+  $("review-" + direction + "-page").addEventListener("click", () => { reviewPage += offset; renderReview(); });
+  $("review-" + direction + "-street").addEventListener("click", () => { reviewFrame += offset; renderReplayFrame(); });
+}
+
+let dashboard = null;
+const dashboardHeaders = ["Sample", "Hands", "Adjusted hands", "Actual bb/100 (95%)", "All-in EV bb/100 (95%)"];
+
+function dashboardRate(rate) {
+  if (rate.mean == null) return "—";
+  const estimate = signed(rate.mean, 2);
+  if (rate.half_width == null) return estimate + " · interval unavailable";
+  return estimate + " ± " + rate.half_width.toFixed(2) +
+    " [" + signed(rate.lower, 2) + ", " + signed(rate.upper, 2) + "]";
+}
+
+function dashboardRow(label, row) {
+  return [label, row.hands, row.adjusted, dashboardRate(row.actual), dashboardRate(row.ev)];
+}
+
+function drawDashboard() {
+  if (!dashboard || !$("session-dashboard").open || !dashboard.hands) return;
+  const session = $("dashboard-session").value;
+  const chips = $("dashboard-unit").value === "chips";
+  const rows = session ? dashboard.series.filter((r) => r.session_id === session) : dashboard.series;
+  const canvas = $("dashboard-chart");
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (width < 1 || height < 1) return;
+  const resolution = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * resolution);
+  canvas.height = Math.round(height * resolution);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(resolution, resolution);
+  const colors = getComputedStyle(canvas);
+  const labelColor = colors.getPropertyValue("--muted");
+  const lines = [{ points: [0], color: colors.getPropertyValue("--accent"), dashed: [] },
+    { points: [0], color: colors.getPropertyValue("--focus"), dashed: [6, 4] }];
+  let min = 0, max = 0;
+  for (const r of rows) {
+    const actual = lines[0].points.at(-1) + (chips ? r.chips : r.actual);
+    const ev = lines[1].points.at(-1) + (chips ? r.ev_chips : r.ev);
+    lines[0].points.push(actual);
+    lines[1].points.push(ev);
+    min = Math.min(min, actual, ev);
+    max = Math.max(max, actual, ev);
+  }
+  if (min === max) { min -= 1; max += 1; }
+  const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: chips ? 0 : 1 });
+  ctx.font = "12px system-ui";
+  const gutter = Math.max(38, ctx.measureText(number.format(min)).width + 12,
+    ctx.measureText(number.format(max)).width + 12);
+  const plotWidth = width - gutter - 14, plotHeight = height - 38;
+  const x = (i) => gutter + i / rows.length * plotWidth;
+  const y = (v) => 12 + (max - v) / (max - min) * plotHeight;
+  ctx.fillStyle = labelColor;
+  ctx.strokeStyle = colors.getPropertyValue("--line");
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= 4; ++i) {
+    const v = min + i * (max - min) / 4;
+    ctx.beginPath();
+    ctx.moveTo(gutter, y(v));
+    ctx.lineTo(x(rows.length), y(v));
+    ctx.stroke();
+    ctx.fillText(number.format(v), gutter - 7, y(v));
+  }
+  ctx.fillText("0", gutter, height - 12);
+  ctx.fillText(rows.length + " hands", x(rows.length), height - 12);
+  for (const line of lines) {
+    ctx.strokeStyle = line.color;
+    ctx.setLineDash(line.dashed);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    line.points.forEach((value, i) => { if (i === 0) ctx.moveTo(x(i), y(value)); else ctx.lineTo(x(i), y(value)); });
+    ctx.stroke();
+  }
+  const units = chips ? " chips" : " bb";
+  $("dashboard-chart-total").textContent = rows.length + " hands · Actual " +
+    number.format(lines[0].points.at(-1)) + units + " · All-in EV " +
+    number.format(lines[1].points.at(-1)) + units;
+}
+
+function dashboardGroups() {
+  if (!dashboard?.hands) return;
+  const dimension = $("dashboard-group").value;
+  fill($("dashboard-groups"), reportTable("Win rates by " + dimension, dashboardHeaders,
+    dashboard.groups[dimension].map((r) => dashboardRow(
+      dimension === "stack" ? r.label + " bb" : r.label, r))));
+}
+
+async function loadDashboard() {
+  const refresh = $("dashboard-refresh");
+  if (refresh.disabled) return;
+  refresh.disabled = true;
+  $("dashboard-status").textContent = "Adding up saved hands…";
+  try {
+    dashboard = await api("/api/dashboard");
+    $("dashboard-body").hidden = !dashboard.hands;
+    $("dashboard-status").textContent = dashboard.hands ? "Dashboard updated." : "No saved hands yet.";
+    if (!dashboard.hands) return;
+    fill($("dashboard-summary"), reportTable("Overall results", dashboardHeaders,
+      [dashboardRow("All saved hands", dashboard)]));
+    fill($("dashboard-sessions"), reportTable("Saved sessions",
+      [...dashboardHeaders, "Actual chips", "All-in EV chips"],
+      dashboard.sessions.map((row) => [
+        ...dashboardRow(sessionLabel(row.session_id), row), row.chips, row.ev_chips.toFixed(2),
+      ])));
+    const session = $("dashboard-session").value;
+    fill($("dashboard-session"), h("option", { value: "", text: "All saved sessions" }),
+      dashboard.sessions.map((r) => h("option", { value: r.session_id,
+        text: sessionLabel(r.session_id), selected: r.session_id === session })));
+    dashboardGroups();
+    drawDashboard();
+  } catch (e) { $("dashboard-status").textContent = e.message; }
+  finally { refresh.disabled = false; }
+}
+$("session-dashboard").addEventListener("toggle", (e) => { if (e.target.open) loadDashboard(); });
+$("dashboard-refresh").addEventListener("click", loadDashboard);
+$("dashboard-session").addEventListener("change", drawDashboard);
+$("dashboard-unit").addEventListener("change", drawDashboard);
+$("dashboard-group").addEventListener("change", dashboardGroups);
+new ResizeObserver(drawDashboard).observe($("dashboard-chart"));
+
+let riverReport = null;
+const riverNumber = (value) => value == null ? "—" : Number(value).toLocaleString(undefined, { maximumFractionDigits: 4 });
+const riverAction = (action) => action.amount == null ? action.label :
+  action.label + " to " + riverNumber(action.amount);
+
+function renderRiverNode() {
+  const spot = riverReport.decisions[$("river-decision").value];
+  fill($("river-action"), spot.actions.map((action, i) =>
+    h("option", { value: i, text: riverAction(action) })));
+  const classes = [...new Set(spot.combos.map((row) => riverReport.combos[row.combo].class))].sort();
+  fill($("river-class"), classes.map((name) => h("option", { value: name, text: name })));
+  renderRiverGrid();
+  renderRiverCombos();
+}
+
+function renderRiverGrid() {
+  const spot = riverReport.decisions[$("river-decision").value];
+  const action = $("river-action").value;
+  const buckets = new Map();
+  for (const row of spot.combos) {
+    const combo = riverReport.combos[row.combo];
+    let totals = buckets.get(combo.class);
+    if (!totals) {
+      totals = { probability: 0, weight: 0 };
+      buckets.set(combo.class, totals);
+    }
+    const weight = combo.weight[spot.actor];
+    totals.probability += weight * row.probabilities[action];
+    totals.weight += weight;
+  }
+  const ranks = [..."AKQJT98765432"];
+  const cells = ranks.map((a, i) => h("tr", {}, ranks.map((b, j) => {
+    const name = i === j ? a + a : i < j ? a + b + "s" : b + a + "o";
+    const totals = buckets.get(name);
+    const probability = totals ? totals.probability / totals.weight : null;
+    const style = probability ? "--cell-intensity:" + (0.06 + 0.5 * probability) : null;
+    return h("td", { style }, h("strong", { text: name }), probability == null ? "—" : pct(probability));
+  })));
+  fill($("river-grid"), h("div", { class: "analysis-scroll", tabindex: 0, role: "region",
+    "aria-label": "River strategy grid" },
+    h("table", { class: "coach-grid", "aria-label": riverAction(spot.actions[action]) + " by class" },
+      h("tbody", {}, cells))));
+}
+
+function renderRiverCombos() {
+  const spot = riverReport.decisions[$("river-decision").value];
+  const selected = $("river-class").value;
+  const rows = [];
+  for (const row of spot.combos) {
+    const combo = riverReport.combos[row.combo];
+    if (combo.class !== selected) continue;
+    rows.push([combo.cards.join(" "), riverNumber(combo.ev[spot.actor]),
+      ...row.probabilities.map((probability, i) => pct(probability) + " / " + riverNumber(row.ev[i]))]);
+  }
+  fill($("river-combos"), reportTable("Combo frequencies and EV",
+    ["Combo", "EV before river action", ...spot.actions.map((a) => riverAction(a) + " (% / EV)")], rows));
+}
+
+async function runRiver(event) {
+  event.preventDefault();
+  const button = $("river-run");
+  if (button.disabled) return;
+  button.disabled = true;
+  $("river-status").textContent = "Solving river…";
+  try {
+    const text = (name) => $("river-" + name).value;
+    const number = (name) => $("river-" + name).valueAsNumber;
+    riverReport = await api("/api/river", { board: text("board"), oop: text("oop"), ip: text("ip"),
+      pot: number("pot"), oop_stack: number("oop-stack"), ip_stack: number("ip-stack"),
+      iterations: number("iterations") });
+    const r = riverReport;
+    fill($("river-spot-summary"), h("div", { class: "cards", "aria-label": "Board" },
+      r.board.map((c) => card(c, true))), dl([["Pot", riverNumber(r.pot)],
+      ["Effective stack", riverNumber(r.effective_stack)], ["First player EV", riverNumber(r.oop_value)],
+      ["Second player EV", riverNumber(r.ip_value)], ["Exploitability", riverNumber(r.exploitability)]]));
+    fill($("river-decision"), r.decisions.map((d, i) => {
+      const player = d.actor === 0 ? "First player" : "Second player";
+      const history = d.history.length ? d.history.join(" → ") : "Opening decision";
+      return h("option", { value: i, text: player + " · " + history });
+    }));
+    renderRiverNode();
+    $("river-results").hidden = false;
+    $("river-status").textContent = "Strategy estimate ready after " + r.iterations + " iterations.";
+  } catch (e) { $("river-status").textContent = e.message; }
+  finally { button.disabled = false; }
+}
+
+$("river-form").addEventListener("submit", runRiver);
+$("river-decision").addEventListener("change", renderRiverNode);
+$("river-action").addEventListener("change", renderRiverGrid);
+$("river-class").addEventListener("change", renderRiverCombos);
+
 function schedule() {
   clearTimeout(pollTimer);
   const s = state && state.session;
@@ -539,7 +1012,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   const s = state && state.session;
-  if (k === "m" && s && s.status !== "ended") { e.preventDefault(); toggleRead(!s.read_on); return; }
+  if (k === "m" && s && !$("read-toggle").disabled) { e.preventDefault(); toggleRead(!s.read_on); return; }
   if (k === "e" && s) { e.preventDefault(); endSession(); return; }
   if (k === "n" || k === "3") { e.preventDefault(); nextHand(); return; }
   if (state && state.turn && (k === "1" || k === "2")) {
@@ -586,6 +1059,10 @@ $("history-session").addEventListener("change", async (event) => {
     options = await api("/api/options");
     $("data-dir").textContent = options.data_dir;
     $("stack").min = options.stack[0]; $("stack").max = options.stack[1];
+    if (options.river_iterations) {
+      $("river-iterations").value = options.river_iterations[0];
+      $("river-iterations").max = options.river_iterations[1];
+    }
     $("engine").replaceChildren(...options.engines.map((e) => h("option", { value: e.name, selected: e.name === options.default_engine }, `${e.name.replaceAll("_", " ")} (${e.kind})`)));
     syncSetup();
     if (options.delete_hands) {

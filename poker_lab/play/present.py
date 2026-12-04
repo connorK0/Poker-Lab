@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from poker_lab.schema import Action, ActionType, HandHistory, SeatInfo, SeatView, Street
+from poker_lab.strategy.min_raise import min_raise_menu, min_raise_spot
 
 _VERB = {
     ActionType.POST_ANTE: "posts an ante of",
@@ -101,6 +102,16 @@ def describe_view(view: SeatView, token: int, mode: str) -> dict[str, Any]:
             buttons = [{"action": "fold"}, {"action": "allin", "label": "Push"}]
         else:
             buttons = [{"action": "fold"}, {"action": "call", "amount": legal.call_amount}]
+    elif mode == "minraise":
+        _, history = min_raise_spot(pub, view.seat)
+        available = {
+            "f": {"action": "fold"},
+            "p": {"action": "allin", "label": "Shove"},
+            "r": {"action": "raise", "label": "Min-raise", "amount": legal.min_raise_to},
+            "s": {"action": "allin", "label": "Re-shove"},
+            "c": {"action": "call", "amount": legal.call_amount},
+        }
+        buttons = [available[label] for label in min_raise_menu(history, legal)]
     else:
         buttons = [{"action": "fold"}] if legal.can_fold else []
         if legal.can_check:

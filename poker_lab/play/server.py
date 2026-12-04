@@ -11,7 +11,8 @@ Local only, by construction:
 * the page loads nothing from outside (vanilla HTML, CSS and JS served from ``static/``, with a
   Content-Security-Policy of ``'self'``), and the server makes no outgoing requests.
 
-API (JSON in and out): ``GET /api/state``, ``GET /api/options``, ``GET /api/hands``;
+API (JSON in and out): ``GET /api/state``, ``GET /api/options``, ``GET /api/hands``,
+``GET /api/coach``;
 ``POST /api/delete-hand`` (session and hand IDs), ``POST /api/new`` (settings),
 ``/api/act`` ({token, action, amount?}), ``/api/next``, ``/api/read`` ({on}), ``/api/end``.
 Bad input is 400 with ``{"error": ...}``; a stale decision or a request that does not fit the
@@ -30,8 +31,10 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs
 
-from poker_lab.play import pushfold
+from poker_lab.games import min_raise
+from poker_lab.play import dashboard, pushfold, review, river
 from poker_lab.play.channel import StaleDecision
+from poker_lab.play.coach import coach_report
 from poker_lab.play.data import DataDir
 from poker_lab.play.exploit_slot import DEFAULT, ENGINES
 from poker_lab.play.present import bb
@@ -39,6 +42,8 @@ from poker_lab.play.session import YOU, Conflict, Session, Settings
 
 HOST = "127.0.0.1"
 MAX_BODY = 4096
+MAX_EXPORT_BODY = 2 * 1024 * 1024
+MAX_RIVER_BODY = 128 * 1024
 STATIC = Path(__file__).with_name("static")
 FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -147,17 +152,45 @@ class Handler(BaseHTTPRequestHandler):
         self._check_token()
         if path == "/api/state":
             return self._json(HTTPStatus.OK, self.server.current_state())
+        if path == "/api/coach":
+            values = parse_qs(query, keep_blank_values=True).get("mode", ["pushfold"])
+            if len(values) != 1:
+                raise BadRequest("expected one coach mode")
+            try:
+                report = coach_report(self.server.data, values[0])
+            except ValueError as exc:
+                raise BadRequest(str(exc)) from exc
+            return self._json(HTTPStatus.OK, report)
         if path == "/api/hands":
             try:
                 log = self._hands(parse_qs(query).get("session_id", [None])[0])
             except ValueError as exc:
                 raise BadRequest(str(exc)) from exc
             return self._json(HTTPStatus.OK, log)
+        if path == "/api/dashboard":
+            return self._json(HTTPStatus.OK, dashboard.dashboard_report(self.server.data))
+        if path == "/api/review":
+            return self._json(HTTPStatus.OK, review.list_hands(self.server.data))
+        if path == "/api/review-hand":
+            params = parse_qs(query)
+            try:
+                if set(params) != {"session_id", "hand_id"} or any(
+                    len(values) != 1 for values in params.values()
+                ):
+                    raise ValueError("expected one session ID and one hand ID")
+                hand = review.replay_hand(
+                    self.server.data, params["session_id"][0], params["hand_id"][0]
+                )
+            except ValueError as exc:
+                raise BadRequest(str(exc)) from exc
+            return self._json(HTTPStatus.OK, hand)
         if path == "/api/options":
             return self._json(
                 HTTPStatus.OK,
                 {
                     "stack": [pushfold.MIN_STACK, pushfold.MAX_STACK],
+                    "min_raise_stack": [min_raise.MIN_STACK, min_raise.MAX_STACK],
+                    "river_iterations": [river.DEFAULT_ITERATIONS, river.MAX_ITERATIONS],
                     "classes": pushfold.classes(),
                     "engines": [
                         {"name": e.name, "kind": e.kind, "description": e.description}
@@ -197,7 +230,7 @@ class Handler(BaseHTTPRequestHandler):
             return {"session_id": session_id, "log": rows, "sessions": sessions}
 
     # ------------------------------------------------------------------ POST
-    def _body(self) -> Any:
+    def _body(self, max_size: int = MAX_BODY) -> Any:
         self._check_host()
         self._check_token()
         origin = self.headers.get("Origin")
@@ -214,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
         if length is None or not length.isdigit():
             raise BadRequest("Content-Length required", HTTPStatus.LENGTH_REQUIRED)
         n = int(length)
-        if n > MAX_BODY:
+        if n > max_size:
             raise BadRequest("body too large", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
         raw = self.rfile.read(n)
         try:
@@ -225,7 +258,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         path = self.path.split("?", 1)[0]
         try:
-            body = self._body()
+            limit = {"/api/export-hands": MAX_EXPORT_BODY, "/api/river": MAX_RIVER_BODY}
+            body = self._body(limit.get(path, MAX_BODY))
             result = self._route(path, body)
         except BadRequest as e:
             if e.status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE:
@@ -249,6 +283,10 @@ class Handler(BaseHTTPRequestHandler):
             if old is not None:
                 old.end()  # outside the lock; idempotent, and waits only briefly
             return srv.current_state()
+        if path == "/api/export-hands":
+            return review.export_hands(srv.data, body)
+        if path == "/api/river":
+            return river.solve_spot(body)
         if path not in ("/api/act", "/api/next", "/api/read", "/api/end", "/api/delete-hand"):
             raise BadRequest("not found", HTTPStatus.NOT_FOUND)
         if path == "/api/delete-hand":

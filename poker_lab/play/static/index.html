@@ -21,15 +21,114 @@
 <main>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 
+  <details id="coach" class="panel analysis-panel">
+    <summary>Preflop coach</summary>
+    <p class="note">Cost is the expected value you gave up compared with the best action. Equilibrium and the model’s played strategy can favor different actions.</p>
+    <div class="review-toolbar">
+      <label>Game <select id="coach-mode"><option value="pushfold">Push/fold</option><option value="minraise">Restricted preflop</option></select></label>
+      <button id="coach-refresh" type="button" class="ghost">Refresh coach</button>
+    </div>
+    <p id="coach-status" class="note" role="status"></p>
+    <div id="coach-body"></div>
+  </details>
+
+  <details id="hand-review" class="panel analysis-panel">
+    <summary>Hand review</summary>
+    <div class="review-filters">
+      <label>Session <select id="review-session"></select></label>
+      <label>Mode <select id="review-mode"><option value="">All modes</option></select></label>
+      <label>Effective stack <select id="review-stack"><option value="">All stacks</option></select></label>
+      <label>Result <select id="review-result"><option value="">All results</option><option value="win">Won</option><option value="loss">Lost</option><option value="tie">Even</option></select></label>
+      <label>All-in <select id="review-allin"><option value="">All hands</option><option value="true">All-in</option><option value="false">No all-in</option></select></label>
+    </div>
+    <div class="review-toolbar">
+      <button id="review-refresh" type="button" class="ghost">Refresh hands</button>
+      <button id="review-export" type="button" disabled>Export selected PHH</button>
+      <button id="review-export-session" type="button" disabled>Export session PHH</button>
+    </div>
+    <p id="review-status" class="note" role="status"></p>
+    <section id="review-replay" hidden aria-labelledby="review-heading">
+      <h3 id="review-heading" tabindex="-1"></h3>
+      <div class="review-toolbar">
+        <button id="review-prev-street" type="button">Previous street</button>
+        <button id="review-next-street" type="button">Next street</button>
+      </div>
+      <div id="review-frame"></div>
+    </section>
+    <div id="review-list"></div>
+    <div id="review-pages" class="review-toolbar" hidden>
+      <button id="review-prev-page" type="button">Previous hands</button>
+      <button id="review-next-page" type="button">Next hands</button>
+    </div>
+  </details>
+
+  <details id="session-dashboard" class="panel analysis-panel">
+    <summary>Session dashboard</summary>
+    <div class="review-toolbar">
+      <button id="dashboard-refresh" type="button" class="ghost">Refresh dashboard</button>
+    </div>
+    <p id="dashboard-status" class="note" role="status"></p>
+    <div id="dashboard-body" hidden>
+      <p class="note">Win rates use 95% Student-t intervals over hands. The ± value is the interval half-width. Intervals assume independent hands and are approximate against adapting opponents or in matches with changing stacks.</p>
+      <div id="dashboard-summary"></div>
+      <h3>Results over hands</h3>
+      <div class="review-filters">
+        <label>Session <select id="dashboard-session"></select></label>
+        <label>Chart units <select id="dashboard-unit"><option value="chips">Chips</option><option value="bb">Big blinds</option></select></label>
+      </div>
+      <ul class="dashboard-legend"><li>Actual result</li><li>All-in EV</li></ul>
+      <canvas id="dashboard-chart" role="img" aria-label="Cumulative actual result and all-in expected value by hand"></canvas>
+      <p id="dashboard-chart-total" class="note"></p>
+      <h3>Win rates</h3>
+      <label class="analysis-field">Group by <select id="dashboard-group"><option value="mode">Mode</option><option value="stack">Effective stack</option><option value="opponent">Opponent type</option></select></label>
+      <div id="dashboard-groups"></div>
+      <h3>Saved sessions</h3>
+      <div id="dashboard-sessions"></div>
+    </div>
+  </details>
+
+  <details id="river-solver" class="panel analysis-panel">
+    <summary>River solver</summary>
+    <form id="river-form" class="river-form">
+      <label>Board <input id="river-board" required value="2c 3d 7h 8s Tc"></label>
+      <p class="note" id="river-syntax">Enter classes or individual combos separated by commas. Use a colon for a weight, as in AA, AKs:0.5, AsKh:2. Use * for every combo.</p>
+      <div class="river-ranges">
+        <label>First player’s range <textarea id="river-oop" aria-describedby="river-syntax" rows="2" required>AsAd, 5c4c</textarea></label>
+        <label>Second player’s range <textarea id="river-ip" aria-describedby="river-syntax" rows="2" required>9d9s</textarea></label>
+      </div>
+      <div class="review-filters">
+        <label>Pot <input id="river-pot" type="number" min="0" step="any" value="10" required></label>
+        <label>First player’s stack <input id="river-oop-stack" type="number" min="0" step="any" value="20" required></label>
+        <label>Second player’s stack <input id="river-ip-stack" type="number" min="0" step="any" value="20" required></label>
+        <label>Iterations <input id="river-iterations" type="number" min="1" max="3000" value="300" required></label>
+      </div>
+      <button id="river-run" type="submit" class="primary">Solve river</button>
+    </form>
+    <p class="note" id="river-status" role="status"></p>
+    <section id="river-results" hidden aria-labelledby="river-result-heading">
+      <h3 id="river-result-heading">River strategy</h3>
+      <div id="river-spot-summary"></div>
+      <div class="review-filters">
+        <label>Decision <select id="river-decision"></select></label>
+        <label>Grid action <select id="river-action"></select></label>
+        <label>Combos in class <select id="river-class"></select></label>
+      </div>
+      <p class="note">The grid averages by entered weight within each class. Combo EV includes a share of the starting pot and subtracts later betting costs. A dash means the opponent has no compatible weight on that line.</p>
+      <div id="river-grid"></div>
+      <div id="river-combos"></div>
+    </section>
+  </details>
+
   <section id="setup" class="panel" aria-labelledby="setup-h">
     <h2 id="setup-h">New session</h2>
     <form id="setup-form">
       <fieldset class="modes">
         <legend>Game</legend>
         <label><input type="radio" name="mode" value="pushfold" checked> Push/fold, heads-up <small>The model learns your ranges and exploits them</small></label>
+        <label><input type="radio" name="mode" value="minraise"> Restricted preflop, heads-up <small>Play fold, min-raise, and shove lines against a fixed equilibrium</small></label>
         <label><input type="radio" name="mode" value="holdem"> No-limit hold'em <small>Archetype bots or advisors; the model profiles you</small></label>
       </fieldset>
-      <div class="opts" data-for="pushfold">
+      <div class="opts" data-for="pushfold minraise">
         <label>Effective stack (bb) <input type="number" id="stack" min="5" max="20" step="1" value="10" required></label>
       </div>
       <div class="opts" data-for="holdem" hidden>
@@ -40,7 +139,7 @@
         <label id="engine-row" hidden>Exploit slot <select id="engine"></select></label>
         <p id="engine-desc" class="note" hidden></p>
       </div>
-      <label class="check"><input type="checkbox" id="fresh"> Fresh model (start without my earlier hands)</label>
+      <label id="fresh-row" class="check"><input type="checkbox" id="fresh"> Fresh model (start without my earlier hands)</label>
       <label>Seed <input type="number" id="seed" min="0" placeholder="random" inputmode="numeric"></label>
       <button type="submit" class="primary">Start <kbd>Enter</kbd></button>
     </form>

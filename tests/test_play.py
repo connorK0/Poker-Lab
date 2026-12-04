@@ -19,6 +19,7 @@ from poker_lab.games.preflop import CLASS_INDEX, load_matchups
 from poker_lab.play import holdem, pushfold
 from poker_lab.play.allin_ev import all_in_result, equity
 from poker_lab.play.channel import StaleDecision
+from poker_lab.play.coach import MIN_RAISE_MODEL_RANGES, MODEL_RANGES, coach_report
 from poker_lab.play.data import REPO_ROOT, DataDir
 from poker_lab.play.server import Handler, PlayServer
 from poker_lab.play.session import Session, Settings
@@ -220,6 +221,7 @@ def test_push_fold_session_loop(cache_dir, thresholds):
             s.submit({"token": t["token"], "action": "call"})
     with pytest.raises(StaleDecision):
         s.submit({"token": t["token"] + 1, "action": "fold"})
+    played_ranges = s.model.strategy.ranges(s.settings.stack_bb)
     _play(s, 15, choose)
     report = s.end()
     assert report["results"]["hands"] == 15 + skipped
@@ -227,6 +229,8 @@ def test_push_fold_session_loop(cache_dir, thresholds):
     assert report["model"]["advised"]["rank"] >= 1
     lines = data.hands_path(s.id).read_text().splitlines()
     assert len(lines) == 15 + skipped
+    recorded = json.loads(json.loads(lines[skipped])["metadata"][MODEL_RANGES])
+    np.testing.assert_array_equal(recorded, played_ranges)
     assert json.loads(data.report_path(s.id).read_text())["session_id"] == s.id
     assert s.state()["read"] is None  # the read is off by default
     # A new session at the same stack starts from these hands unless it is fresh.
@@ -235,6 +239,57 @@ def test_push_fold_session_loop(cache_dir, thresholds):
     s2.set_read(True)
     assert s2.state()["read"]["earlier_hands"] >= 15
     s2.end()
+
+
+def test_restricted_preflop_saves_without_training(tmp_path_factory, monkeypatch):
+    tmp_path = tmp_path_factory.mktemp("mr")
+    monkeypatch.setenv("POKER_LAB_PLAY_DIR", str(tmp_path))
+
+    def unexpected_training(*args, **kwargs):
+        pytest.fail("restricted preflop should only solve the equilibrium")
+
+    monkeypatch.setattr(holdem, "training_rows", unexpected_training)
+    monkeypatch.setattr(pushfold, "calibrate_thresholds", unexpected_training)
+    data = DataDir()
+    session = Session(Settings.parse({"mode": "minraise", "stack_bb": 25, "seed": 1}), data)
+    try:
+        start = _wait(session, lambda state: state["turn"] is not None)
+        turn = start["turn"]
+        assert session.id.startswith("mr-")
+        assert turn["buttons"] == [
+            {"action": "fold"},
+            {"action": "allin", "label": "Shove"},
+            {"action": "raise", "label": "Min-raise", "amount": 200},
+        ]
+        with pytest.raises(IllegalActionError, match="as shown"):
+            session.submit({"token": turn["token"], "action": "raise", "amount": 300})
+        session.submit({"token": turn["token"], "action": "raise", "amount": 200})
+        next_state = _wait(
+            session,
+            lambda state: state["session"]["status"] == "hand_over"
+            or (state["turn"] is not None and state["turn"]["token"] != turn["token"]),
+        )
+        if next_state["turn"]:
+            follow_up = next_state["turn"]
+            assert [b["action"] for b in follow_up["buttons"]] == ["fold", "call"]
+            session.submit({"token": follow_up["token"], "action": "fold"})
+            _wait(session, lambda state: state["session"]["status"] == "hand_over")
+
+        (hand,) = data.completed_hands(session.id)
+        ranges = json.loads(hand.metadata[MIN_RAISE_MODEL_RANGES])
+        assert np.asarray(ranges).shape == (5, 169)
+        report = coach_report(data, "minraise")
+        assert report["hands"] == 1
+        assert report["model_scored"] == report["decisions"]
+        assert report["rows"][0]["action"] == "Min-raise"
+        assert report["model_bb"] == pytest.approx(report["equilibrium_bb"])
+        assert coach_report(data)["hands"] == 0
+        assert session.end()["results"]["hands"] == 1
+        session.delete_hand(hand.hand_id)
+        assert coach_report(data, "minraise")["hands"] == 0
+        assert len(list((tmp_path / "deleted" / session.id).glob("*.jsonl"))) == 1
+    finally:
+        session.end()
 
 
 @pytest.mark.parametrize(("opponents", "players"), [("bots", 6), ("advisor", 2)])

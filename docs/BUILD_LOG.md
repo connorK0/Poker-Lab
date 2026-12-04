@@ -93,6 +93,11 @@ $B(a,b)$ the beta function.
   * [Step 57: How many draws a betting label needs](#step-57-how-many-draws-a-betting-label-needs)
   * Tools
   * [Step 44: Playing against the model](#step-44-playing-against-the-model-a-local-web-page)
+  * [Step 58: Preflop decision coach](#step-58-preflop-decision-coach)
+  * [Step 59: Saved-hand review and PHH export](#step-59-saved-hand-review-and-phh-export)
+  * [Step 60: Session results and uncertainty](#step-60-session-results-and-uncertainty)
+  * [Step 61: A restricted preflop equilibrium](#step-61-a-restricted-preflop-equilibrium)
+  * [Step 62: Solving weighted river ranges](#step-62-solving-weighted-river-ranges)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
 * [Part D: mistakes and how they were caught](#part-d-mistakes-and-how-they-were-caught)
 * [Part E: glossary](#part-e-glossary)
@@ -8033,6 +8038,122 @@ worker time per decision at 128 draws, so about 1.3 s per decision at 32.
 The pilot should hold out opponents and score the network's choices on
 independent draws, as here. The per-decision labels and splits are in
 `experiments/results/phase3/holdem_label_stability/report.json`.
+
+## Step 58: Preflop decision coach
+
+The play page's **Preflop coach** and `python -m poker_lab.play.coach` read completed
+practice hands. For one decision let `g = EV(aggressive) - EV(fold)`.
+P3.1's `hand_gains` gives (g) in big blinds from the class matchup table. In the small
+blind, start with the distribution of all compatible opposing combos and weight the
+showdown payoff by the opposing call probability. A fold by the big blind wins one blind
+and folding as the small blind loses half a blind. In the big blind, first reweight the
+compatible combos by their shove probabilities, then normalize. The call payoff uses the
+resulting showdown distribution and the fold payoff is minus one big blind.
+
+The displayed cost is `max(0, -g)` after a shove or call and `max(0, g)` after a fold.
+An indifferent class has zero cost for both choices. A hand where the model folds first
+counts in the per-100-hand denominator and contributes zero cost. The class grids total
+cost by class and decision spot. The session breakdown and consecutive 100-hand blocks
+show how the rate changes across the saved hands.
+
+The equilibrium column uses the same sequence-form LP ranges as practice. The second
+column uses the model's ranges from immediately before that hand, saved with the completed
+record so a later refit cannot change the comparison. Earlier logs without a range can
+still be scored against equilibrium. The played-model total shows its coverage and the
+played-model rate requires a range for every decision in the sample. Both columns use
+the owner's cards, public actions and class-level showdown equities from P3.1.
+
+Select **Restricted preflop** or pass `--mode minraise` for the wider game. Its opening
+min-raise value assumes the best response to a subsequent shove. The coach then
+grades the actual response on its own. That attributes a later mistake to the call
+or fold instead of charging it to both decisions. One hand can therefore add two
+decisions and still contributes only one hand to the rate denominator.
+
+## Step 59: Saved-hand review and PHH export
+
+**Hand review** opens from the local play page. Filter by session, mode, starting effective
+stack (the shortest seat's starting stack in big blinds), result or whether anyone went
+all-in. Select a hand to step through its streets. Each street ends with the pot equal to
+the sum of the chips put in so far and each stack reduced by its contributions. The result
+frame accounts for uncalled chips and awards and shows the actual and all-in-adjusted
+results using the same scorer as play.
+
+The replay uses the owner's cards and reveals shown hands in the result frame. A PHH export
+converts that same visible record. Selected hands can span sessions and the session export
+includes every saved hand in the chosen session. Round trips preserve the visible cards,
+actions and chip amounts in the importer's normalized representation. The Hands section
+retains its existing per-hand deletion and local recovery path.
+
+## Step 60: Session results and uncertainty
+
+**Session dashboard** shows the cumulative result from each saved hand in order. The
+actual line adds chips won or lost. The all-in EV line adds the expected chip result when
+the two hands and the board at a qualifying all-in are known and uses the actual result
+for other hands. The chart can use chips or normalize each hand by its own big blind.
+
+Win rates are means in bb per 100 hands. The dashboard scales each hand by its big blind
+before applying the existing Student-t interval. The sample standard deviation divided by
+the square root of the hand count is the standard error. Multiply by the 95% t critical
+value and by 100 to get the displayed interval half-width. The interval requires at least
+two hands and assumes independent outcomes. Chip carry-over and an adapting opponent can
+violate that assumption. Review the half-width and sample size before interpreting a
+rate over all hands or a split by mode, stack or opponent.
+
+## Step 61: A restricted preflop equilibrium
+
+At 10–30 bb the heads-up game lets the small blind open-fold, shove, or raise to
+2 bb. The big blind folds or calls an opening shove and folds or re-shoves against
+a 2 bb raise. The small blind can fold or call a re-shove. Folding after opening to
+2 bb costs those two blinds. Both matched all-ins use the same P3.1 showdown
+equities. With the added branch disabled, the terminal payoffs and information sets
+reduce to the push/fold game.
+
+The sequence-form LP assigns a realization weight to each decision-and-action
+pair. At the small blind's second decision the two action weights must sum to the
+weight of its own opening min-raise. That is how the linear constraints represent
+the two decisions without multiplying unknown behavior probabilities. The betting
+adapter reads the acting player's own class and the public action history.
+
+There is a separate best-response calculation for the coach and an independent
+check on the tree. Let `D[i,j]` be the chance mass for compatible classes and
+`u[i,j]` the small blind's matched all-in payoff. After a re-shove, the small blind
+weights `D[i,j]` by the big blind's re-shove frequency and compares the resulting
+average of `u[i,j]` with folding for −2 bb. Integrating the better opening value
+against the deal yields the small blind's best response. For the big blind,
+condition separately on opening shoves and opening min-raises, then add the value
+of hands where the small blind open-folds.
+
+The benchmark runner saves progress after each completed exact solve and each
+paired hold'em comparison. With `--resume`, it reuses finished calculations
+only when the seed, settings, source hash, Git state and runtime match. The final
+result appears after all depths complete. The registered seed requires a clean
+checkout. In the full hold'em comparison, both responders can use a 2 bb open
+through the half-pot action and both opponents use the same pot-odds fallback.
+
+## Step 62: Solving weighted river ranges
+
+The local **River solver** and `python -m poker_lab.play.river` take a five-card
+board, two ranges, a pot and two stacks. The smaller stack caps commitments.
+An unopened pot permits check, half pot, pot and all-in. A bet permits fold, call
+and one pot-sized raise when the effective stack allows it. Calling a raise ends
+the betting. The solver reports per-combo strategies and expected values alongside
+the two players' best-response gains averaged into exploitability.
+
+The deal gives a legal private-card pair a weight proportional to the product of
+the entered weights. Remove all combos that touch the board and all pairs that
+share a card. The public betting tree is kept once and every decision stores its
+action vectors across combos. A fold uses compatible opponent reach. At showdown,
+histograms indexed by hand rank give the weighted mass of worse hands minus better
+hands. Subtract the corresponding histograms for each of the actor's cards to
+remove private-card conflicts. A combo that shares both cards ties with itself,
+so its net contribution to this signed mass is zero.
+
+CFR+ alternates regret updates and weights later policies more in the average.
+The terminal chip values and blockers are exact for the chosen tree and ranges.
+The strategy is a finite-iteration estimate. Its residual exploitability comes
+from evaluating exact best responses to the averaged strategy. The small-game
+checks compare both the value and exploitability with a separately enumerated
+game and its sequence-form LP solution.
 
 # Part C: cross-cutting engineering
 

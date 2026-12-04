@@ -29,7 +29,7 @@ from typing import Any
 from poker_lab.schema import HandHistory, loads_hand, write_jsonl
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SESSION_ID = re.compile(r"^(pf|nl)-\d{8}-\d{6}-[0-9a-f]{4}$")
+SESSION_ID = re.compile(r"^(pf|mr|nl)-\d{8}-\d{6}-[0-9a-f]{4}$")
 
 
 def default_dir() -> Path:
@@ -53,7 +53,7 @@ class DataDir:
 
     @staticmethod
     def new_session_id(mode: str) -> str:
-        prefix = {"pushfold": "pf", "holdem": "nl"}[mode]
+        prefix = {"pushfold": "pf", "minraise": "mr", "holdem": "nl"}[mode]
         return f"{prefix}-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
 
     def hands_path(self, session_id: str) -> Path:
