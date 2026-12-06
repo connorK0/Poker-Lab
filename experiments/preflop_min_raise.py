@@ -1,4 +1,4 @@
-"""Development runner for the restricted heads-up preflop benchmark.
+"""Restricted heads-up preflop study, planned before seed 2026.
 
 The exact game compares a small blind allowed to min-raise with an embedded push/fold
 Nash strategy. Against the new opening size, the baseline re-shoves with its original
@@ -10,6 +10,27 @@ The full hold'em comparison uses the same duplicate deals and LBR action menu fo
 opponents at each stack. The menu includes the half-pot raise, which opens to 2 bb
 from the small blind. Local best response is a lower bound against each opponent.
 A difference between two such bounds does not order their true exploitabilities.
+
+Run once with seed 2026 from the clean registration commit. Use stacks 10, 15,
+20, 25 and 30 bb, 2,000 CFR+ iterations with the default averaging, and 2,000
+duplicate deals per stack and opponent. Sample 300 flop runouts for local best
+response and use the existing exact turn and river equity calculations. For each
+opponent, average the responder's all-in-adjusted payoffs over the two seats of
+each duplicate deal. Report both lower-bound estimates and a paired 95% t interval
+for their difference at each depth, in mbb per hand.
+
+Predictions selected on development seeds 98 and 99:
+
+P1. The LP exploitability has magnitude below 1e-7 bb at all five depths.
+Disabling the min-raise at 20 bb reproduces the push/fold LP value and action
+probabilities exactly.
+P2. The small blind's best-response gain against the embedded push/fold
+baseline is positive at 10 bb and increases strictly at every higher depth.
+P3. At each depth the average CFR+ strategy's exploitability is below 0.001 bb
+and its value differs from the LP value by less than 0.001 bb.
+P4. The paired responder payoff (min-raise opponent minus push/fold opponent)
+is negative at all five depths. At the shallowest and deepest depths its
+individual 95% intervals also have upper limits below zero.
 """
 
 from __future__ import annotations
