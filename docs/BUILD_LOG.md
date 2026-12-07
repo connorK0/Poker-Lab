@@ -8130,6 +8130,52 @@ result appears after all depths complete. The registered seed requires a clean
 checkout. In the full hold'em comparison, both responders can use a 2 bb open
 through the half-pot action and both opponents use the same pot-odds fallback.
 
+For the embedded push/fold baseline, the big blind uses its original shove-call
+probabilities as its re-shove probabilities against a 2 bb open. That convention
+supplies the big blind's policy at the added branch. For each seat, subtract the
+value of the baseline policy from the value of its best response to the other
+seat's fixed policy. If those gains are $g_\mathrm{SB}$ and $g_\mathrm{BB}$, the
+baseline's exploitability is $(g_\mathrm{SB}+g_\mathrm{BB})/2$.
+
+In full hold'em, let $y_{j,r}^M$ and $y_{j,r}^P$ be the responder's
+all-in-adjusted payoffs in duplicate deal $j$ and seat $r$, against the min-raise
+and push/fold opponents. Form
+$d_j=(y_{j,0}^M+y_{j,1}^M-y_{j,0}^P-y_{j,1}^P)/2$ before computing the mean.
+The 95% interval is $\bar d \pm t_{0.975,n-1}s_d/\sqrt{n}$, where the $n$
+observations are duplicate deals. Pairing preserves the covariance between the two
+payoffs on each deal. The payoff calculation samples 1,000 boards for preflop
+all-ins and uses exact showdown equity from the flop onward. Local best response
+uses a fixed action menu and a check-down continuation. Its equity estimate on
+the flop uses 300 sampled board runouts. Each tested responder gives a lower bound
+against its own opponent. Ordering the opponents by true exploitability would
+require exact full-game best responses.
+
+**Registered result.** Seed 2026 ran once from clean commit `9337bf5` on Kaggle
+CPU, with 2,000 duplicate deals per depth and opponent. The [raw report](../experiments/results/phase3/preflop_min_raise/min_raise.json)
+records the source hash, package versions and both payoff intervals. The last
+three columns below use thousandths of a big blind per hand.
+
+| Stack (bb) | Small blind gain against embedded push/fold (bb/hand) | Embedded push/fold exploitability (bb/hand) | Responder vs. push/fold | Responder vs. min-raise | Paired change, min-raise minus push/fold (95% interval) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 0.196 | 0.098 | +241.1 | +281.9 | +40.9 [−86.2, +167.9] |
+| 15 | 0.441 | 0.221 | +600.4 | +398.6 | −201.9 [−376.7, −27.0] |
+| 20 | 0.647 | 0.323 | +694.4 | +624.8 | −69.7 [−312.4, +173.1] |
+| 25 | 0.796 | 0.398 | +1002.1 | +578.6 | −423.5 [−720.3, −126.7] |
+| 30 | 0.897 | 0.448 | +1123.8 | +873.4 | −250.4 [−590.7, +89.9] |
+
+- **P1 held.** The maximum LP exploitability magnitude was $7.32\times10^{-15}$
+  bb, below $10^{-7}$ bb. Removing the min-raise at 20 bb reproduced the original
+  push/fold value and action probabilities exactly.
+- **P2 held.** The small blind's gain against embedded push/fold was positive at
+  10 bb and increased at every deeper stack.
+- **P3 held.** The largest CFR+ exploitability was $1.44\times10^{-5}$ bb and its
+  largest absolute value gap from the LP was $1.94\times10^{-5}$ bb. Both were
+  below the registered 0.001 bb thresholds at all five depths.
+- **P4 failed.** The point estimate was positive at 10 bb, and both endpoint
+  intervals crossed zero. Only the 15 and 25 bb intervals lay entirely below zero.
+
+[Private Kaggle run log](https://www.kaggle.com/code/connorkrolls/poker-lab-registered-preflop/log?scriptVersionId=379123849)
+
 ## Step 62: Solving weighted river ranges
 
 The local **River solver** and `python -m poker_lab.play.river` take a five-card

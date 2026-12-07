@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -45,6 +46,7 @@ HOLDEM_PRIOR_AVERAGING = "experiments/results/phase3/holdem_prior_averaging/repo
 HOLDEM_VALUE_AUDIT = "experiments/results/phase3/holdem_value_audit/report.json"
 HOLDEM_CONTINUATION = "experiments/results/phase3/holdem_continuation/report.json"
 HOLDEM_LABEL_STABILITY = "experiments/results/phase3/holdem_label_stability/report.json"
+MIN_RAISE = "experiments/results/phase3/preflop_min_raise/min_raise.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -3914,6 +3916,108 @@ def holdem_label_stability(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def min_raise_predictions(result: dict[str, Any]) -> dict[str, bool]:
+    """Score the four registered predictions at their original thresholds."""
+    exact = result["exact"]
+    gains = [row["min_raise_gain_bb"] for row in exact]
+    differences = [row["difference"] for row in result["full_holdem"]]
+    return {
+        "P1": result["matches_push_fold_with_min_raise_disabled"]
+        and all(abs(row["lp_exploitability_bb"]) < 1e-7 for row in exact),
+        "P2": gains[0] > 0 and all(a < b for a, b in pairwise(gains)),
+        "P3": all(
+            row["cfr_exploitability_bb"] < 0.001
+            and abs(row["cfr_value_bb"] - row["lp_value_bb"]) < 0.001
+            for row in exact
+        ),
+        "P4": all(delta["estimate"] < 0 for delta in differences)
+        and differences[0]["upper"] < 0
+        and differences[-1]["upper"] < 0,
+    }
+
+
+def preflop_min_raise(result: dict[str, Any]) -> dict[str, Any]:
+    exact = result["exact"]
+    played = result["full_holdem"]
+    first, last = exact[0], exact[-1]
+    max_lp = max(abs(row["lp_exploitability_bb"]) for row in exact)
+    max_cfr = max(row["cfr_exploitability_bb"] for row in exact)
+    max_gap = max(abs(row["cfr_value_bb"] - row["lp_value_bb"]) for row in exact)
+    below = sum(row["difference"]["upper"] < 0 for row in played)
+    checks = ", ".join(
+        f"{key} {'held' if passed else 'failed'}"
+        for key, passed in min_raise_predictions(result).items()
+    )
+
+    def interval_points(key: str) -> list[list[float]]:
+        return [
+            [row["stack"], row[key]["estimate"], row[key]["lower"], row[key]["upper"]]
+            for row in played
+        ]
+
+    gains = line_chart(
+        "Best responses in the restricted preflop game",
+        STACK,
+        axis("Big blinds per hand"),
+        [
+            series(
+                "Small blind gain against push/fold",
+                "c1",
+                [[row["stack"], row["min_raise_gain_bb"]] for row in exact],
+            ),
+            series(
+                "Push/fold exploitability",
+                "c2",
+                [[row["stack"], row["push_fold_exploitability_bb"]] for row in exact],
+            ),
+        ],
+        subtitle="Exploitability averages the best-response gains of the two seats.",
+    )
+    lbr = line_chart(
+        "Local best-response payoffs in full hold'em",
+        STACK,
+        axis("Responder payoff (mbb per hand)", fmt="signed"),
+        [
+            series("Against push/fold", "c2", interval_points("push_fold")),
+            series("Against min-raise", "c1", interval_points("min_raise")),
+        ],
+        refs=[ref(0, "Break-even")],
+        subtitle="Each payoff estimates a lower bound against that opponent.",
+    )
+    paired = line_chart(
+        "Paired change in responder payoff",
+        STACK,
+        axis("Min-raise minus push/fold (mbb per hand)", fmt="signed"),
+        [series("Paired change", "c3", interval_points("difference"))],
+        refs=[ref(0, "No change")],
+        subtitle="95% t intervals use the differences on the same duplicate deals.",
+    )
+    return section(
+        "preflop-min-raise",
+        "What does a minimum raise add?",
+        "Solve a heads-up preflop game with a 2 bb open and an all-in response. Then give both "
+        "opponents the same pot-odds fallback and compare their local best-response payoffs "
+        "in full hold'em.",
+        sources=[MIN_RAISE],
+        views={"": view(gains, lbr, paired)},
+        takeaways=[
+            f"The small blind's gain against embedded push/fold goes from "
+            f"{first['min_raise_gain_bb']:.3f} bb at {first['stack']} bb to "
+            f"{last['min_raise_gain_bb']:.3f} bb at {last['stack']} bb.",
+            f"The largest LP exploitability magnitude is {max_lp:.2g} bb. CFR+ reaches "
+            f"{max_cfr:.2g} bb exploitability or less, with a maximum value gap of "
+            f"{max_gap:.2g} bb.",
+            f"{below} of {len(played)} paired intervals lie entirely below zero. "
+            f"Registered predictions. {checks}.",
+        ],
+        method="The sequence-form LP uses exact card removal over 169 preflop classes. One "
+        "seed supplies 2,000 duplicate deals at each stack and each opponent. Pair the two "
+        "all-in-adjusted payoffs before forming each interval. The lower bounds describe "
+        "the specified responder. Ordering true exploitability would require exact best "
+        "responses in full hold'em.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -3936,6 +4040,7 @@ def build(load) -> dict[str, Any]:
     hv = load(HOLDEM_VALUE_AUDIT)
     hc = load(HOLDEM_CONTINUATION)
     hl = load(HOLDEM_LABEL_STABILITY)
+    mr = load(MIN_RAISE)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -3966,6 +4071,7 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_VALUE_AUDIT, hv),
             provenance(HOLDEM_CONTINUATION, hc),
             provenance(HOLDEM_LABEL_STABILITY, hl),
+            provenance(MIN_RAISE, {"meta": mr["metadata"]}),
         ],
         "sections": [
             charts(r),
@@ -4010,6 +4116,7 @@ def build(load) -> dict[str, Any]:
             holdem_value_audit(hv),
             holdem_continuation(hc),
             holdem_label_stability(hl),
+            preflop_min_raise(mr),
         ],
     }
 
