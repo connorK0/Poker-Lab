@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import itertools
-
 import numpy as np
 import pytest
 
-from poker_lab.games.base import CHANCE, Game
+from experiments.river_benchmark import EnumeratedRiver
 from poker_lab.games.evaluate import expected_value, exploitability
 from poker_lab.games.policy import TabularPolicy
 from poker_lab.games.river import RiverAction, RiverDeal, RiverNode, parse_range, river_tree
@@ -18,53 +16,6 @@ from poker_lab.solvers.lp import solve_lp
 from poker_lab.solvers.river import RiverSolver
 
 BOARD = parse_cards("2c 3d 7h 8s Tc")
-
-
-class EnumeratedRiver(Game):
-    """Tiny independent private-deal expansion for the standard sequence-form LP."""
-
-    def __init__(self, root, deal):
-        self.root = root
-        self.deal = deal
-        w0, w1 = deal.weights
-        pairs = itertools.product(np.flatnonzero(w0), np.flatnonzero(w1))
-        self.outcomes = tuple(
-            (f"{i},{j}", w0[i] * w1[j] / deal.joint_mass())
-            for i, j in pairs
-            if not set(deal.cards[:, i]).intersection(deal.cards[:, j])
-        )
-
-    def initial_state(self):
-        return None
-
-    def is_terminal(self, state):
-        return state is not None and state[0].actor is None
-
-    def current_player(self, state):
-        return CHANCE if state is None else state[0].actor
-
-    def legal_actions(self, state):
-        return tuple(action.label for action in state[0].actions)
-
-    def chance_outcomes(self, state):
-        return self.outcomes
-
-    def next_state(self, state, action):
-        if state is None:
-            i, j = map(int, action.split(","))
-            return self.root, (i, j)
-        node, hands = state
-        return next(move.child for move in node.actions if move.label == action), hands
-
-    def utility(self, state):
-        node, (i, j) = state
-        return node.payoff * (
-            np.sign(self.deal.ranks[j] - self.deal.ranks[i]) if node.showdown else 1
-        )
-
-    def information_set(self, state):
-        node, hands = state
-        return f"{node.history}|{hands[node.actor]}"
 
 
 def test_range_weights_and_board_removal():
