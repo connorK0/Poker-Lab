@@ -1,0 +1,427 @@
+{
+ "meta": {
+  "seed": 2026,
+  "config": {
+   "pot": 1.0,
+   "budgets": [
+    30,
+    100,
+    300,
+    1000,
+    3000
+   ]
+  },
+  "git": {
+   "commit": "e56db83cfdb3cc95d7454f84cb3e233cfff15d63",
+   "dirty": false
+  },
+  "timestamp_utc": "2026-12-07T05:26:18+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "packages": {
+   "numpy": "2.1.3",
+   "pandas": "2.3.3",
+   "scipy": "1.16.3",
+   "scikit-learn": "1.6.1",
+   "matplotlib": "3.10.0",
+   "pokerkit": "0.7.7",
+   "phevaluator": "0.6.0",
+   "torch": "2.14.1+cpu"
+  }
+ },
+ "cases": [
+  {
+   "name": "polarized",
+   "group": "control",
+   "board": [
+    "2c",
+    "3d",
+    "7h",
+    "8s",
+    "Tc"
+   ],
+   "stack": 1.0,
+   "range_sizes": [
+    2,
+    1
+   ],
+   "lp_value": 0.75,
+   "points": [
+    {
+     "iterations": 30,
+     "oop_value": 0.749731182795699,
+     "exploitability": 0.0002688172043011361,
+     "lp_value_gap": 0.0002688172043010528,
+     "bluff_share": 0.3335724533715925,
+     "call_frequency": 0.5
+    },
+    {
+     "iterations": 100,
+     "oop_value": 0.7499752475247525,
+     "exploitability": 2.4752475247524774e-05,
+     "lp_value_gap": 2.4752475247469263e-05,
+     "bluff_share": 0.33335533698593967,
+     "call_frequency": 0.5
+    },
+    {
+     "iterations": 300,
+     "oop_value": 0.7499972314507197,
+     "exploitability": 2.7685492802465017e-06,
+     "lp_value_gap": 2.7685492802742573e-06,
+     "bluff_share": 0.3333357942841955,
+     "call_frequency": 0.5
+    },
+    {
+     "iterations": 1000,
+     "oop_value": 0.7499997502497502,
+     "exploitability": 2.497502497589288e-07,
+     "lp_value_gap": 2.4975024981443994e-07,
+     "bluff_share": 0.3333335553337032,
+     "call_frequency": 0.5
+    },
+    {
+     "iterations": 3000,
+     "oop_value": 0.7499999722314784,
+     "exploitability": 2.7768521579374372e-08,
+     "lp_value_gap": 2.776852159325216e-08,
+     "bluff_share": 0.33333335801646546,
+     "call_frequency": 0.5
+    }
+   ]
+  },
+  {
+   "name": "board-plays",
+   "group": "control",
+   "board": [
+    "As",
+    "Ks",
+    "Qs",
+    "Js",
+    "Ts"
+   ],
+   "stack": 0.5,
+   "range_sizes": [
+    18,
+    18
+   ],
+   "lp_value": 0.5,
+   "points": [
+    {
+     "iterations": 30,
+     "oop_value": 0.500402647704937,
+     "exploitability": 0.00040322580645161274,
+     "lp_value_gap": 0.0004026477049370314
+    },
+    {
+     "iterations": 100,
+     "oop_value": 0.5000371238113911,
+     "exploitability": 3.7128712871287135e-05,
+     "lp_value_gap": 3.712381139109322e-05
+    },
+    {
+     "iterations": 300,
+     "oop_value": 0.5000041527626014,
+     "exploitability": 4.15282392026578e-06,
+     "lp_value_gap": 4.152762601350446e-06
+    },
+    {
+     "iterations": 1000,
+     "oop_value": 0.5000003746248757,
+     "exploitability": 3.746253746253746e-07,
+     "lp_value_gap": 3.7462487567641034e-07
+    },
+    {
+     "iterations": 3000,
+     "oop_value": 0.5000000416527762,
+     "exploitability": 4.1652782405864716e-08,
+     "lp_value_gap": 4.1652776228140453e-08
+    }
+   ]
+  },
+  {
+   "name": "unpaired-small",
+   "group": "small",
+   "board": [
+    "2s",
+    "5d",
+    "8c",
+    "Jh",
+    "Qs"
+   ],
+   "stack": 0.5,
+   "range_sizes": [
+    8,
+    8
+   ],
+   "lp_value": 0.5138299548712155,
+   "points": [
+    {
+     "iterations": 30,
+     "oop_value": 0.5128710809062509,
+     "exploitability": 0.0023063405447954523,
+     "lp_value_gap": 0.000958873964964635
+    },
+    {
+     "iterations": 100,
+     "oop_value": 0.5137846012583301,
+     "exploitability": 0.00023987205111145743,
+     "lp_value_gap": 4.535361288537931e-05
+    },
+    {
+     "iterations": 300,
+     "oop_value": 0.5138254530136687,
+     "exploitability": 3.957855510077716e-05,
+     "lp_value_gap": 4.501857546856947e-06
+    },
+    {
+     "iterations": 1000,
+     "oop_value": 0.513829675060602,
+     "exploitability": 8.32532221009194e-06,
+     "lp_value_gap": 2.798106135681877e-07
+    },
+    {
+     "iterations": 3000,
+     "oop_value": 0.5138299234955365,
+     "exploitability": 3.769586118931856e-06,
+     "lp_value_gap": 3.1375679054868044e-08
+    }
+   ]
+  },
+  {
+   "name": "unpaired-full",
+   "group": "full",
+   "board": [
+    "2s",
+    "5d",
+    "8c",
+    "Jh",
+    "Qs"
+   ],
+   "stack": 0.5,
+   "range_sizes": [
+    1081,
+    1081
+   ],
+   "lp_value": null,
+   "points": [
+    {
+     "iterations": 30,
+     "oop_value": 0.8022967874129459,
+     "exploitability": 0.0010700777687946972
+    },
+    {
+     "iterations": 100,
+     "oop_value": 0.8026254327032274,
+     "exploitability": 0.00017810255611194759
+    },
+    {
+     "iterations": 300,
+     "oop_value": 0.8026764503222334,
+     "exploitability": 3.248422527560302e-05
+    },
+    {
+     "iterations": 1000,
+     "oop_value": 0.8026897732293601,
+     "exploitability": 4.582608136100008e-06
+    },
+    {
+     "iterations": 3000,
+     "oop_value": 0.8026909697509446,
+     "exploitability": 9.546531157533789e-07
+    }
+   ]
+  },
+  {
+   "name": "paired-small",
+   "group": "small",
+   "board": [
+    "3h",
+    "3s",
+    "7c",
+    "Td",
+    "Qh"
+   ],
+   "stack": 1.8,
+   "range_sizes": [
+    8,
+    8
+   ],
+   "lp_value": 0.5496853508746397,
+   "points": [
+    {
+     "iterations": 30,
+     "oop_value": 0.5420837426836447,
+     "exploitability": 0.01826378119918199,
+     "lp_value_gap": 0.0076016081909949795
+    },
+    {
+     "iterations": 100,
+     "oop_value": 0.5490289670450954,
+     "exploitability": 0.0018703370863937738,
+     "lp_value_gap": 0.0006563838295442492
+    },
+    {
+     "iterations": 300,
+     "oop_value": 0.5496089569831173,
+     "exploitability": 0.00025155085410386024,
+     "lp_value_gap": 7.639389152236387e-05
+    },
+    {
+     "iterations": 1000,
+     "oop_value": 0.5496781642512032,
+     "exploitability": 4.234922785790671e-05,
+     "lp_value_gap": 7.186623436461481e-06
+    },
+    {
+     "iterations": 3000,
+     "oop_value": 0.5496845420855035,
+     "exploitability": 9.251908386166685e-06,
+     "lp_value_gap": 8.087891361086008e-07
+    }
+   ]
+  },
+  {
+   "name": "paired-full",
+   "group": "full",
+   "board": [
+    "3h",
+    "3s",
+    "7c",
+    "Td",
+    "Qh"
+   ],
+   "stack": 1.8,
+   "range_sizes": [
+    1081,
+    1081
+   ],
+   "lp_value": null,
+   "points": [
+    {
+     "iterations": 30,
+     "oop_value": 0.7880010000913913,
+     "exploitability": 0.009232615282074946
+    },
+    {
+     "iterations": 100,
+     "oop_value": 0.7936887875703038,
+     "exploitability": 0.002514337547654011
+    },
+    {
+     "iterations": 300,
+     "oop_value": 0.795556620871938,
+     "exploitability": 0.0005211708296571915
+    },
+    {
+     "iterations": 1000,
+     "oop_value": 0.795884494634269,
+     "exploitability": 8.804923753130689e-05
+    },
+    {
+     "iterations": 3000,
+     "oop_value": 0.7959244809519304,
+     "exploitability": 1.8854391152067773e-05
+    }
+   ]
+  },
+  {
+   "name": "flush-small",
+   "group": "small",
+   "board": [
+    "3c",
+    "5c",
+    "8d",
+    "Jc",
+    "Qh"
+   ],
+   "stack": 4.0,
+   "range_sizes": [
+    8,
+    8
+   ],
+   "lp_value": 0.4110405732458109,
+   "points": [
+    {
+     "iterations": 30,
+     "oop_value": 0.38921975654094315,
+     "exploitability": 0.030999475140923105,
+     "lp_value_gap": 0.02182081670486774
+    },
+    {
+     "iterations": 100,
+     "oop_value": 0.4089193586047327,
+     "exploitability": 0.004132504934857437,
+     "lp_value_gap": 0.002121214641078173
+    },
+    {
+     "iterations": 300,
+     "oop_value": 0.4108719228992543,
+     "exploitability": 0.0005349776695553338,
+     "lp_value_gap": 0.00016865034655660915
+    },
+    {
+     "iterations": 1000,
+     "oop_value": 0.4110286254460842,
+     "exploitability": 8.780039055972938e-05,
+     "lp_value_gap": 1.1947799726685915e-05
+    },
+    {
+     "iterations": 3000,
+     "oop_value": 0.41103929862972377,
+     "exploitability": 2.7774555413653812e-05,
+     "lp_value_gap": 1.2746160871213164e-06
+    }
+   ]
+  },
+  {
+   "name": "flush-full",
+   "group": "full",
+   "board": [
+    "3c",
+    "5c",
+    "8d",
+    "Jc",
+    "Qh"
+   ],
+   "stack": 4.0,
+   "range_sizes": [
+    1081,
+    1081
+   ],
+   "lp_value": null,
+   "points": [
+    {
+     "iterations": 30,
+     "oop_value": 0.7273897518206803,
+     "exploitability": 0.01724751111072126
+    },
+    {
+     "iterations": 100,
+     "oop_value": 0.737065944638773,
+     "exploitability": 0.004570068839681932
+    },
+    {
+     "iterations": 300,
+     "oop_value": 0.739683620206306,
+     "exploitability": 0.0011219182345857531
+    },
+    {
+     "iterations": 1000,
+     "oop_value": 0.7401583585285187,
+     "exploitability": 0.00021530103086501995
+    },
+    {
+     "iterations": 3000,
+     "oop_value": 0.7402500468911012,
+     "exploitability": 4.20178440554142e-05
+    }
+   ]
+  }
+ ],
+ "predictions": {
+  "P1": true,
+  "P2": true,
+  "P3": true,
+  "P4": true
+ }
+}

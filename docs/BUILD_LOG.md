@@ -8201,6 +8201,41 @@ from evaluating exact best responses to the averaged strategy. The small-game
 checks compare both the value and exploitability with a separately enumerated
 game and its sequence-form LP solution.
 
+**Registered benchmark.** The single seed-2026 run used clean commit `e56db83`
+on private Kaggle CPU. It measured the same CFR+ policy average at 30, 100,
+300, 1,000 and 3,000 iterations. The [raw report](../experiments/results/phase3/river_benchmark/river.json)
+records each board, range size, value and exploitability.
+
+The polarized control has one value combo and one bluff combo against a bluff
+catcher. With starting pot $P$ and bet $B$, the caller breaks even when the
+bluff share is $B/(P+2B)$. The bluff breaks even against checking when the
+caller defends at frequency $P/(P+B)$. The reference LP enumerates legal
+private deals and normalizes the joint weights by their sum. The full cases
+keep all $\binom{47}{2}=1{,}081$ legal combos per seat. Their weights vary by
+rank strength and by combo, and each tested board comes with a different
+stack-to-pot ratio.
+
+| Full-range case | Stack-to-pot ratio | Exploitability at 300 (% of pot) | Exploitability at 3,000 (% of pot) |
+| --- | ---: | ---: | ---: |
+| Unpaired | 0.5 | 0.00325 | 0.0000955 |
+| Paired | 1.8 | 0.05212 | 0.00189 |
+| Flush | 4.0 | 0.11219 | 0.00420 |
+
+- **P1 held.** At 300 iterations the polarized bet's bluff share was 0.333336
+  and its call frequency was 0.500000. The forced-split value was 0.500004 of
+  the pot and its exploitability was $4.15\times10^{-6}$ of the pot.
+- **P2 held.** At 3,000 iterations the three small cases had a maximum
+  absolute LP value gap of $1.27\times10^{-6}$ of the pot and maximum
+  exploitability of $2.78\times10^{-5}$ of the pot.
+- **P3 held.** At the practice tool's 300-iteration default, each full-range
+  residual was below 0.3% of the pot.
+- **P4 held.** At the tool's 3,000-iteration maximum, each full-range residual was
+  below 0.03% of the pot and no more than 3.75% of its 300-iteration value.
+
+These residuals apply to the tested boards, weighted ranges and bet menu. Each
+residual measures the improvement available to the two exact best responses
+inside that river game.
+
 # Part C: cross-cutting engineering
 
 ## C.1 Testing strategy

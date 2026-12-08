@@ -47,6 +47,7 @@ HOLDEM_VALUE_AUDIT = "experiments/results/phase3/holdem_value_audit/report.json"
 HOLDEM_CONTINUATION = "experiments/results/phase3/holdem_continuation/report.json"
 HOLDEM_LABEL_STABILITY = "experiments/results/phase3/holdem_label_stability/report.json"
 MIN_RAISE = "experiments/results/phase3/preflop_min_raise/min_raise.json"
+RIVER_BENCHMARK = "experiments/results/phase3/river_benchmark/river.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -4018,6 +4019,74 @@ def preflop_min_raise(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def river_benchmark(result: dict[str, Any]) -> dict[str, Any]:
+    cohorts = (("full", "Full ranges"), ("small", "Small LP references"), ("control", "Controls"))
+    names = {
+        "polarized": "Polarized bettor",
+        "board-plays": "Forced split",
+        "unpaired": "Unpaired · 0.5 pot stacks",
+        "paired": "Paired · 1.8 pot stacks",
+        "flush": "Flush · 4 pot stacks",
+    }
+    budgets = axis("CFR+ iterations", scale="log", fmt="int")
+
+    def curves(cases: list[dict[str, Any]], metric: str) -> list[dict[str, Any]]:
+        return [
+            series(
+                names[case["name"].removesuffix(f"-{case['group']}")],
+                f"c{index}",
+                [[p["iterations"], p[metric]] for p in case["points"]],
+            )
+            for index, case in enumerate(cases, 1)
+        ]
+
+    views = {}
+    for group, _ in cohorts:
+        cases = [case for case in result["cases"] if case["group"] == group]
+        gap = line_chart(
+            "Exploitability of the averaged strategy",
+            budgets,
+            axis("Exploitability (fraction of the pot)", fmt="sci"),
+            curves(cases, "exploitability"),
+            refs=[ref(300, "Practice default", axis_name="x")],
+            subtitle="Each point uses exact best responses to the two reported policies.",
+        )
+        charts = [gap]
+        if group != "full":
+            charts.append(
+                line_chart(
+                    "Value gap to the enumerated LP",
+                    budgets,
+                    axis("Absolute value gap (fraction of the pot)", fmt="sci"),
+                    curves(cases, "lp_value_gap"),
+                )
+            )
+        views[group] = view(*charts)
+    full = [case for case in result["cases"] if case["group"] == "full"]
+    default_max = max(case["points"][2]["exploitability"] for case in full)
+    final_max = max(case["points"][-1]["exploitability"] for case in full)
+    checks = ", ".join(
+        f"{key} {'held' if passed else 'failed'}" for key, passed in result["predictions"].items()
+    )
+    return section(
+        "river-benchmark",
+        "How quickly does the river solver converge?",
+        "Measure a single river betting round with weighted ranges and exact card removal. "
+        "Check small games against a sequence-form LP and use best-response gains on dense ranges.",
+        sources=[RIVER_BENCHMARK],
+        controls=[control("cohort", "Cases", cohorts)],
+        views=views,
+        takeaways=[
+            f"Across the three full-range cases, the largest exploitability was "
+            f"{default_max:.2%} of the pot at 300 iterations and {final_max:.3%} at 3,000.",
+            f"Registered predictions. {checks}.",
+        ],
+        method="The full cases weight all 1,081 legal combos per seat. Each synthetic case "
+        "combines one board texture with one stack-to-pot ratio. Evaluate the same CFR+ run "
+        "at five budgets and average the two best-response gains to compute exploitability.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -4041,6 +4110,7 @@ def build(load) -> dict[str, Any]:
     hc = load(HOLDEM_CONTINUATION)
     hl = load(HOLDEM_LABEL_STABILITY)
     mr = load(MIN_RAISE)
+    rv = load(RIVER_BENCHMARK)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -4072,6 +4142,7 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_CONTINUATION, hc),
             provenance(HOLDEM_LABEL_STABILITY, hl),
             provenance(MIN_RAISE, {"meta": mr["metadata"]}),
+            provenance(RIVER_BENCHMARK, rv),
         ],
         "sections": [
             charts(r),
@@ -4117,6 +4188,7 @@ def build(load) -> dict[str, Any]:
             holdem_continuation(hc),
             holdem_label_stability(hl),
             preflop_min_raise(mr),
+            river_benchmark(rv),
         ],
     }
 
