@@ -98,6 +98,7 @@ $B(a,b)$ the beta function.
   * [Step 60: Session results and uncertainty](#step-60-session-results-and-uncertainty)
   * [Step 61: A restricted preflop equilibrium](#step-61-a-restricted-preflop-equilibrium)
   * [Step 62: Solving weighted river ranges](#step-62-solving-weighted-river-ranges)
+  * [Step 63: A betting network trained on replayed gains](#step-63-a-betting-network-trained-on-replayed-gains)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
 * [Part D: mistakes and how they were caught](#part-d-mistakes-and-how-they-were-caught)
 * [Part E: glossary](#part-e-glossary)
@@ -8235,6 +8236,169 @@ stack-to-pot ratio.
 These residuals apply to the tested boards, weighted ranges and bet menu. Each
 residual measures the improvement available to the two exact best responses
 inside that river game.
+
+## Step 63: A betting network trained on replayed gains
+
+Step 57 chose the training labels: for each legal action, the mean gain over
+checking or calling across 32 shared draws, with all-ins before the river
+scored at equity. This step trains a small network on those labels and asks
+whether its choices beat the practice page's computed opponent. The code is
+[`experiments/holdem_betting_model.py`](../experiments/holdem_betting_model.py).
+
+**Data.** Each decision comes from a simulated heads-up hand between a
+pot-odds hero and an archetype opponent from the Phase 1 parameter families.
+The two stacks are a random split of 200 bb with at least 10 bb per seat. The
+hand stops at the hero's first decision with a legal raise on a randomly
+chosen street. After the labeled action, the hero plays pot odds again, so a
+label values *one* deviation from pot odds against that opponent. Training,
+validation and test opponents are disjoint parameter draws.
+
+**Inputs.** The network sees 27 numbers and nothing about the opponent's
+identity or hidden cards:
+* the street, position, and whether a bet is faced;
+* the pot, the amount to call and both stacks, mostly on a $\log(1+x)$
+  scale so that 2 bb and 200 bb fit on one axis;
+* the hero's equity against one uniformly random hand, plus simple rank,
+  suit and pair features of the hole cards;
+* the board's top rank, pairs, largest suit count and rank spread;
+* counts of earlier bets and raises by each seat and on this street, and who
+  made the last one.
+
+All 27 are computed from the hero's `SeatView`, the same view every agent
+receives: public information and the hero's own cards.
+
+**Multi-head regression with a mask.** The network has four outputs, one per
+action: fold, half pot, pot and all-in. Checking or calling is the reference,
+so its gain is zero by definition and needs no output. Some actions are
+illegal or coincide at a given decision. A mask $m_{ih} \in \{0, 1\}$ marks
+which heads have a label at decision $i$. The loss is the masked mean squared
+error
+$$
+L = \frac{\sum_i \sum_h m_{ih}\,(f_h(x_i) - y_{ih})^2}{\sum_i \sum_h m_{ih}},
+$$
+so an unlabeled head contributes nothing to the gradient. When the minimum
+raise is both the half-pot and the pot-size raise, its label feeds both
+heads. Targets are divided by 10 bb and inputs are standardized with the
+training set's mean and standard deviation.
+
+**Training.** Each member is a multilayer perceptron with two hidden layers
+of 64 ReLU units, fitted with Adam (learning rate $10^{-3}$, weight decay
+$10^{-4}$, batches of 128). *Early stopping* keeps the weights with the
+lowest validation loss and stops after 30 epochs without improvement. The
+five members stopped after 27 to 47 epochs, at a validation error of about
+38 bb².
+
+**Ensembling.** The network averages five members that differ only in their
+initialization and batch order. If each member's prediction has variance
+$\sigma^2$ and two members correlate at $\rho$, the average of $K$ members has
+variance
+$$
+\rho\,\sigma^2 + \frac{(1-\rho)\,\sigma^2}{K}.
+$$
+Averaging removes the part of the error that depends on the random seed. It
+cannot remove the part that all members share.
+
+**Choosing.** At a test decision the network picks the action with the
+largest predicted gain, $a^* = \arg\max_a \hat g(a)$, with $\hat g = 0$ for
+checking or calling. It therefore checks or calls when no prediction is
+positive. A raise that feeds two heads uses their mean.
+
+**Scoring.** Each test decision gets 64 new draws, independent of every
+training label. Choosing and scoring on the same draws would favor whichever
+action had lucky draws (the *winner's curse*, Step 56). Five choosers are
+scored on the same draws:
+* the network;
+* the computed opponent, which averages its look-ahead over the practice
+  page's fixed policy bank and falls back to pot odds when no deviation
+  clears its rule;
+* pot odds itself;
+* the shallow look-ahead given the opponent's *true* policy;
+* a split-half oracle. It chooses on one half of the draws and is scored on
+  the other, $\tfrac12[\bar g_2(\arg\max \bar g_1) + \bar g_1(\arg\max \bar g_2)]$,
+  which shows how much a 32-draw replay can find.
+
+Because every chooser is scored on the same decisions and draws, the
+differences are *paired*: the luck of the deal cancels. Gains are averaged
+within each of the 25 test opponents first, so an interval treats the
+opponent as the unit. The 95% interval is
+$\bar d \pm t_{0.975,\,24}\, s/\sqrt{25}$ with $t_{0.975,\,24} = 2.064$.
+
+**Registered run.** The plan and predictions are in the runner's docstring,
+committed at `8a99695`. The single seed-2026 run used that clean commit on
+private Kaggle CPU with four workers. It trained on 40 opponents (8 per
+archetype) with 60 decisions each, used 10 validation opponents and tested on
+25 new opponents with 24 decisions each. Labeling the 3,600 decisions took
+42 minutes. A second ensemble trained on every other training opponent. The
+[raw report](../experiments/results/phase3/holdem_betting_model/report.json)
+holds every number below.
+
+| Chooser | Gain over check or call, 40 training opponents (bb) | 20 training opponents (bb) |
+| --- | ---: | ---: |
+| Network | 1.93 [1.20, 2.66] | 1.71 [0.99, 2.43] |
+| Computed opponent | 1.43 [0.73, 2.13] | same |
+| Pot odds | 0.26 [0.07, 0.44] | same |
+| Look-ahead knowing the true policy | 2.34 [1.67, 3.01] | same |
+| Split-half oracle | 2.25 [1.56, 2.94] | same |
+
+The paired differences with 40 training opponents:
+* network minus computed opponent: +0.50 bb [+0.19, +0.81];
+* network minus pot odds: +1.67 bb [+1.05, +2.30];
+* known policy minus network: +0.41 bb [+0.22, +0.61].
+
+Each prediction is judged by its point estimate.
+* **P1 held.** The network gained more than the computed opponent, by 0.50 bb
+  per decision.
+* **P2 held.** The look-ahead that knows the opponent's true policy gained
+  0.41 bb more than the network.
+* **P3 held, narrowly.** Training on half of the opponents changed the
+  network's gain by 0.22 bb, against a limit of 0.25 bb.
+* **P4 held.** The network explained 43% of the variance of the test labels
+  ($R^2$ averaged over test opponents, [0.35, 0.52]). Test labels from 64
+  draws are themselves noisy, so $R^2$ cannot reach 1.
+
+**Decision.** Both lower bounds were above zero: +0.19 bb against the
+computed opponent and +1.05 bb against pot odds. The network advances to
+full-match qualification.
+
+**Reading it.** These analyses are *post hoc*.
+* **More opponents helped.** With 20 training opponents, the edge over the
+  computed opponent fell to +0.28 bb [−0.02, +0.58]. Its interval then
+  includes zero, and the validation error rose from 38 to 42 bb². On the
+  development seeds, half of the opponents did about as well, so this rests
+  on one seed. Training at scale should still use more opponents than this
+  pilot.
+* **The remaining gap is on the turn and river.** Pooled by street, the
+  network's lead over the computed opponent was +0.18 bb preflop, +0.50 on
+  the flop, +0.43 on the turn and +0.88 on the river. Its shortfall against
+  the known policy was 0.05 and 0.07 bb preflop and on the flop, but 0.62 on
+  the turn and 0.95 on the river. Late streets are where knowing the
+  opponent matters most.
+* **Half of the way.** The network closed 0.50 of the 0.91 bb between the
+  computed opponent and the known-policy look-ahead, about 55%.
+* **The oracle is not a ceiling.** It chooses from 32 noisy draws, and the
+  known-policy look-ahead beat it by 0.09 bb.
+* **The computed opponent chose the same action as pot odds** on 17% of test
+  decisions.
+* **Speed.** At the 95th percentile on Kaggle's CPU, computing the features
+  took 0.21 ms and the network 0.59 ms, far below the practice page's 1 s
+  budget.
+
+**Limits.** The network makes one decision per hand and pot odds plays the
+rest. Its training target and the test score share that continuation. The
+computed opponent's look-ahead instead assumes a checkdown after the
+decision, so part of the edge may come from matching the scoring rule. The
+opponents come from the Phase 1 archetype families. The network never sees
+which opponent it faces, so it learns one response to the whole population.
+
+**Platform note.** Linux starts worker processes by `fork` by default. The
+first Kaggle verification run of this pilot copied an older notebook without
+the `spawn` override and stalled in pytest, as an earlier verification run
+had. The fixed notebook forces `spawn`, as on Windows, and passed Ruff and
+all 712 tests in about ten minutes. The registered run used the same setting.
+
+**Next.** Qualify the network in full matches where it makes every
+decision, against the computed opponent and pot odds (Section 3, step 3).
+Register the plan on seeds 98 and 99 first.
 
 # Part C: cross-cutting engineering
 

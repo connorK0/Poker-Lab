@@ -48,6 +48,7 @@ HOLDEM_CONTINUATION = "experiments/results/phase3/holdem_continuation/report.jso
 HOLDEM_LABEL_STABILITY = "experiments/results/phase3/holdem_label_stability/report.json"
 MIN_RAISE = "experiments/results/phase3/preflop_min_raise/min_raise.json"
 RIVER_BENCHMARK = "experiments/results/phase3/river_benchmark/river.json"
+HOLDEM_BETTING_MODEL = "experiments/results/phase3/holdem_betting_model/report.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -4087,6 +4088,118 @@ def river_benchmark(result: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def holdem_betting_model(result: dict[str, Any]) -> dict[str, Any]:
+    trainings = (("full", "40 training opponents"), ("half_opponents", "20 training opponents"))
+    choosers = [
+        ("network", "Network"),
+        ("computed", "Computed opponent"),
+        ("pot_odds", "Pot odds"),
+        ("known", "Look-ahead knowing the true policy"),
+        ("oracle", "Split-half oracle"),
+    ]
+    gaps = [
+        ("network_minus_computed", "Network minus computed opponent"),
+        ("network_minus_pot_odds", "Network minus pot odds"),
+        ("known_minus_network", "Known policy minus network"),
+        ("oracle_minus_network", "Oracle minus network"),
+    ]
+    streets = ["preflop", "flop", "turn", "river"]
+    street_series = [
+        ("network", "Network", "c1"),
+        ("computed", "Computed opponent", "c2"),
+        ("pot_odds", "Pot odds", "c3"),
+        ("known", "Known policy", "c4"),
+    ]
+    gain_axis = axis("Gain over checking or calling (bb per decision)", fmt="signed")
+
+    def cell(c: dict[str, float]) -> tuple[float, float, float]:
+        return c["estimate"], c["lower"], c["upper"]
+
+    cfg = result["metadata"]["config"]
+    test_opponents = result["results"]["full"]["gain"]["network"]["n"]
+    archetypes = test_opponents // cfg["plan"]["test"][0]  # the plan counts per archetype
+    per_opponent = cfg["plan"]["test"][1]
+    test_draws = cfg["draws"]["test"]
+    views = {}
+    for key, label in trainings:
+        res = result["results"][key]
+        gain = dots_chart(
+            "Gain of each chooser's action",
+            [name for _, name in choosers],
+            gain_axis,
+            [dot_series("95% interval", "c1", [cell(res["gain"][k]) for k, _ in choosers])],
+            subtitle=f"{label}. Mean over {test_opponents} test opponents, each averaged over "
+            f"{per_opponent} decisions scored on {test_draws} new draws.",
+            refs=[ref(0, "Check or call", axis_name="x")],
+        )
+        paired = dots_chart(
+            "Paired differences on the same decisions",
+            [name for _, name in gaps],
+            axis("Difference in gain (bb per decision)", fmt="signed"),
+            [dot_series("95% interval", "c2", [cell(res["gaps"][k]) for k, _ in gaps])],
+            subtitle="Advance rule: the first two lower bounds must be above zero.",
+            refs=[ref(0, "No difference", axis_name="x")],
+        )
+        by_street = dots_chart(
+            "Gain by street",
+            [s.capitalize() for s in streets],
+            gain_axis,
+            [
+                dot_series(name, color, [(res["by_street_pooled"][s][k],) for s in streets])
+                for k, name, color in street_series
+            ],
+            subtitle="Pooled over all test decisions on each street, without intervals.",
+            refs=[ref(0, "Check or call", axis_name="x")],
+        )
+        views[key] = view(gain, paired, by_street)
+
+    full, half = result["results"]["full"], result["results"]["half_opponents"]
+    net, comp = full["gain"]["network"], full["gain"]["computed"]
+    vs_comp, vs_pot = full["gaps"]["network_minus_computed"], full["gaps"]["network_minus_pot_odds"]
+    known = full["gaps"]["known_minus_network"]
+    half_comp = half["gaps"]["network_minus_computed"]
+    r2 = full["label_r2"]
+    checks = ", ".join(
+        f"{p} {'held' if passed else 'failed'}" for p, passed in result["predictions"].items()
+    )
+    rule = "passed" if result["advance"] else "failed"
+    return section(
+        "holdem-betting-model",
+        "Does a trained betting network beat the computed opponent?",
+        "Train a small network to predict each betting action's gain over checking or calling "
+        "from replayed hands, then let it choose on new opponents. Compare its choices with "
+        "the practice page's computed opponent, pot odds, and a look-ahead that knows each "
+        "opponent's true policy.",
+        sources=[HOLDEM_BETTING_MODEL],
+        controls=[control("training", "Training set", trainings)],
+        views=views,
+        takeaways=[
+            f"The network's actions gained {net['estimate']:.2f} bb per decision over checking "
+            f"or calling, against {comp['estimate']:.2f} for the computed opponent. The paired "
+            f"difference was {vs_comp['estimate']:+.2f} bb ({vs_comp['lower']:+.2f} to "
+            f"{vs_comp['upper']:+.2f}), and {vs_pot['estimate']:+.2f} bb against pot odds "
+            f"({vs_pot['lower']:+.2f} to {vs_pot['upper']:+.2f}). The advance rule {rule}.",
+            f"Knowing each opponent's true policy gained {known['estimate']:.2f} bb more than the "
+            f"network ({known['lower']:.2f} to {known['upper']:.2f}). The network explained "
+            f"{r2['estimate']:.0%} of the variance of the test labels.",
+            f"Trained on half of the opponents, the network gained "
+            f"{half['gain']['network']['estimate']:.2f} bb, and its edge over the computed "
+            f"opponent was {half_comp['estimate']:+.2f} bb ({half_comp['lower']:+.2f} to "
+            f"{half_comp['upper']:+.2f}).",
+            f"At the 95th percentile, computing the features took "
+            f"{result['feature_ms_p95']:.2f} ms and the network {result['network_ms_p95']:.2f} ms. "
+            f"Registered predictions: {checks}, each by its point estimate.",
+        ],
+        method=f"Training used {cfg['plan']['train'][0] * archetypes} opponents with "
+        f"{cfg['plan']['train'][1]} decisions each, labeled on {cfg['draws']['train']} draws, "
+        f"and {cfg['plan']['val'][0] * archetypes} validation opponents for early stopping. "
+        "The network averages five MLPs with "
+        "two hidden layers of 64. Each test decision is one deviation from pot odds: after it, "
+        "the hero plays pot odds. Average within each test opponent before forming t "
+        "intervals.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -4111,6 +4224,7 @@ def build(load) -> dict[str, Any]:
     hl = load(HOLDEM_LABEL_STABILITY)
     mr = load(MIN_RAISE)
     rv = load(RIVER_BENCHMARK)
+    bm = load(HOLDEM_BETTING_MODEL)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -4143,6 +4257,7 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_LABEL_STABILITY, hl),
             provenance(MIN_RAISE, {"meta": mr["metadata"]}),
             provenance(RIVER_BENCHMARK, rv),
+            provenance(HOLDEM_BETTING_MODEL, {"meta": bm["metadata"]}),
         ],
         "sections": [
             charts(r),
@@ -4189,6 +4304,7 @@ def build(load) -> dict[str, Any]:
             holdem_label_stability(hl),
             preflop_min_raise(mr),
             river_benchmark(rv),
+            holdem_betting_model(bm),
         ],
     }
 
