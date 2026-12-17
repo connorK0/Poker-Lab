@@ -110,10 +110,9 @@ class CaptureSpot(Agent):
         return self.policy.act(view, rng)
 
 
-def label_draws(spot, truth, draws, seed):
-    """Each draw's net result in bb for every candidate action, raw and all-in adjusted."""
+def replay_values(spot, truth, actions, draws, seed):
+    """Each draw's net result in bb for each given action, raw and all-in adjusted."""
     equity = EquityCache(flop_sample=FLOP_SAMPLE)
-    actions = LocalBestResponse(truth, LBR).candidates(spot)
     posterior = exact_range(spot, truth, equity)
     combos = np.random.default_rng(seed).choice(len(posterior), size=draws, p=posterior)
     deck_rng = random.Random(seed)
@@ -124,6 +123,13 @@ def label_draws(spot, truth, draws, seed):
             hand = replay_hand(spot, action, deck, branch_seed, truth)
             for kind, value in zip(KINDS, lbr_result(hand, HERO, salt=branch_seed), strict=True):
                 results[kind][i, j] = value / TABLE.big_blind
+    return results
+
+
+def label_draws(spot, truth, draws, seed):
+    """Replay the standard candidate actions and name each one."""
+    actions = LocalBestResponse(truth, LBR).candidates(spot)
+    results = replay_values(spot, truth, actions, draws, seed)
     labels = [action_label(spot, action) for action in actions]
     return labels, actions.index(REFERENCE), results
 
