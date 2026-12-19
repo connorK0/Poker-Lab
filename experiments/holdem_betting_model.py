@@ -258,7 +258,8 @@ def paired_gains(results, actions):
 def label_training(spot, truth, draws, seed):
     actions = menu(spot, truth)
     gains = paired_gains(replay_values(spot, truth, actions, draws, seed)["allin_ev"], actions)
-    return head_targets([heads_of(spot, a) for a in actions], gains.mean(axis=0))
+    target, mask = head_targets([heads_of(spot, a) for a in actions], gains.mean(axis=0))
+    return {"target": target, "mask": mask}
 
 
 def label_test(spot, truth, engine, draws, seed):
@@ -292,11 +293,13 @@ def label_test(spot, truth, engine, draws, seed):
     }
 
 
-def evaluate(job: Job):
+def evaluate(job: Job, label=label_training):
+    """Source and label one opponent's decisions; ``label`` sets the training rows' targets."""
     truth = ParametricBotModel(job.params, equity_samples=EQUITY_SAMPLES)
     engine = practice_engine() if job.role == "test" else None
     rng = np.random.default_rng(job.seed)
     rows = []
+    began = time.perf_counter()
     with threadpool_limits(limits=1):
         for seed in derive_seeds(job.seed, job.decisions):
             spot = source_spot(truth, rng)
@@ -316,9 +319,10 @@ def evaluate(job: Job):
                     [g for g, m in zip(row["gains"], row["on_menu"], strict=True) if m],
                 )
             else:
-                row["target"], row["mask"] = label_training(spot, truth, job.draws, seed)
+                row.update(label(spot, truth, job.draws, seed))
             rows.append(row)
-    return {"role": job.role, "name": job.label, "rows": rows}
+    seconds = time.perf_counter() - began
+    return {"role": job.role, "name": job.label, "rows": rows, "seconds": seconds}
 
 
 def network_choice(row, prediction):
@@ -337,8 +341,12 @@ def scored(row, dist):
     return float(sum(p * row["gains"][i] for i, p in dist.items()))
 
 
-def fit(train_rows, val_rows, seed, *, width=64, epochs=400, patience=30, scale=10.0):
-    """Masked least squares on the labeled heads, stopped early on validation loss."""
+def train_network(train_rows, val_rows, seed, *, width=64, epochs=400, patience=30, scale=10.0):
+    """Masked least squares on the labeled heads, stopped early on validation loss.
+
+    Returns the network, the input mean and spread it normalizes by, and the fit's summary.
+    The network predicts gains divided by ``scale``.
+    """
     import torch
     from torch import nn
 
@@ -386,13 +394,21 @@ def fit(train_rows, val_rows, seed, *, width=64, epochs=400, patience=30, scale=
                 break
     model.load_state_dict(best_state)
     model.eval()
+    return model, mean, std, {"epochs": used, "validation_mse_bb2": best * scale**2}
+
+
+def fit(train_rows, val_rows, seed, *, scale=10.0, **options):
+    """A trained network as a function from rows to predicted gains in bb."""
+    import torch
+
+    model, mean, std, info = train_network(train_rows, val_rows, seed, scale=scale, **options)
 
     def predict_rows(rows):
         with torch.no_grad():
             xb = torch.tensor(np.stack([r["x"] for r in rows]))
             return (model((xb - mean) / std) * scale).numpy()
 
-    return predict_rows, {"epochs": used, "validation_mse_bb2": best * scale**2}
+    return predict_rows, info
 
 
 def ensemble(train_rows, val_rows, seed, size=ENSEMBLE):
