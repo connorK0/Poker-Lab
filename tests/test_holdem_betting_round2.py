@@ -1,16 +1,19 @@
+import functools
 import random
 
 import numpy as np
 import pytest
 
+from experiments import holdem_betting_model
 from experiments import holdem_betting_round2 as round2
-from experiments.holdem_betting_model import HEADS, practice_engine, source_spot
+from experiments.holdem_betting_model import HEADS, STREETS, practice_engine, source_spot
 from experiments.holdem_betting_round2 import NetworkAgent, look_ahead, play_hands
 from experiments.holdem_value_audit import pot_odds
 from poker_lab.bots import Archetype
 from poker_lab.bots.archetypes import mean_params
 from poker_lab.engine.agent import Agent
 from poker_lab.exploit.lbr.models import ParametricBotModel
+from poker_lab.schema import Street
 
 
 @pytest.fixture(scope="module")
@@ -84,6 +87,16 @@ def test_labels_let_the_given_network_finish_the_hand(truth, monkeypatch):
     assert len(built) >= 4
     assert row["mask"].any()
     assert row["look_ahead"].shape == (2 * len(HEADS),)
+
+
+def test_pot_odds_sources_a_street_the_network_never_reaches(truth, monkeypatch):
+    """A player who is all-in at its first decision never acts on the river."""
+    monkeypatch.setattr(holdem_betting_model, "SOURCE_HANDS", 60)
+    shoves = functools.partial(NetworkAgent, constant_network(27, [-1, -1, -1, 9]))
+    river = next(s for s in range(99) if np.random.default_rng(s).integers(len(STREETS)) == 3)
+    spot = source_spot(truth, np.random.default_rng(river), shoves)
+    assert spot.public.street is Street.RIVER
+    assert spot.legal.can_bet_or_raise
 
 
 def test_pot_odds_and_the_network_share_the_labeled_decisions():

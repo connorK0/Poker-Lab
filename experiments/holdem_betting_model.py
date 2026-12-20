@@ -121,17 +121,21 @@ class CaptureStreet(Agent):
 
 
 def source_spot(truth, rng, policy=pot_odds):
-    """Deal a fresh stack split each hand until the hero meets a raise decision on a street."""
+    """Deal a fresh stack split each hand until the hero meets a raise decision on a street.
+
+    A ``policy`` that never gets there hands over to pot odds for the same street.
+    """
     street = STREETS[int(rng.integers(len(STREETS)))]
-    hero = CaptureStreet(int(rng.integers(2**32)), street, policy)
     big_blind = TABLE.big_blind
-    for _ in range(SOURCE_HANDS):
-        hero_bb = int(rng.integers(MIN_BB, TOTAL_BB - MIN_BB + 1))
-        stacks = {HERO: hero_bb * big_blind, VILLAIN: (TOTAL_BB - hero_bb) * big_blind}
-        seed, button = int(rng.integers(2**32)), int(rng.integers(2))
-        table(hero, opponent(truth), seed, button=button, starting_stacks=stacks).play_hand()
-        if hero.spot is not None:
-            return hero.spot
+    for player in (policy,) if policy is pot_odds else (policy, pot_odds):
+        hero = CaptureStreet(int(rng.integers(2**32)), street, player)
+        for _ in range(SOURCE_HANDS):
+            hero_bb = int(rng.integers(MIN_BB, TOTAL_BB - MIN_BB + 1))
+            stacks = {HERO: hero_bb * big_blind, VILLAIN: (TOTAL_BB - hero_bb) * big_blind}
+            seed, button = int(rng.integers(2**32)), int(rng.integers(2))
+            table(hero, opponent(truth), seed, button=button, starting_stacks=stacks).play_hand()
+            if hero.spot is not None:
+                return hero.spot
     raise ValueError(f"no {street.value} raise decision in {SOURCE_HANDS} hands")
 
 

@@ -4,7 +4,8 @@ Round 1 (Steps 63 and 64) labeled each decision with a pot-odds player finishing
 so it valued one deviation from pot odds. Here the round-1 network finishes the hand, which
 makes each label the value of one deviation from the network itself: one step of policy
 iteration. Half of the labeled decisions come from hands the network plays and half from
-hands pot odds plays, so the new network also sees decisions its predecessor avoids.
+hands pot odds plays, so the new network also sees decisions its predecessor avoids. Where
+the network does not reach a street in 500 hands, pot odds plays those hands too.
 
 Two networks train on the same labels. ``round2`` sees the round-1 features. ``hybrid`` also
 sees the computed opponent's mean look-ahead gain for each action and its spread over the
