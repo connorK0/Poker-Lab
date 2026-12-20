@@ -109,8 +109,8 @@ ENSEMBLE = 5
 class CaptureStreet(Agent):
     """Capture the hero's first decision with a legal raise on one street."""
 
-    def __init__(self, seed: int, street: Street) -> None:
-        self.policy = pot_odds(seed)
+    def __init__(self, seed: int, street: Street, policy=pot_odds) -> None:
+        self.policy = policy(seed)
         self.street = street
         self.spot: SeatView | None = None
 
@@ -120,10 +120,10 @@ class CaptureStreet(Agent):
         return self.policy.act(view, rng)
 
 
-def source_spot(truth, rng):
+def source_spot(truth, rng, policy=pot_odds):
     """Deal a fresh stack split each hand until the hero meets a raise decision on a street."""
     street = STREETS[int(rng.integers(len(STREETS)))]
-    hero = CaptureStreet(int(rng.integers(2**32)), street)
+    hero = CaptureStreet(int(rng.integers(2**32)), street, policy)
     big_blind = TABLE.big_blind
     for _ in range(SOURCE_HANDS):
         hero_bb = int(rng.integers(MIN_BB, TOTAL_BB - MIN_BB + 1))
@@ -213,13 +213,18 @@ def head_targets(heads, gains):
     return target, mask
 
 
-def computed_choice(engine, baseline, view):
-    """The practice page's computed opponent: one action, or the pot-odds fallback mixture."""
+def computed_values(engine, baseline, view):
+    """Each bank policy's look-ahead value of every candidate action: (actions, values)."""
     equity = EquityCache(flop_sample=engine.config.flop_sample)
     extra = tuple(o.decision for o in baseline.options)
     rows = [dict(m.scores(view, extra=extra, equity=equity)) for m in engine.members]
     candidates = tuple(rows[0])
-    values = np.asarray([[row[a] for a in candidates] for row in rows])
+    return candidates, np.asarray([[row[a] for a in candidates] for row in rows])
+
+
+def computed_choice(engine, baseline, view):
+    """The practice page's computed opponent: one action, or the pot-odds fallback mixture."""
+    candidates, values = computed_values(engine, baseline, view)
     reference = sum(
         o.probability * values[:, candidates.index(o.decision)] for o in baseline.options
     )
@@ -293,15 +298,18 @@ def label_test(spot, truth, engine, draws, seed):
     }
 
 
-def evaluate(job: Job, label=label_training):
-    """Source and label one opponent's decisions; ``label`` sets the training rows' targets."""
+def evaluate(job: Job, label=label_training, source=pot_odds):
+    """Source and label one opponent's decisions.
+
+    ``label`` sets the training rows' targets, and ``source(seed)`` the hero who reaches them.
+    """
     truth = ParametricBotModel(job.params, equity_samples=EQUITY_SAMPLES)
     rng = np.random.default_rng(job.seed)
     rows = []
     began = time.perf_counter()
     with threadpool_limits(limits=1):
         for seed in derive_seeds(job.seed, job.decisions):
-            spot = source_spot(truth, rng)
+            spot = source_spot(truth, rng, source)
             start = time.perf_counter()
             x = features(spot, EquityCache(flop_sample=LBR.flop_sample))
             row = {

@@ -182,12 +182,17 @@ def sampled_deck(spot, combo, rng):
     return (*fixed, *tail)
 
 
-def replay_hand(spot, action, deck, seed, truth, *, checkdown=False, play_through=Street.RIVER):
-    """Play real betting through a specified street, then check or call to the river."""
+def replay_hand(
+    spot, action, deck, seed, truth, *, checkdown=False, play_through=Street.RIVER, hero=pot_odds
+):
+    """Play real betting through a specified street, then check or call to the river.
+
+    ``hero(seed)`` builds the player that finishes the hero's hand.
+    """
     prefix = [a for a in spot.public.actions if a.action_type.is_decision]
-    hero = Replay(
+    actor = Replay(
         tuple(a for a in prefix if a.seat == HERO),
-        pot_odds(seed),
+        hero(seed),
         pivot=spot,
         forced=action,
         checkdown=checkdown,
@@ -202,9 +207,9 @@ def replay_hand(spot, action, deck, seed, truth, *, checkdown=False, play_throug
     )
     starting_stacks = {seat.seat: seat.starting_stack for seat in spot.public.seats}
     hand = table(
-        hero, villain, seed, button=spot.public.button_seat, starting_stacks=starting_stacks
+        actor, villain, seed, button=spot.public.button_seat, starting_stacks=starting_stacks
     ).play_hand(deck)
-    if not hero.used_pivot:
+    if not actor.used_pivot:
         raise ValueError("replay ended before the selected decision")
     return hand
 

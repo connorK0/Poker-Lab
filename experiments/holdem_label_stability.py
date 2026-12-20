@@ -110,8 +110,11 @@ class CaptureSpot(Agent):
         return self.policy.act(view, rng)
 
 
-def replay_values(spot, truth, actions, draws, seed):
-    """Each draw's net result in bb for each given action, raw and all-in adjusted."""
+def replay_values(spot, truth, actions, draws, seed, hero=pot_odds):
+    """Each draw's net result in bb for each given action, raw and all-in adjusted.
+
+    ``hero(seed)`` builds the player that finishes the hero's hand.
+    """
     equity = EquityCache(flop_sample=FLOP_SAMPLE)
     posterior = exact_range(spot, truth, equity)
     combos = np.random.default_rng(seed).choice(len(posterior), size=draws, p=posterior)
@@ -120,7 +123,7 @@ def replay_values(spot, truth, actions, draws, seed):
     for i, (combo, branch_seed) in enumerate(zip(combos, derive_seeds(seed, draws), strict=True)):
         deck = sampled_deck(spot, combo, deck_rng)
         for j, action in enumerate(actions):
-            hand = replay_hand(spot, action, deck, branch_seed, truth)
+            hand = replay_hand(spot, action, deck, branch_seed, truth, hero=hero)
             for kind, value in zip(KINDS, lbr_result(hand, HERO, salt=branch_seed), strict=True):
                 results[kind][i, j] = value / TABLE.big_blind
     return results
