@@ -120,3 +120,16 @@ def test_risk_labels_charge_each_result_for_its_square(truth, monkeypatch):
     shove = HEADS.index("all_in")
     assert row["target"][shove] == pytest.approx(1)
     assert row["risk_target"][shove] == pytest.approx(1 - round2.RISK * 100**2)
+
+
+@pytest.mark.parametrize("extra", [[], ["--quick"]])
+def test_the_registered_seed_refuses_another_network_or_the_quick_plan(
+    tmp_path, monkeypatch, extra
+):
+    other = tmp_path / "other.npz"
+    np.savez(other, x=np.zeros(1))
+    argv = ["round2", "--seed", "2026", "--network", str(other), *extra]
+    monkeypatch.setattr("sys.argv", argv)
+    monkeypatch.setattr(round2, "run", lambda *a: pytest.fail("the run started"))
+    with pytest.raises(SystemExit):
+        round2.main()

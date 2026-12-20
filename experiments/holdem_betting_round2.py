@@ -21,15 +21,42 @@ the current m*/v*. That ratio was 0.004 to 0.005 for every player on seed 99 at 
 
 Each player then makes every decision against new opponents: chips per hand on shared
 decks, stack splits and seats, and whole matches from 100 bb. Opponents are the independent
-units. Development seeds 98 and 99 only; nothing here is registered.
+units.
 
-Run with ``python -m experiments.holdem_betting_round2 --seed 98 --network <npz> --out <json>``.
+Development, 120 play opponents per seed (seed 98 first). The chip-trained networks gained
+over the computed opponent in bb per hand (round2 +1.09 [+0.78, +1.39] and +1.24 [+0.88,
++1.59]) but won fewer matches (seed 99, 20 matches per opponent: -0.076 [-0.104, -0.049]),
+through all-ins against tight opponents that earned nothing. The risk-trained networks, with 20
+matches per opponent, won more: ``risk`` +0.137 [+0.118, +0.156] and +0.129 [+0.108, +0.151],
+``hybrid_risk`` +0.115 [+0.095, +0.136] and +0.100 [+0.080, +0.120], with bb per hand
+-0.02 [-0.20, +0.16] and +0.05 [-0.13, +0.23] (``risk``), +0.29 [+0.12, +0.45] and +0.30
+[+0.12, +0.48] (``hybrid_risk``). The risk label, its weight 0.004 and the 20 matches were
+chosen post hoc, after seed 99's chip-trained results; all are frozen from here on.
+
+Registered for seed 2026, once, in the full configuration. Round 1 is the registered scaled
+network (Step 64, SHA-256 below); everything else is as in development. Primary player:
+``risk`` (no look-ahead; about 33 ms per decision at the 95th percentile, against about 105 ms
+for the computed opponent). Opponents are the units; 95% t intervals.
+R1. Match wins, risk minus computed: lower bound above 0 (predicted about +0.13).
+R2. bb per hand, risk minus computed: lower bound above -0.25, a non-inferiority margin
+    (predicted about 0).
+The network advances to full-match qualification only if R1 and R2 both hold.
+Secondary, reported with no decision attached: hybrid_risk minus computed in wins (predicted
+about +0.11, lower bound above 0) and in bb per hand (about +0.3, lower bound above 0); risk
+minus round2 and hybrid_risk minus hybrid in wins (both about +0.15); wins per archetype; capped
+matches. Limits: the opponents are parametric bots of the family the networks train against,
+stacks start at 100 bb, and a match capped at 400 hands goes to the chip leader.
+
+Run with ``python -m experiments.holdem_betting_round2 --seed 98 --network <npz> --out <json>``
+for development, and ``--seed 2026 --network <registered scaled network.npz>`` for the
+registered run, which writes to ``experiments/results/phase3/holdem_betting_risk/``.
 """
 
 from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import random
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -38,7 +65,7 @@ from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from experiments.common import derive_seeds, positive_int, run_metadata, save_json
+from experiments.common import RESULTS_ROOT, derive_seeds, positive_int, run_metadata, save_json
 from experiments.holdem_betting_model import (
     HEADS,
     MIN_BB,
@@ -79,6 +106,8 @@ from poker_lab.strategy.baselines import PotOddsStrategy
 
 SALT = 9815
 RISK = 0.004  # per bb
+ROUND1_SHA256 = "aa4f686534c04de26be965c33eb4e531f1baa42377eb15ffa1ac3d333b8fc845"  # Step 64
+REGISTERED = RESULTS_ROOT / "phase3" / "holdem_betting_risk" / "report.json"
 WIDTH = 64
 START_BB, HAND_CAP = 100, 400
 PLANS = {  # opponents per archetype and decisions (train, val) or decks (play)
@@ -354,12 +383,22 @@ def run(seed, network, workers, mode, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, required=True, choices=(98, 99))
+    parser.add_argument("--seed", type=int, required=True, choices=(98, 99, 2026))
     parser.add_argument("--network", type=Path, required=True)
     parser.add_argument("--workers", type=positive_int, default=4)
     parser.add_argument("--quick", action="store_true")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.seed == 2026:
+        if args.quick:
+            parser.error("the registered seed requires the full configuration")
+        if hashlib.sha256(args.network.read_bytes()).hexdigest() != ROUND1_SHA256:
+            parser.error("the registered run starts from the Step 64 network")
+        args.out = args.out or REGISTERED
+        if args.out.exists():
+            parser.error("the registered result already exists")
+    elif args.out is None:
+        parser.error("provide --out for development results")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     mode = "quick" if args.quick else "full"
     report = run(args.seed, args.network, args.workers, mode, args.out)
