@@ -296,7 +296,6 @@ def label_test(spot, truth, engine, draws, seed):
 def evaluate(job: Job, label=label_training):
     """Source and label one opponent's decisions; ``label`` sets the training rows' targets."""
     truth = ParametricBotModel(job.params, equity_samples=EQUITY_SAMPLES)
-    engine = practice_engine() if job.role == "test" else None
     rng = np.random.default_rng(job.seed)
     rows = []
     began = time.perf_counter()
@@ -313,7 +312,8 @@ def evaluate(job: Job, label=label_training):
                 "effective_bb": min(spot.public.stacks) / TABLE.big_blind,
             }
             if job.role == "test":
-                row.update(label_test(spot, truth, engine, job.draws, seed))
+                # Every spot has the same hand id, so a kept engine would reuse a stale range.
+                row.update(label_test(spot, truth, practice_engine(), job.draws, seed))
                 row["target"], row["mask"] = head_targets(
                     [tuple(h) for h, m in zip(row["heads"], row["on_menu"], strict=True) if m],
                     [g for g, m in zip(row["gains"], row["on_menu"], strict=True) if m],

@@ -1,14 +1,23 @@
 import numpy as np
 import pytest
 
+from experiments import holdem_betting_model
+from experiments.holdem_betting_correction import check_unaffected
 from experiments.holdem_betting_model import (
+    Job,
     assess,
+    computed_choice,
     decide,
+    evaluate,
     fit,
     head_targets,
     network_choice,
+    practice_engine,
     scored,
 )
+from poker_lab.bots import Archetype
+from poker_lab.bots.archetypes import mean_params
+from poker_lab.strategy.baselines import PotOddsStrategy
 
 
 def test_a_shared_minimum_raise_labels_both_raise_heads():
@@ -88,3 +97,31 @@ def test_the_network_advances_only_when_both_paired_gains_are_clearly_positive()
     assert advance
     assert checks == {"P1": True, "P2": True, "P3": True, "P4": True}
     assert not decide(results(-0.1))[1]
+
+
+def test_the_computed_opponent_starts_every_test_decision_without_an_earlier_hand(monkeypatch):
+    # Each decision is dealt at a new table, so the hand ids repeat and cannot trigger a reset.
+    seen = []
+
+    def label(spot, truth, engine, draws, seed):
+        baseline = PotOddsStrategy(seed=seed).action_distribution(spot)
+        chosen = computed_choice(engine, baseline, spot)
+        seen.append((spot.public.hand_id, chosen))
+        assert chosen == computed_choice(practice_engine(), baseline, spot)
+        return {"heads": [], "on_menu": [], "gains": []}
+
+    monkeypatch.setattr(holdem_betting_model, "label_test", label)
+    evaluate(Job("test", "lag", mean_params(Archetype.LAG), 3, 12, 2))
+    assert len({hand_id for hand_id, _ in seen}) == 1
+
+
+def test_the_correction_stops_when_an_unaffected_gain_moves():
+    def result(pot_odds):
+        cell = {"estimate": 1.0, "lower": 0.5, "upper": 1.5}
+        gain = {name: dict(cell) for name in ("network", "pot_odds", "known", "oracle")}
+        gain["pot_odds"]["estimate"] = pot_odds
+        return {"gain": gain}
+
+    assert check_unaffected(result(1.0), result(1.0))["pot_odds"] == 0
+    with pytest.raises(ValueError, match="same decisions"):
+        check_unaffected(result(1.0), result(1.01))
