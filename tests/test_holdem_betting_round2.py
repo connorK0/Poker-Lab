@@ -103,3 +103,20 @@ def test_pot_odds_and_the_network_share_the_labeled_decisions():
     arrays = constant_network(27, [0, 0, 0, 0])
     assert isinstance(round2.source_player(arrays, 1), NetworkAgent)
     assert type(round2.source_player(arrays, 2)) is type(pot_odds(2))
+
+
+def test_risk_labels_charge_each_result_for_its_square(truth, monkeypatch):
+    """An action that swings 100 bb for nothing loses to checking; only the risk target says so."""
+    spot = source_spot(truth, np.random.default_rng(1))
+
+    def replayed(spot, truth, actions, draws, seed, hero):
+        ev, raw = np.zeros((2, len(actions))), np.zeros((2, len(actions)))
+        shove = next(i for i, a in enumerate(actions) if a.to_amount == spot.legal.max_raise_to)
+        ev[:, shove], raw[:, shove] = 1.0, (100.0, -100.0)
+        return {"allin_ev": ev, "raw": raw}
+
+    monkeypatch.setattr(round2, "replay_values", replayed)
+    row = round2.label_round2(spot, truth, 2, 7, arrays=None)
+    shove = HEADS.index("all_in")
+    assert row["target"][shove] == pytest.approx(1)
+    assert row["risk_target"][shove] == pytest.approx(1 - round2.RISK * 100**2)

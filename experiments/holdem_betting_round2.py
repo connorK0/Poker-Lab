@@ -11,6 +11,14 @@ Two networks train on the same labels. ``round2`` sees the round-1 features. ``h
 sees the computed opponent's mean look-ahead gain for each action and its spread over the
 policy bank, so it learns a correction to that player.
 
+``risk`` and ``hybrid_risk`` are the same two networks trained to value risk (added post hoc:
+on seed 99 the first two won more chips per hand but fewer matches, through all-ins that
+earned nothing against tight opponents). The replays are the same; each result x in bb scores
+x - RISK * x^2, with the expected x adjusted for all-ins and the square taken from the actual
+result. In the diffusion approximation a player with mean m and variance v per hand wins a
+match more often the larger m / v is, and improving m / v means improving m - (m*/v*) v around
+the current m*/v*. That ratio was 0.004 to 0.005 for every player on seed 99 at 100 bb.
+
 Each player then makes every decision against new opponents: chips per hand on shared
 decks, stack splits and seats, and whole matches from 100 bb. Opponents are the independent
 units. Development seeds 98 and 99 only; nothing here is registered.
@@ -70,13 +78,15 @@ from poker_lab.schema import FULL_DECK
 from poker_lab.strategy.baselines import PotOddsStrategy
 
 SALT = 9815
+RISK = 0.004  # per bb
 WIDTH = 64
 START_BB, HAND_CAP = 100, 400
 PLANS = {  # opponents per archetype and decisions (train, val) or decks (play)
-    "full": {"train": (32, 60), "val": (4, 60), "play": (24, 100), "draws": 32},
-    "quick": {"train": (1, 4), "val": (1, 4), "play": (1, 4), "draws": 8},
+    # pairs: match decks per opponent, each played from both seats
+    "full": {"train": (32, 60), "val": (4, 60), "play": (24, 100), "pairs": 10, "draws": 32},
+    "quick": {"train": (1, 4), "val": (1, 4), "play": (1, 4), "pairs": 1, "draws": 8},
 }
-PLAYERS = ("round1", "round2", "hybrid", "computed", "pot_odds")
+PLAYERS = ("round1", "round2", "hybrid", "risk", "hybrid_risk", "computed", "pot_odds")
 GAPS = (
     ("round2", "computed"),
     ("hybrid", "computed"),
@@ -84,6 +94,10 @@ GAPS = (
     ("round2", "round1"),
     ("hybrid", "round2"),
     ("round2", "pot_odds"),
+    ("risk", "computed"),
+    ("hybrid_risk", "computed"),
+    ("risk", "round2"),
+    ("hybrid_risk", "hybrid"),
 )
 
 
@@ -154,13 +168,21 @@ def source_player(arrays, seed):
 
 
 def label_round2(spot, truth, draws, seed, *, arrays):
-    """Mean gain of each action over check or call when the network finishes the hand."""
+    """Mean gain of each action over check or call when the network finishes the hand, and the
+    same gain with each result x scored x - RISK * x^2."""
     actions = menu(spot, truth)
     finish = functools.partial(NetworkAgent, arrays)
-    results = replay_values(spot, truth, actions, draws, seed, hero=finish)["allin_ev"]
-    gains = paired_gains(results, actions).mean(axis=0)
-    target, mask = head_targets([heads_of(spot, a) for a in actions], gains)
-    return {"target": target, "mask": mask, "look_ahead": look_ahead(practice_engine(), spot)}
+    results = replay_values(spot, truth, actions, draws, seed, hero=finish)
+    heads = [heads_of(spot, a) for a in actions]
+    target, mask = head_targets(heads, paired_gains(results["allin_ev"], actions).mean(axis=0))
+    utility = results["allin_ev"] - RISK * results["raw"] ** 2
+    risk_target, _ = head_targets(heads, paired_gains(utility, actions).mean(axis=0))
+    return {
+        "target": target,
+        "risk_target": risk_target,
+        "mask": mask,
+        "look_ahead": look_ahead(practice_engine(), spot),
+    }
 
 
 def build(name, networks, seed):
@@ -168,7 +190,7 @@ def build(name, networks, seed):
         return pot_odds(seed)
     if name == "computed":
         return practice_engine()
-    return NetworkAgent(networks[name], seed, hybrid=name == "hybrid")
+    return NetworkAgent(networks[name], seed, hybrid=name.startswith("hybrid"))
 
 
 class Timed(Agent):
@@ -219,11 +241,12 @@ def play_match(hero, truth, seed, button):
     return float(0.5 * (1 + np.sign(sim.stacks[HERO] - stack))), HAND_CAP, True
 
 
-def play_opponent(job, networks):
+def play_opponent(job, networks, pairs):
     """Every player against one opponent, on the same hands and the same match decks."""
     archetype, params, seed, decks = job
     truth = ParametricBotModel(params, equity_samples=EQUITY_SAMPLES)
     hand_seed, match_seed, hero_seed = derive_seeds(seed, 3)
+    match_seeds = [match_seed, *derive_seeds([match_seed, SALT], pairs - 1)]
     row = {"archetype": archetype, "bb_per_hand": {}, "win": {}, "ms": {}, "capped": {}}
     with threadpool_limits(limits=1):
         for name in PLAYERS:
@@ -231,7 +254,8 @@ def play_opponent(job, networks):
             row["bb_per_hand"][name] = play_hands(hero, truth, hand_seed, decks)
             # A new player per match: hand ids restart on every table.
             matches = [
-                play_match(build(name, networks, hero_seed), truth, match_seed, button)
+                play_match(build(name, networks, hero_seed), truth, s, button)
+                for s in match_seeds
                 for button in (0, 1)
             ]
             row["win"][name] = float(np.mean([m[0] for m in matches]))
@@ -271,6 +295,10 @@ def with_look_ahead(rows):
     return [{**r, "x": np.concatenate([r["x"], r["look_ahead"]])} for r in rows]
 
 
+def for_risk(rows):
+    return [{**r, "target": r["risk_target"]} for r in rows]
+
+
 def summarize(played):
     out = {}
     for metric in ("bb_per_hand", "win"):
@@ -292,8 +320,11 @@ def run(seed, network, workers, mode, out):
     rows = label_rows(seed, networks["round1"], plan, workers)
     labeled = time.perf_counter()
     fits = {}
-    for name, convert in (("round2", list), ("hybrid", with_look_ahead)):
-        train, val = convert(rows["train"]), convert(rows["val"])
+    sets = {"round2": rows, "hybrid": {k: with_look_ahead(r) for k, r in rows.items()}}
+    sets["risk"] = {k: for_risk(r) for k, r in sets["round2"].items()}
+    sets["hybrid_risk"] = {k: for_risk(r) for k, r in sets["hybrid"].items()}
+    for name, data in sets.items():
+        train, val = data["train"], data["val"]
         networks[name], fits[name] = train_ensemble(train, val, seed, WIDTH)
         np.savez_compressed(out.parent / f"{name}.npz", **networks[name])
     np.savez_compressed(
@@ -301,13 +332,14 @@ def run(seed, network, workers, mode, out):
         **{
             f"{role}_{k}": np.stack([r[k] for r in rs])
             for role, rs in rows.items()
-            for k in ("x", "look_ahead", "target", "mask")
+            for k in ("x", "look_ahead", "target", "risk_target", "mask")
         },
     )
     jobs = [(*o, plan["play"][1]) for o in draw_opponents(seed, "play", plan["play"][0])]
     played = []
+    play = functools.partial(play_opponent, networks=networks, pairs=plan["pairs"])
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        for row in pool.map(functools.partial(play_opponent, networks=networks), jobs):
+        for row in pool.map(play, jobs):
             played.append(row)
             print(f"Played opponent {len(played)}/{len(jobs)}", flush=True)
     return {
