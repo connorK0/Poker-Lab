@@ -1,0 +1,517 @@
+{
+ "metadata": {
+  "seed": 2026,
+  "config": {
+   "workers": 4,
+   "tolerance_bb": 0.001
+  },
+  "git": {
+   "commit": "8690c03c401882d84e92f0a1387cc82eebb1e6dc",
+   "dirty": false
+  },
+  "timestamp_utc": "2026-12-20T00:56:23+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "packages": {
+   "numpy": "2.1.3",
+   "pandas": "2.3.3",
+   "scipy": "1.16.3",
+   "scikit-learn": "1.6.1",
+   "matplotlib": "3.10.0",
+   "pokerkit": "0.7.7",
+   "phevaluator": "0.6.0",
+   "torch": "2.14.1+cpu"
+  }
+ },
+ "studies": {
+  "scaled": {
+   "published_sha256": "d8d3fbe8be0b39f4945e0ee8c126ca815296681b8f7fd15413be127fabee3b8e",
+   "network_sha256": "aa4f686534c04de26be965c33eb4e531f1baa42377eb15ffa1ac3d333b8fc845",
+   "published": {
+    "gain": {
+     "network": {
+      "estimate": 2.1449007961286037,
+      "lower": 1.703574138529197,
+      "upper": 2.5862274537280108,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "computed": {
+      "estimate": 1.4748422148733429,
+      "lower": 1.0304057848479062,
+      "upper": 1.9192786448987795,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "pot_odds": {
+      "estimate": 0.34353571920375636,
+      "lower": 0.24373229716041808,
+      "upper": 0.4433391412470946,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "known": {
+      "estimate": 2.4994182387021255,
+      "lower": 2.0600522077333316,
+      "upper": 2.9387842696709194,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "oracle": {
+      "estimate": 2.3947610104133785,
+      "lower": 1.9677255888691052,
+      "upper": 2.821796431957652,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     }
+    },
+    "gaps": {
+     "network_minus_computed": {
+      "estimate": 0.670058581255261,
+      "lower": 0.46372008207308935,
+      "upper": 0.8763970804374326,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "network_minus_pot_odds": {
+      "estimate": 1.8013650769248475,
+      "lower": 1.4107753458827932,
+      "upper": 2.191954807966902,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "known_minus_network": {
+      "estimate": 0.3545174425735217,
+      "lower": 0.24488735013223042,
+      "upper": 0.464147535014813,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "oracle_minus_network": {
+      "estimate": 0.24986021428477478,
+      "lower": 0.13070726846155412,
+      "upper": 0.36901316010799545,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     }
+    },
+    "by_street_pooled": {
+     "preflop": {
+      "network": 0.9857067159168529,
+      "computed": 0.7570830212343723,
+      "pot_odds": 0.09297264344262293,
+      "known": 1.0210379615830436,
+      "oracle": 0.8062986625346704
+     },
+     "flop": {
+      "network": 2.0261389103347702,
+      "computed": 1.452436905546977,
+      "pot_odds": 0.28688242898732547,
+      "known": 2.204682708185893,
+      "oracle": 2.2399627076229383
+     },
+     "turn": {
+      "network": 2.570388132721741,
+      "computed": 1.5637879172044993,
+      "pot_odds": 0.3568446892863728,
+      "known": 2.8978194726166326,
+      "oracle": 2.80983700788309
+     },
+     "river": {
+      "network": 3.0249399038461537,
+      "computed": 2.152126736111111,
+      "pot_odds": 0.6478031517094017,
+      "known": 3.9179186698717947,
+      "oracle": 3.7696481036324787
+     }
+    },
+    "label_r2": {
+     "estimate": 0.48325503841042516,
+     "lower": 0.39751918464322167,
+     "upper": 0.5689908921776287,
+     "n": 80,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "corrected": {
+    "gain": {
+     "network": {
+      "estimate": 2.1449007961286037,
+      "lower": 1.703574138529197,
+      "upper": 2.5862274537280108,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "computed": {
+      "estimate": 2.0637653483072915,
+      "lower": 1.6377731734110779,
+      "upper": 2.489757523203505,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "pot_odds": {
+      "estimate": 0.34353571920375636,
+      "lower": 0.24373229716041808,
+      "upper": 0.4433391412470946,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "known": {
+      "estimate": 2.4994182387021255,
+      "lower": 2.0600522077333316,
+      "upper": 2.9387842696709194,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "oracle": {
+      "estimate": 2.3947610104133785,
+      "lower": 1.9677255888691052,
+      "upper": 2.821796431957652,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     }
+    },
+    "gaps": {
+     "network_minus_computed": {
+      "estimate": 0.08113544782131209,
+      "lower": -0.07633556702287407,
+      "upper": 0.23860646266549823,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "network_minus_pot_odds": {
+      "estimate": 1.8013650769248475,
+      "lower": 1.4107753458827932,
+      "upper": 2.191954807966902,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "known_minus_network": {
+      "estimate": 0.3545174425735217,
+      "lower": 0.24488735013223042,
+      "upper": 0.464147535014813,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "oracle_minus_network": {
+      "estimate": 0.24986021428477478,
+      "lower": 0.13070726846155412,
+      "upper": 0.36901316010799545,
+      "n": 80,
+      "method": "t",
+      "confidence": 0.95
+     }
+    },
+    "by_street_pooled": {
+     "preflop": {
+      "network": 0.9857067159168529,
+      "computed": 0.9405977241679085,
+      "pot_odds": 0.09297264344262293,
+      "known": 1.0210379615830436,
+      "oracle": 0.8062986625346704
+     },
+     "flop": {
+      "network": 2.0261389103347702,
+      "computed": 1.8813931512578008,
+      "pot_odds": 0.28688242898732547,
+      "known": 2.204682708185893,
+      "oracle": 2.2399627076229383
+     },
+     "turn": {
+      "network": 2.570388132721741,
+      "computed": 2.453553585423198,
+      "pot_odds": 0.3568446892863728,
+      "known": 2.8978194726166326,
+      "oracle": 2.80983700788309
+     },
+     "river": {
+      "network": 3.0249399038461537,
+      "computed": 3.0078625801282053,
+      "pot_odds": 0.6478031517094017,
+      "known": 3.9179186698717947,
+      "oracle": 3.7696481036324787
+     }
+    },
+    "label_r2": {
+     "estimate": 0.48325503841042516,
+     "lower": 0.39751918464322167,
+     "upper": 0.5689908921776287,
+     "n": 80,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "unaffected_drift": {
+    "network": 0.0,
+    "pot_odds": 0.0,
+    "known": 0.0,
+    "oracle": 0.0
+   },
+   "computed_fallback_share": 0.10572916666666667,
+   "advance_published": true,
+   "advance_corrected": false
+  },
+  "pilot": {
+   "published_sha256": "63574684119145fccdbd0272212811561422e028996661bb54b07d7f11fe3c35",
+   "published": {
+    "gain": {
+     "network": {
+      "estimate": 1.92942766545665,
+      "lower": 1.2009437357648625,
+      "upper": 2.6579115951484376,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "computed": {
+      "estimate": 1.430050038404882,
+      "lower": 0.7311923912571154,
+      "upper": 2.1289076855526483,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "pot_odds": {
+      "estimate": 0.25715480723905726,
+      "lower": 0.07475722136610138,
+      "upper": 0.4395523931120131,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "known": {
+      "estimate": 2.3433015251473064,
+      "lower": 1.6740086314129354,
+      "upper": 3.0125944188816773,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "oracle": {
+      "estimate": 2.248358601378367,
+      "lower": 1.5582994361436355,
+      "upper": 2.9384177666130986,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     }
+    },
+    "gaps": {
+     "network_minus_computed": {
+      "estimate": 0.4993776270517678,
+      "lower": 0.18662344400736813,
+      "upper": 0.8121318100961674,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "network_minus_pot_odds": {
+      "estimate": 1.6722728582175923,
+      "lower": 1.0458633140401394,
+      "upper": 2.298682402395045,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "known_minus_network": {
+      "estimate": 0.4138738596906566,
+      "lower": 0.21647793136497112,
+      "upper": 0.611269788016342,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "oracle_minus_network": {
+      "estimate": 0.3189309359217172,
+      "lower": 0.07485223513334921,
+      "upper": 0.5630096367100852,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     }
+    },
+    "by_street_pooled": {
+     "preflop": {
+      "network": 0.8041328369522691,
+      "computed": 0.6222662652048656,
+      "pot_odds": 0.0031642739009816647,
+      "known": 0.850104342278418,
+      "oracle": 0.5925437351063451
+     },
+     "flop": {
+      "network": 1.8008888379132946,
+      "computed": 1.2968015265229937,
+      "pot_odds": 0.22875639155530464,
+      "known": 1.8687785267268964,
+      "oracle": 1.9819245933716045
+     },
+     "turn": {
+      "network": 2.3612220520956315,
+      "computed": 1.9301463806080283,
+      "pot_odds": 0.48471812278630466,
+      "known": 2.9777938680637543,
+      "oracle": 2.9964673110979927
+     },
+     "river": {
+      "network": 2.7265625,
+      "computed": 1.8436407342657342,
+      "pot_odds": 0.29627403846153844,
+      "known": 3.6770104895104896,
+      "oracle": 3.386909965034965
+     }
+    },
+    "label_r2": {
+     "estimate": 0.4345106816291809,
+     "lower": 0.35043575317815456,
+     "upper": 0.5185856100802072,
+     "n": 25,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "corrected": {
+    "gain": {
+     "network": {
+      "estimate": 1.92942766545665,
+      "lower": 1.2009437357648625,
+      "upper": 2.6579115951484376,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "computed": {
+      "estimate": 1.9895524160879632,
+      "lower": 1.3014909260162106,
+      "upper": 2.6776139061597157,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "pot_odds": {
+      "estimate": 0.25715480723905726,
+      "lower": 0.07475722136610138,
+      "upper": 0.4395523931120131,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "known": {
+      "estimate": 2.3433015251473064,
+      "lower": 1.6740086314129354,
+      "upper": 3.0125944188816773,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "oracle": {
+      "estimate": 2.248358601378367,
+      "lower": 1.5582994361436355,
+      "upper": 2.9384177666130986,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     }
+    },
+    "gaps": {
+     "network_minus_computed": {
+      "estimate": -0.06012475063131314,
+      "lower": -0.26356766047320607,
+      "upper": 0.1433181592105798,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "network_minus_pot_odds": {
+      "estimate": 1.6722728582175923,
+      "lower": 1.0458633140401394,
+      "upper": 2.298682402395045,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "known_minus_network": {
+      "estimate": 0.4138738596906566,
+      "lower": 0.21647793136497112,
+      "upper": 0.611269788016342,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     },
+     "oracle_minus_network": {
+      "estimate": 0.3189309359217172,
+      "lower": 0.07485223513334921,
+      "upper": 0.5630096367100852,
+      "n": 25,
+      "method": "t",
+      "confidence": 0.95
+     }
+    },
+    "by_street_pooled": {
+     "preflop": {
+      "network": 0.8041328369522691,
+      "computed": 0.7874246592242851,
+      "pot_odds": 0.0031642739009816647,
+      "known": 0.850104342278418,
+      "oracle": 0.5925437351063451
+     },
+     "flop": {
+      "network": 1.8008888379132946,
+      "computed": 1.7049351727680533,
+      "pot_odds": 0.22875639155530464,
+      "known": 1.8687785267268964,
+      "oracle": 1.9819245933716045
+     },
+     "turn": {
+      "network": 2.3612220520956315,
+      "computed": 2.7429530696576148,
+      "pot_odds": 0.48471812278630466,
+      "known": 2.9777938680637543,
+      "oracle": 2.9964673110979927
+     },
+     "river": {
+      "network": 2.7265625,
+      "computed": 2.692362325174825,
+      "pot_odds": 0.29627403846153844,
+      "known": 3.6770104895104896,
+      "oracle": 3.386909965034965
+     }
+    },
+    "label_r2": {
+     "estimate": 0.4345106816291809,
+     "lower": 0.35043575317815456,
+     "upper": 0.5185856100802072,
+     "n": 25,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "unaffected_drift": {
+    "network": 0.0,
+    "pot_odds": 0.0,
+    "known": 0.0,
+    "oracle": 0.0
+   },
+   "computed_fallback_share": 0.09666666666666666,
+   "advance_published": true,
+   "advance_corrected": false
+  }
+ }
+}

@@ -99,6 +99,7 @@ $B(a,b)$ the beta function.
   * [Step 61: A restricted preflop equilibrium](#step-61-a-restricted-preflop-equilibrium)
   * [Step 62: Solving weighted river ranges](#step-62-solving-weighted-river-ranges)
   * [Step 63: A betting network trained on replayed gains](#step-63-a-betting-network-trained-on-replayed-gains)
+  * [Step 64: More training data, and a stale opponent](#step-64-more-training-data-and-a-stale-opponent)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
 * [Part D: mistakes and how they were caught](#part-d-mistakes-and-how-they-were-caught)
 * [Part E: glossary](#part-e-glossary)
@@ -8239,6 +8240,16 @@ inside that river game.
 
 ## Step 63: A betting network trained on replayed gains
 
+**Correction (2026-12-19, *post hoc*).** The comparison with the computed
+opponent below is wrong. The study kept one computed opponent for all of a
+test opponent's decisions, and that player kept its read of an earlier hand.
+Re-scored on the same decisions with a new computed opponent each time, the
+network's edge is −0.06 [−0.26, +0.14] bb, not +0.50. The
+network does not pass the advance rule. [Step 64](#step-64-more-training-data-and-a-stale-opponent)
+explains the bug. Everything below about the network, pot odds, the known
+policy and the oracle stands; every number for the computed opponent is the
+weakened player's.
+
 Step 57 chose the training labels: for each legal action, the mean gain over
 checking or calling across 32 shared draws, with all-ins before the river
 scored at equity. This step trains a small network on those labels and asks
@@ -8399,6 +8410,194 @@ all 712 tests in about ten minutes. The registered run used the same setting.
 **Next.** Qualify the network in full matches where it makes every
 decision, against the computed opponent and pot odds (Section 3, step 3).
 Register the plan on seeds 98 and 99 first.
+
+## Step 64: More training data, and a stale opponent
+
+The Step 63 network learned from 40 opponents, and with 20 it did a little
+worse. This step labels 320 training
+opponents, eight times the pilot's number, and asks what the extra data, the
+label draws and the network's width are each worth. The code is
+[`experiments/holdem_betting_scaled.py`](../experiments/holdem_betting_scaled.py).
+The decisions, labels, 27 inputs, masked loss and choosers are Step 63's.
+
+**One labeled set, a whole learning curve.** A *learning curve* plots
+held-out performance against the amount of training data. Labeling is the
+slow part, so the study labels the largest set once and trains on parts of
+it. Each role draws its opponents from its own random stream, and training
+opponents cycle through the five archetypes. The first 40, 80 or 160
+opponents are then exactly the ones a smaller run would have labeled, with
+the archetypes still balanced. The sets are *nested*: each contains the
+smaller ones. Validation and test opponents are the same for every network.
+
+**Opponents or decisions?** Labeling costs the same per decision whoever the
+opponent is. But decisions against one opponent share that opponent's habits,
+so they repeat information. For a mean over $m$ opponents with $k$ decisions
+each, where two decisions against one opponent correlate at $\rho$,
+$$
+\operatorname{Var}(\bar y) = \frac{\sigma^2}{mk}\,\bigl(1 + (k-1)\rho\bigr).
+$$
+The bracket is the *design effect* of Step 41. With $mk$ fixed, the variance is
+smallest when every decision has its own opponent. A regression isn't a mean,
+so this only suggests the direction. The study tests it: 320 opponents with 30
+decisions each against 160 opponents with 60, both 9,600 rows.
+
+**Label noise.** A label averages $D$ draws, so it equals the true gain $g(x)$
+plus noise $\varepsilon$ with mean zero and variance $\sigma_\varepsilon^2/D$.
+Squared error splits into two parts:
+$$
+\mathbb{E}\bigl[(f(x) - y)^2\bigr]
+ = \mathbb{E}\bigl[(f(x) - g(x))^2\bigr] + \frac{\sigma_\varepsilon^2}{D}.
+$$
+The noise doesn't move the best $f$, because it averages to zero. It adds a
+floor that no network can go below, and it makes a finite sample less
+informative. Training on the first 16 of the 32 draws measures what the second
+16 were worth. If both networks fit equally well, the gap between their
+validation errors is
+$\sigma_\varepsilon^2/16 - \sigma_\varepsilon^2/32 = \sigma_\varepsilon^2/32$,
+which is the noise floor of the 32-draw labels.
+
+**Width.** With 27 inputs, two hidden layers of $w$ units and four outputs, a
+member has
+$$
+(27w + w) + (w^2 + w) + (4w + 4) = w^2 + 33w + 4
+$$
+weights and biases: 6,212 at width 64, 20,612 at 128 and 73,988 at 256. Early
+stopping on the validation opponents limits overfitting at every width.
+
+**Comparing two networks.** Both networks act on the same decisions, scored on
+the same draws. For test opponent $j$, let $d_j$ be the difference between
+their mean gains. The interval is
+$\bar d \pm t_{0.975,\,79}\, s_d/\sqrt{80}$ with $t_{0.975,\,79} = 1.990$. The
+variance of a difference is
+$\operatorname{Var}(A) + \operatorname{Var}(B) - 2\operatorname{Cov}(A, B)$, and
+two networks that mostly pick the same action have a large covariance. That is
+why the paired intervals below are much narrower than those of the gains.
+
+**A forward pass without PyTorch.** The main network's weights are saved as
+plain arrays. A NumPy function applies $h \leftarrow \max(0, hW^\top + b)$ layer by
+layer, averages the five members and multiplies by 10 bb. The practice page
+can then run the network without installing PyTorch.
+
+**Registered run.** The plan and predictions were committed at `a3096f6`. The
+one seed-2026 run used that clean commit on private Kaggle CPU with four
+workers and tested on 80 new opponents with 24 decisions each. Labeling took
+3.0 hours. The [raw report](../experiments/results/phase3/holdem_betting_scaled/report.json)
+is kept as the run wrote it.
+
+| Training set (opponents × decisions) | Rows | Width | Gain (bb) | Validation error (bb²) | $R^2$ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 40 × 60 | 2,400 | 64 | 2.03 | 37.4 | 0.40 |
+| 80 × 60 | 4,800 | 64 | 2.04 | 35.5 | 0.44 |
+| 160 × 60 | 9,600 | 64 | 2.12 | 33.7 | 0.46 |
+| 320 × 60 | 19,200 | 64 | 2.15 | 31.9 | 0.49 |
+| 320 × 30 | 9,600 | 64 | 2.14 | 33.2 | 0.48 |
+| 320 × 60, 16 draws | 19,200 | 64 | 2.12 | 43.3 | 0.47 |
+| 320 × 60 | 19,200 | 128 | 2.14 | 32.3 | 0.48 |
+| 320 × 60 | 19,200 | 256 | 2.15 | 32.4 | 0.49 |
+
+| Paired comparison | Difference in gain (bb) |
+| --- | ---: |
+| Main network minus pilot size | +0.11 [+0.02, +0.21] |
+| 320 minus 40 opponents | +0.12 [+0.02, +0.22] |
+| 80 minus 40 opponents | +0.01 [−0.06, +0.09] |
+| 160 minus 80 opponents | +0.07 [+0.01, +0.14] |
+| 320 minus 160 opponents | +0.03 [−0.02, +0.08] |
+| 320 × 30 minus 160 × 60 decisions | +0.02 [−0.04, +0.07] |
+| 32-draw minus 16-draw labels | +0.03 [−0.03, +0.08] |
+| Width 128 minus 64 | −0.00 [−0.06, +0.06] |
+| Width 256 minus 64 | +0.00 [−0.05, +0.06] |
+
+* **S1 held.** The main network beat the pilot-size network, with a lower
+  bound of +0.02 bb.
+* **S2 held.** At width 64, 320 opponents beat 40, with a lower bound of
+  +0.02 bb.
+* **S3 failed.** The last doubling added +0.031 bb and the first only
+  +0.015. Both intervals include zero, so the shape of the curve is
+  unresolved.
+* **S4 held.** The second 16 draws were worth +0.03 bb.
+* **S5 failed.** Width 128 changed the gain by −0.004 bb.
+
+Eight times the labels bought about a tenth of a big blind. *Post hoc*, label
+noise makes up about 11.5 of the 31.9 bb² validation error at width 64, by the
+argument above.
+
+**The bug.** As registered, the main network beat the computed opponent by
++0.67 [+0.46, +0.88] bb and passed the advance rule. An
+exploratory check on development seeds then found no edge when both players
+played whole matches, and none on single decisions either. That contradicted
+the study. The computed opponent narrows the other player's possible hands
+action by action, and it starts over when the *hand id* changes. In a match
+every hand has its own id. Here every test decision is dealt at a new table
+whose only hand is always `e1-000000`, and the study kept one computed
+opponent for 24 decisions. After the first it was choosing with the range
+from an earlier deal.
+
+Two checks confirmed it on the development seeds. Rerunning the study's own
+test decisions reproduced its published gains. The kept and the new computed
+opponents then agreed on every opponent's first decision, but on only 66%
+(seed 98) and 72% (seed 99) of the later ones. The fix builds a new computed
+opponent for each decision, and a test compares the two on repeated hand ids.
+
+**The correction (*post hoc*).** [`experiments/holdem_betting_correction.py`](../experiments/holdem_betting_correction.py)
+repeated both studies' seed-2026 test decisions at commit `8690c03`. Choosers
+the bug could not touch had to reproduce their published gains, or the run
+would stop. They matched exactly. The
+[correction report](../experiments/results/phase3/holdem_betting_correction/report.json)
+holds these numbers.
+
+| Scaled study, gain (bb) | As registered | Corrected |
+| --- | ---: | ---: |
+| Network | 2.14 [1.70, 2.59] | 2.14 [1.70, 2.59] |
+| Computed opponent | 1.47 [1.03, 1.92] | 2.06 [1.64, 2.49] |
+| Pot odds | 0.34 [0.24, 0.44] | 0.34 [0.24, 0.44] |
+| Look-ahead knowing the true policy | 2.50 [2.06, 2.94] | 2.50 [2.06, 2.94] |
+| Split-half oracle | 2.39 [1.97, 2.82] | 2.39 [1.97, 2.82] |
+
+| Pilot (Step 63), gain (bb) | As registered | Corrected |
+| --- | ---: | ---: |
+| Network | 1.93 [1.20, 2.66] | 1.93 [1.20, 2.66] |
+| Computed opponent | 1.43 [0.73, 2.13] | 1.99 [1.30, 2.68] |
+| Pot odds | 0.26 [0.07, 0.44] | 0.26 [0.07, 0.44] |
+| Look-ahead knowing the true policy | 2.34 [1.67, 3.01] | 2.34 [1.67, 3.01] |
+| Split-half oracle | 2.25 [1.56, 2.94] | 2.25 [1.56, 2.94] |
+
+| Network minus computed opponent (bb) | As registered | Corrected |
+| --- | ---: | ---: |
+| Scaled study, 80 opponents | +0.67 [+0.46, +0.88] | +0.08 [−0.08, +0.24] |
+| Pilot, 25 opponents | +0.50 [+0.19, +0.81] | −0.06 [−0.26, +0.14] |
+
+**Decision.** With the correction, neither network passes the advance rule,
+because the lower bound over the computed opponent is not above zero. The
+network does not go to full-match qualification, and the computed opponent
+stays. Pilot prediction P1 (the network gains more than the computed opponent)
+failed on its corrected point estimate.
+
+**What still holds.**
+* The network beats pot odds by +1.80 [+1.41, +2.19] bb per decision.
+* It stays 0.35 [0.24, 0.46] bb behind the look-ahead that knows the
+  opponent's true policy.
+* Comparisons between networks never used the computed opponent.
+* The practice page numbers its hands, so its computed opponent was never
+  affected. The other studies either number their hands or build a new player
+  for each table or decision.
+
+**Exploratory matches.** On seeds 98 and 99, networks from the development
+runs played whole matches from 100 bb until bust-out against 196 opponents.
+The network's win rate minus the computed opponent's was −0.010
+[−0.057, +0.037], and minus pot odds' +0.196 [+0.138, +0.255]. These are
+development numbers, not a registered result.
+
+**Lesson.** The registered plan, clean commit and intact provenance all worked,
+and the result was still wrong, because the baseline was broken. A baseline
+needs its own check: here, that a player reused across decisions chooses like
+a new one.
+
+**Weights.** The main network is saved locally as `network.npz`, SHA-256
+`aa4f686534c04de26be965c33eb4e531f1baa42377eb15ffa1ac3d333b8fc845`.
+
+**Next.** Find a way to improve on the computed opponent before any match
+study. One candidate is to label decisions with the network's own later play
+instead of pot odds, a second round of *policy iteration*.
 
 # Part C: cross-cutting engineering
 
@@ -8655,6 +8854,7 @@ Invert once, and look at every figure before committing it.
 | A brute-force equity test used a hand that shared a card with its own river | the test failing against code that was right | another river card | [45](#step-45-how-exploitable-are-the-holdem-strategies-local-best-response-p28b) |
 | The real run's first start set its log path in a subshell, so it wrote nowhere and exited at once | the run failing in its first second | restarted from the same clean tree | [45](#step-45-how-exploitable-are-the-holdem-strategies-local-best-response-p28b) |
 | Two push/fold rows sat 0.8 to 1.8 standard errors below their exact values on both development seeds | comparing with the closed form before the predictions | LBR's expected value from its own scores (exact to 0.1 mbb), a direct simulation with real cards and a 30,000-deal rerun: sampling noise, no bias | [45](#step-45-how-exploitable-are-the-holdem-strategies-local-best-response-p28b) |
+| Two betting studies kept one computed opponent across test decisions whose hands all had the same id, so it chose from an earlier hand's range and looked weaker than it is | exploratory matches that contradicted the studies, then a rerun that reproduced the published numbers | a new computed opponent per decision, a regression test, and a *post hoc* correction of both studies | [64](#step-64-more-training-data-and-a-stale-opponent) |
 
 ---
 
@@ -9153,3 +9353,6 @@ Performance and numerics
   pre-registered plan in `experiments/phase2_lbr.py` (`24fbc2b`) and its run on seed 2026
   (results `ed239d6`, explorer `ccc1374`). C.1 (642 tests), Parts D, E and F updated. Numbers
   checked by script against `lbr.json`.
+* 2026-12-19: Step 64 (the scaled betting study, registered at `a3096f6`) and the *post hoc*
+  correction of Steps 63 and 64 (run at `8690c03`). A correction note opens Step 63. Part D updated.
+  Result numbers are filled in by script from the three reports.
