@@ -133,9 +133,10 @@
       </div>
       <div class="opts" data-for="holdem" hidden>
         <label>Table <select id="players"><option value="6">6-max (you + 5)</option><option value="2">Heads-up practice</option><option value="match" id="match-option" hidden disabled>Heads-up match</option></select></label>
-        <label>Opponents <select id="opponents"><option value="bots">Archetype bots</option><option value="advisor">Advisors (baseline + exploit slot)</option><option value="model" id="model-option" hidden disabled>Computed model (experimental)</option></select></label>
+        <label>Opponents <select id="opponents"><option value="bots">Archetype bots</option><option value="advisor">Advisors (baseline + exploit slot)</option><option value="model" id="model-option" hidden disabled>Computed model (experimental)</option><option value="network" id="network-option" hidden disabled>Learned network (experimental)</option></select></label>
         <p id="match-desc" class="note" hidden>Start with 100 bb each and play until one player runs out of chips.</p>
         <p id="model-desc" class="note" hidden>The model averages betting values across candidate opponent policies from the first hand.</p>
+        <p id="network-desc" class="note" hidden>A small neural network trained on simulated matches picks each bet from the values it learned; it does not adapt to you during the session.</p>
         <label id="engine-row" hidden>Exploit slot <select id="engine"></select></label>
         <p id="engine-desc" class="note" hidden></p>
       </div>

@@ -78,9 +78,11 @@ function syncSetup() {
   $("match-option").hidden = $("match-option").disabled = !matchSupported;
   const headsUp = $("players").value !== "6";
   $("model-option").hidden = $("model-option").disabled = !matchSupported || !headsUp;
-  if ($("model-option").disabled && $("opponents").value === "model") $("opponents").value = "bots";
+  $("network-option").hidden = $("network-option").disabled = !matchSupported || !headsUp;
+  if (["model", "network"].includes($("opponents").value) && $("model-option").disabled) $("opponents").value = "bots";
   $("match-desc").hidden = $("players").value !== "match";
   $("model-desc").hidden = $("opponents").value !== "model";
+  $("network-desc").hidden = $("opponents").value !== "network";
   const adv = $("opponents").value === "advisor";
   $("engine-row").hidden = !adv;
   $("engine-desc").hidden = !adv;
@@ -515,7 +517,11 @@ function renderReport(rep) {
   if (rep.match?.winner != null) kids.unshift(h("h3", { text: matchOutcome(rep.match) }));
   if (rep.model) { const box = h("div", {}); renderRead(box, rep.model, rep.mode); kids.push(h("h3", { text: "The model's read at the end" }), box); }
   if (rep.model_choices) kids.push(h("p", { class: "note", text: `The model's choices over the session: ${Object.entries(rep.model_choices).map(([k, v]) => `${k.replaceAll("_", " ")} ×${v}`).join(", ")}; fallbacks: ${rep.fallbacks}.` }));
-  if (rep.opponents) kids.push(h("h3", { text: "Your opponents" }), h("ul", {}, rep.opponents.map((o) => h("li", { text: `${o.player}: ${o.archetype ? o.archetype.replaceAll("_", " ") : `${o.engine.replaceAll("_", " ")} (${o.kind})`}, ${fmtBB(o.net_bb)}` }))));
+  if (rep.network) {
+    const n = rep.network, c = Object.entries(n.choices).map(([k, v]) => `${k.replaceAll("_", " ")} ×${v}`).join(", ");
+    kids.push(h("p", { class: "note", text: `The network decided ${n.network} of ${n.decisions} actions (${c || "none"}); pot odds played ${n.no_raise} where no raise was legal${n.errors ? `, and ${n.errors} after an error` : ""}. Decision time: median ${n.ms_median.toFixed(1)} ms, 95th percentile ${n.ms_p95.toFixed(1)} ms.` }));
+  }
+  if (rep.opponents) kids.push(h("h3", { text: "Your opponents" }), h("ul", {}, rep.opponents.map((o) => h("li", { text: `${o.player}: ${o.archetype ? o.archetype.replaceAll("_", " ") : `${o.engine.replaceAll("_", " ")} (${o.kind})`}, ${fmtBB(o.net_bb)}${o.fallback ? ` (${o.fallback})` : ""}` }))));
   kids.push(h("ul", { class: "note" }, rep.notes.map((n) => h("li", { text: n }))));
   if (rep.report_file) kids.push(h("p", { class: "note" }, "Saved: ", h("code", { text: rep.report_file }), h("br"), "Hands: ", h("code", { text: rep.hands_file })));
   $("report-body").replaceChildren(...kids);

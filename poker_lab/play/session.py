@@ -36,10 +36,12 @@ from poker_lab.play.exploit_slot import DEFAULT, ENGINES
 from poker_lab.play.present import bb, describe_hand, describe_view
 from poker_lab.schema import HandHistory, SeatView, redact_hole_cards
 from poker_lab.strategy.base import StrategyAgent
+from poker_lab.strategy.betting_network import NetworkPlayer
 from poker_lab.strategy.min_raise import MinRaiseStrategy, min_raise_menu, min_raise_spot
 
 MODES = ("pushfold", "minraise", "holdem")
-OPPONENTS = ("bots", "advisor", "model")
+OPPONENTS = ("bots", "advisor", "model", "network")
+HEADS_UP_ONLY = ("model", "network")
 ACTIONS = ("fold", "check", "call", "raise", "allin")
 YOU = 0  # your seat
 
@@ -88,8 +90,10 @@ class Settings:
         match = obj.get("match", False)
         if type(match) is not bool:
             raise ValueError("match must be true or false")
-        if (match or opponents == "model") and (mode != "holdem" or players != 2):
-            raise ValueError("matches and the computed opponent require heads-up hold'em")
+        if (match or opponents in HEADS_UP_ONLY) and (mode != "holdem" or players != 2):
+            raise ValueError(
+                "matches and the computed and learned opponents require heads-up hold'em"
+            )
         engine = obj.get("engine", DEFAULT)
         if not isinstance(engine, str) or engine not in ENGINES:
             raise ValueError(f"engine must be one of {sorted(ENGINES)}")
@@ -644,6 +648,21 @@ class Session:
                         "The experimental computed opponent averages action values "
                         "over a fixed prior. The profile is shown separately."
                     )
+                elif self.settings.opponents == "network":
+                    played = [a for a in self.agents if isinstance(a, NetworkPlayer)]
+                    if played:
+                        report["network"] = played[0].summary()
+                        notes.append(
+                            "The learned opponent is the risk-adjusted betting network of Step "
+                            "65, trained on simulated matches against bots. It plays pot odds "
+                            "when no bet or raise is legal; its full-match qualification is "
+                            "still under way."
+                        )
+                    else:
+                        notes.append(
+                            "The betting network could not be loaded, so the computed opponent "
+                            "played instead."
+                        )
                 elif self.settings.opponents == "advisor":
                     notes.append(
                         "The advisor's exploit slot uses a heuristic or unadjusted pot odds."

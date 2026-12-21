@@ -45,6 +45,7 @@ def _game(session: str, hand: HandHistory) -> tuple[str, str]:
         "bots": "Archetype bots",
         "advisor": "Advisors",
         "model": "Computed model",
+        "network": "Learned network",
     }.get(hand.metadata.get("opponents"), "Unknown")
     return mode, opponent
 

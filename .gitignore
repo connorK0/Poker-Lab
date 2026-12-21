@@ -33,6 +33,7 @@ experiments/results/*_quick/
 *.npz
 # ...except data shipped with the package (small, slow to regenerate, needed by the tests)
 !poker_lab/games/data/*.npz
+!poker_lab/strategy/data/*.npz
 
 # OS / editor
 .DS_Store

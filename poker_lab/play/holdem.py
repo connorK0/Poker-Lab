@@ -1,9 +1,12 @@
-"""No-limit hold'em mode: you against archetype bots or advisors, and the model's read of you.
+"""No-limit hold'em mode: you against archetype bots, advisors or a computed or learned
+opponent, and the model's read of you.
 
 The table is heads-up or six-handed, blinds 1/2, and starts at 100 bb. A heads-up match
 carries stacks forward, while practice deals reset the stacks. Opponents include Phase 1's
 archetype bots and advisors using pot odds and the exploit slot. Heads-up tables also offer
-a computed opponent that averages action values across a fixed policy bank.
+a computed opponent that averages action values across a fixed policy bank, and the learned
+betting network of Step 65 (``poker_lab.strategy.betting_network``), which falls back to the
+computed opponent when its weights cannot be loaded.
 
 The read is Phase 1's profile of you: shrunk stats with 95% intervals (empirical-Bayes priors
 from a bot league) and archetype probabilities from the calibrated logistic classifier. Both were
@@ -42,6 +45,12 @@ from poker_lab.profiling.shrinkage import EmpiricalBayesShrinker
 from poker_lab.profiling.stats import BINOMIAL_STATS
 from poker_lab.schema import HandHistory, TableConfig, redact_hole_cards
 from poker_lab.strategy.baselines import PotOddsStrategy
+from poker_lab.strategy.betting_network import (
+    WEIGHTS_SHA256,
+    NetworkPlayer,
+    NetworkUnavailable,
+    load_weights,
+)
 
 SMALL_BLIND, BIG_BLIND, STACK = 1, 2, 200
 HUMAN_ID = "you"
@@ -188,9 +197,17 @@ def opponents(
     kind: str, n: int, seed: int, engine: str, shrinker: EmpiricalBayesShrinker | None = None
 ) -> list[tuple[str, Agent, dict[str, str]]]:
     """``n`` opponents as (player id, agent, what the report reveals about them)."""
+    if kind in ("model", "network") and n != 1:
+        raise ValueError(f"the {kind} opponent requires heads-up hold'em")
+    if kind == "network":
+        try:
+            arrays = load_weights()
+        except NetworkUnavailable as e:
+            pid, agent, info = opponents("model", 1, seed, engine, shrinker)[0]
+            return [(pid, agent, {**info, "fallback": f"{e}; playing the computed opponent"})]
+        info = {"engine": "betting_network", "kind": "learned", "sha256": WEIGHTS_SHA256[:12]}
+        return [("network", NetworkPlayer(arrays, seed + 1), info)]
     if kind == "model":
-        if n != 1:
-            raise ValueError("the computed opponent requires heads-up hold'em")
         atoms, _ = policy_bank(2026, 12, 20)
         model = PosteriorResponse(
             atoms,

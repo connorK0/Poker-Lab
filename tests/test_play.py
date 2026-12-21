@@ -292,7 +292,7 @@ def test_restricted_preflop_saves_without_training(tmp_path_factory, monkeypatch
         session.end()
 
 
-@pytest.mark.parametrize(("opponents", "players"), [("bots", 6), ("advisor", 2)])
+@pytest.mark.parametrize(("opponents", "players"), [("bots", 6), ("advisor", 2), ("network", 2)])
 def test_holdem_session_loop(cache_dir, opponents, players):
     data = DataDir(cache_dir)
     settings = Settings.parse(
@@ -344,6 +344,10 @@ def test_holdem_session_loop(cache_dir, opponents, players):
     assert len(report["opponents"]) == players - 1
     if opponents == "advisor":
         assert report["model"]["exploit"]["kind"] == "heuristic"
+    elif opponents == "network":
+        assert report["opponents"][0]["kind"] == "learned"
+        assert report["network"]["decisions"] > 0
+        assert report["network"]["errors"] == 0
     else:
         assert all("archetype" in o for o in report["opponents"])
 
@@ -369,6 +373,9 @@ def test_settings_validation():
     ):
         with pytest.raises(ValueError, match=r"must|unknown"):
             Settings.parse(bad)
+    for heads_up_only in ("model", "network"):
+        with pytest.raises(ValueError, match="heads-up"):
+            Settings.parse({"mode": "holdem", "players": 6, "opponents": heads_up_only})
 
 
 def test_holdem_reloads_only_the_owner_at_matching_tables(cache_dir, tmp_path, monkeypatch):
