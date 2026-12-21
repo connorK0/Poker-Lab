@@ -100,6 +100,7 @@ $B(a,b)$ the beta function.
   * [Step 62: Solving weighted river ranges](#step-62-solving-weighted-river-ranges)
   * [Step 63: A betting network trained on replayed gains](#step-63-a-betting-network-trained-on-replayed-gains)
   * [Step 64: More training data, and a stale opponent](#step-64-more-training-data-and-a-stale-opponent)
+  * [Step 65: Charging for risk wins more matches](#step-65-charging-for-risk-wins-more-matches)
 * [Part C: cross-cutting engineering](#part-c-cross-cutting-engineering)
 * [Part D: mistakes and how they were caught](#part-d-mistakes-and-how-they-were-caught)
 * [Part E: glossary](#part-e-glossary)
@@ -8599,6 +8600,148 @@ a new one.
 study. One candidate is to label decisions with the network's own later play
 instead of pot odds, a second round of *policy iteration*.
 
+## Step 65: Charging for risk wins more matches
+
+Step 64 left the network level with the computed opponent on chips. This step
+does two things. It trains a second round of networks on labels where the
+network itself finishes each hand, and, when those networks won chips but lost
+matches, it changes what the labels value: chips, minus a charge for the size
+of the swing. The code is
+[`experiments/holdem_betting_round2.py`](../experiments/holdem_betting_round2.py).
+
+**A second round of policy iteration.** Round 1 replayed each decision with a
+pot-odds player finishing the hand, so a label measured one deviation from pot
+odds. Round 2 replays it with the Step 64 network finishing the hand. Each label
+is then the value of one deviation from the network itself, which is one step
+of *policy iteration*: evaluate the current policy, then pick the best action
+against that evaluation. Half the decisions come from hands the network plays
+and half from hands pot odds plays, so the new network also sees spots its
+predecessor avoids. Where the network never reaches a street in 500 hands, pot
+odds plays those hands too (the development runs crashed there before this
+fallback existed). A second network, the *hybrid*, also sees eight look-ahead
+features: the computed opponent's mean gain for each action over its 24-member
+policy bank, and the spread of that gain.
+
+**Chips are not matches.** On development seeds 98 and 99 the round-2 networks
+beat the computed opponent by more than 1 bb per hand. In whole matches from
+100 bb they won fewer: −0.076 [−0.104, −0.049] of the matches on seed 99. A
+probe of their play showed why. Against tight opponents the hybrid moved
+all-in on 19.0% of hands, against 11.5% for the computed opponent, at about
+−0.5 bb each time. Those all-ins barely change the mean, and they end matches.
+
+**The diffusion approximation.** Treat a player's stack as a random walk
+whose steps have mean $\mu$ and variance $\sigma^2$ per hand, and approximate
+it by Brownian motion with that drift and variance. Starting with $S$ chips in
+a match that ends at $0$ or $2S$, the chance of reaching $2S$ first is the
+gambler's-ruin result
+$$
+P(\text{win}) = \frac{1 - e^{-2\mu S/\sigma^2}}{1 - e^{-4\mu S/\sigma^2}}
+= \frac{1}{1 + e^{-2 S \theta}}, \qquad \theta = \frac{\mu}{\sigma^2}.
+$$
+So for a fixed starting stack, the match-win chance rises with $\theta$, not
+with $\mu$ alone. A strategy that adds a little mean by adding a lot of
+variance can lower $\theta$ and lose more matches. The approximation is rough
+(real stacks move in jumps, and an all-in ends the match in one step), so it
+guides the direction, not the numbers.
+
+**From a ratio to a label.** A label must score one result at a time, and a
+ratio does not split over hands. Around the current values $\mu^*$ and
+$v^* = E[x^2]$, the first-order change in $\mu / v$ is
+$$
+d\!\left(\frac{\mu}{v}\right) = \frac{1}{v^*}\left(d\mu - \frac{\mu^*}{v^*}\,dv\right),
+$$
+so improving the ratio locally means improving $\mu - \lambda v$ with
+$\lambda = \mu^*/v^*$. That is an expectation of a per-hand score:
+$$
+u(x) = x - \lambda x^2 .
+$$
+On seed 99, $\mu / E[x^2]$ was 0.004 to 0.005 for every player at 100 bb, so
+$\lambda = 0.004$ per bb. Each replayed result $x$ (in bb) scores
+$x - 0.004\,x^2$. The first term is the all-in-adjusted value, scored at equity
+when the money goes in before the river, as in Step 57. The square uses the
+result actually dealt, because the variance of a match is made of real swings,
+not their equities. A 10 bb pot then costs 0.4 bb of utility and a 100 bb
+all-in costs 40 bb. The two *risk* networks (with and without look-ahead) are
+trained on these labels from the same replays.
+
+The risk label, its weight and the 20 matches per opponent were all chosen
+*post hoc*, after seed 99's chip-trained results. On both development seeds the
+risk network then won more matches than the computed opponent (+0.137 and
++0.129), at about level chips (−0.02 and +0.05 bb per hand).
+
+**Registration.** Everything was then frozen and registered at `93ecfa2` for
+one run on seed 2026: round 1 is the Step 64 network, checked by SHA-256. Each
+player meets 120 new opponents (24 of each style). Chips per hand use 100
+shared decks per opponent with stack splits and seats balanced. Matches use 10
+decks per opponent, each played from both seats: 2,400 matches per player,
+from 100 bb, capped at 400 hands with the chip leader winning. Opponents are
+the units, with 95% t intervals. The primary player was the risk network
+without look-ahead:
+
+* **R1.** Match wins, risk minus computed, lower bound above 0 (predicted
+  about +0.13).
+* **R2.** Chips per hand, risk minus computed, lower bound above −0.25 bb, a
+  *non-inferiority margin* (predicted about 0).
+
+The network goes on to full-match qualification only if both hold.
+
+**Result.** The run took 5,013 s to label and 14,952 s to play, on a 4-worker
+Kaggle CPU notebook, at the clean commit `93ecfa2`. Both rules held. The
+[report](../experiments/results/phase3/holdem_betting_risk/report.json)
+holds every number below.
+
+| Seed 2026, 120 opponents | Share of matches won | Chips per hand (bb) |
+| --- | ---: | ---: |
+| Risk network | 0.915 [0.901, 0.929] | 1.98 [1.72, 2.23] |
+| Hybrid risk network | 0.880 [0.867, 0.893] | 2.33 [2.04, 2.62] |
+| Computed opponent | 0.792 [0.773, 0.811] | 1.75 [1.54, 1.95] |
+| Round-2 chip network | 0.717 [0.695, 0.738] | 2.77 [2.35, 3.20] |
+| Hybrid chip network | 0.740 [0.722, 0.759] | 3.02 [2.60, 3.45] |
+| Round-1 network (Step 64) | 0.744 [0.729, 0.758] | 1.94 [1.68, 2.19] |
+| Pot odds | 0.599 [0.567, 0.630] | 0.39 [0.20, 0.59] |
+
+| Paired difference | Matches won | Chips per hand (bb) | Predicted |
+| --- | ---: | ---: | --- |
+| Risk minus computed (R1, R2) | +0.123 [+0.105, +0.141] | +0.23 [+0.03, +0.43] | +0.13; about 0 |
+| Hybrid risk minus computed | +0.088 [+0.067, +0.109] | +0.58 [+0.39, +0.77] | +0.11; +0.3 |
+| Risk minus round-2 chip network | +0.198 [+0.174, +0.223] | −0.80 [−1.04, −0.56] | +0.15 in wins |
+| Hybrid risk minus hybrid chip network | +0.140 [+0.119, +0.160] | −0.69 [−0.89, −0.49] | +0.15 in wins |
+| Round-2 chip network minus computed | −0.075 [−0.107, −0.044] | +1.03 [+0.71, +1.35] | |
+
+R1 held near its predicted size. R2 held by more than predicted: the risk
+network also won more chips than the computed opponent, with the lower bound
+above zero, which the registration did not claim. The secondary predictions
+went the predicted way, and their lower bounds were above zero, but the hybrid
+risk network gained less in wins (+0.088 against +0.11) and more in chips
+(+0.58 against +0.3) than predicted. The look-ahead features pull the hybrid
+back toward chips.
+
+**By opponent style** (means over 24 opponents, no intervals), the risk
+network won the most matches against every style: nits 0.958 (computed
+0.867), tight-aggressive 0.952 (0.831), loose-aggressive 0.940 (0.812),
+calling stations 0.892 (0.710) and maniacs 0.833 (0.740). Only 2 of its 2,400
+matches reached the 400-hand cap, against 4 for the computed opponent and 85
+for pot odds.
+
+**Speed.** The median over opponents of each player's 95th-percentile decision
+time on Kaggle was 37.5 ms for the risk network and 97.1 ms for the computed
+opponent, because the network does no look-ahead.
+
+**Limits.** The opponents are parametric bots from the same family the
+networks train against, so this says nothing yet about people or other
+programs. Every match starts at 100 bb. The weight 0.004 came from one
+development seed's players, and the diffusion argument behind it is an
+approximation.
+
+**Decision.** The risk network advances to full-match qualification. Its
+weights are saved locally as `risk.npz` with the run's other outputs; like
+the other network files, they are not committed.
+
+**Lesson.** The quantity a label measures has to be the one the player is
+judged on. Chips per hand was the natural label and it was the wrong target
+for matches. One extra term, derived from how the target depends on the mean
+and variance, fixed it without changing the replays.
+
 # Part C: cross-cutting engineering
 
 ## C.1 Testing strategy
@@ -8855,6 +8998,7 @@ Invert once, and look at every figure before committing it.
 | The real run's first start set its log path in a subshell, so it wrote nowhere and exited at once | the run failing in its first second | restarted from the same clean tree | [45](#step-45-how-exploitable-are-the-holdem-strategies-local-best-response-p28b) |
 | Two push/fold rows sat 0.8 to 1.8 standard errors below their exact values on both development seeds | comparing with the closed form before the predictions | LBR's expected value from its own scores (exact to 0.1 mbb), a direct simulation with real cards and a 30,000-deal rerun: sampling noise, no bias | [45](#step-45-how-exploitable-are-the-holdem-strategies-local-best-response-p28b) |
 | Two betting studies kept one computed opponent across test decisions whose hands all had the same id, so it chose from an earlier hand's range and looked weaker than it is | exploratory matches that contradicted the studies, then a rerun that reproduced the published numbers | a new computed opponent per decision, a regression test, and a *post hoc* correction of both studies | [64](#step-64-more-training-data-and-a-stale-opponent) |
+| Both development seeds crashed when the round-1 network never reached the river in 500 hands, so no river decision could be sourced | the Kaggle runs failing | pot odds sources decisions on streets the network does not reach, with a test | [65](#step-65-charging-for-risk-wins-more-matches) |
 
 ---
 
@@ -9356,3 +9500,5 @@ Performance and numerics
 * 2026-12-19: Step 64 (the scaled betting study, registered at `a3096f6`) and the *post hoc*
   correction of Steps 63 and 64 (run at `8690c03`). A correction note opens Step 63. Part D updated.
   Result numbers are filled in by script from the three reports.
+* 2026-12-21: Step 65 (round-2 and risk-adjusted betting networks, registered at `93ecfa2`, run
+  once on seed 2026 on Kaggle). Part D updated. Numbers checked by script against the report.

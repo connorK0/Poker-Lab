@@ -51,6 +51,7 @@ RIVER_BENCHMARK = "experiments/results/phase3/river_benchmark/river.json"
 HOLDEM_BETTING_MODEL = "experiments/results/phase3/holdem_betting_model/report.json"
 HOLDEM_BETTING_SCALED = "experiments/results/phase3/holdem_betting_scaled/report.json"
 HOLDEM_BETTING_CORRECTION = "experiments/results/phase3/holdem_betting_correction/report.json"
+HOLDEM_BETTING_RISK = "experiments/results/phase3/holdem_betting_risk/report.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -4377,6 +4378,151 @@ def holdem_betting_scaled(result: dict[str, Any], study: dict[str, Any]) -> dict
     )
 
 
+def holdem_betting_risk(result: dict[str, Any]) -> dict[str, Any]:
+    summary, played = result["summary"], result["played"]
+    plan = result["metadata"]["config"]["plan"]
+    opponents = summary["win"]["players"]["risk"]["n"]
+    matches = opponents * plan["pairs"] * 2
+    players = [
+        ("risk", "Risk network"),
+        ("hybrid_risk", "Hybrid risk network"),
+        ("computed", "Computed opponent"),
+        ("round2", "Round-2 chip network"),
+        ("hybrid", "Hybrid chip network"),
+        ("round1", "Round-1 network (Step 64)"),
+        ("pot_odds", "Pot odds"),
+    ]
+    gaps = [
+        ("risk_minus_computed", "Risk minus computed (R1, R2)"),
+        ("hybrid_risk_minus_computed", "Hybrid risk minus computed"),
+        ("risk_minus_round2", "Risk minus round-2 chip network"),
+        ("hybrid_risk_minus_hybrid", "Hybrid risk minus hybrid chip network"),
+        ("round2_minus_computed", "Round-2 chip network minus computed"),
+        ("round1_minus_computed", "Round-1 network minus computed"),
+    ]
+    archetypes = list(dict.fromkeys(row["archetype"] for row in played))
+
+    def cell(c: dict[str, float]) -> tuple[float, float, float]:
+        return c["estimate"], c["lower"], c["upper"]
+
+    def words(c: dict[str, float], unit: str) -> str:
+        return f"{c['estimate']:+.3f}{unit} ({c['lower']:+.3f} to {c['upper']:+.3f})"
+
+    def charts(metric: str, label: str, fmt: str, lines: tuple[str, str]) -> dict[str, Any]:
+        level = dots_chart(
+            f"{label} by player",
+            [name for _, name in players],
+            axis(label, fmt=fmt),
+            [
+                dot_series(
+                    "95% interval",
+                    "c1",
+                    [cell(summary[metric]["players"][k]) for k, _ in players],
+                )
+            ],
+            subtitle=lines[0],
+        )
+        paired = dots_chart(
+            "Paired differences against the same opponents",
+            [name for _, name in gaps],
+            axis(f"Difference in {label.lower()}", fmt="signed"),
+            [dot_series("95% interval", "c2", [cell(summary[metric]["gaps"][k]) for k, _ in gaps])],
+            subtitle=lines[1],
+            refs=[ref(0, "No difference", axis_name="x")],
+        )
+        return view(level, paired)
+
+    def per_archetype(metric: str) -> dict[str, list[tuple[float]]]:
+        return {
+            k: [
+                (
+                    sum(r[metric][k] for r in played if r["archetype"] == a)
+                    / sum(r["archetype"] == a for r in played),
+                )
+                for a in archetypes
+            ]
+            for k, _ in players
+        }
+
+    wins = per_archetype("win")
+    style = dots_chart(
+        "Match wins by opponent style",
+        [a.replace("_", " ").capitalize() for a in archetypes],
+        axis("Share of matches won", fmt="pct"),
+        [
+            dot_series(name, color, wins[k])
+            for (k, name), color in zip(players[:4], ("c1", "c2", "c3", "c4"), strict=True)
+        ],
+        subtitle=f"Mean over the {opponents // len(archetypes)} opponents of each style, "
+        "without intervals.",
+    )
+    gw = summary["win"]["gaps"]
+    win_gap = gw["risk_minus_computed"]
+    bb_gap = summary["bb_per_hand"]["gaps"]["risk_minus_computed"]
+    held = {"R1": win_gap["lower"] > 0, "R2": bb_gap["lower"] > -0.25}
+    checks = ", ".join(f"{p} {'held' if ok else 'failed'}" for p, ok in held.items())
+    capped = {k: sum(r["capped"][k] for r in played) for k, _ in players}
+    return section(
+        "holdem-betting-risk",
+        "Can the betting network win more matches than the computed opponent?",
+        "A second round of training, with labels that charge each result for its square: "
+        "x minus 0.004 x squared, in big blinds. A player who adds chips by taking on swings can "
+        "lose more matches, and this label trades the two at the rate that keeps the match-win "
+        "odds steady.",
+        sources=[HOLDEM_BETTING_RISK],
+        controls=[
+            control(
+                "question",
+                "Show",
+                (("win", "Match wins"), ("bb", "Chips per hand"), ("style", "By opponent")),
+            )
+        ],
+        views={
+            "win": charts(
+                "win",
+                "Share of matches won",
+                "pct",
+                (
+                    f"Each player plays {plan['pairs']} decks from both seats against each of "
+                    f"{opponents} new opponents, from 100 bb; mean over opponents.",
+                    "Registered rule R1: the first lower bound must be above zero.",
+                ),
+            ),
+            "bb": charts(
+                "bb_per_hand",
+                "Chips won per hand (bb)",
+                "signed",
+                (
+                    f"{plan['play'][1]} shared decks per opponent, stacks and seats split evenly.",
+                    "Registered rule R2: the first lower bound must be above -0.25 bb.",
+                ),
+            ),
+            "style": view(style),
+        },
+        takeaways=[
+            f"Registered on seed 2026, run once: {checks}. The risk network's share of "
+            f"matches won minus the computed opponent's: {words(win_gap, '')}. Its chips per "
+            f"hand minus the computed opponent's: {words(bb_gap, ' bb')}.",
+            f"It won {summary['win']['players']['risk']['estimate']:.1%} of {matches} matches, "
+            f"against {summary['win']['players']['computed']['estimate']:.1%} for the computed "
+            "opponent, without the computed opponent's look-ahead.",
+            "The chip-trained networks won the most chips and still lost more matches than the "
+            f"computed opponent: round 2 {words(gw['round2_minus_computed'], '')}. "
+            "Charging for risk changed that by "
+            f"{words(gw['risk_minus_round2'], '')}.",
+            f"Matches that reached the 400-hand cap: risk {capped['risk']}, computed "
+            f"{capped['computed']}, pot odds {capped['pot_odds']} of {matches} each.",
+        ],
+        method="Labels replay each decision with the Step 64 network finishing the hand, on "
+        f"{plan['draws']} draws; five MLPs of width 64 are averaged. Matches start at 100 bb "
+        "and a match capped at 400 hands goes to the chip leader. Average within each opponent "
+        "before forming t intervals. The risk label and its weight 0.004 were chosen after the "
+        "development seed 99 showed chip-trained networks losing matches; seed 2026 was run once "
+        "with everything frozen. The opponents are parametric bots of the family the networks "
+        "train against.",
+    )
+
+
 def build(load) -> dict[str, Any]:
     r = load(PUSHFOLD)
     ex = load(EXPLOIT)
@@ -4404,6 +4550,7 @@ def build(load) -> dict[str, Any]:
     bm = load(HOLDEM_BETTING_MODEL)
     bs = load(HOLDEM_BETTING_SCALED)
     bc = load(HOLDEM_BETTING_CORRECTION)
+    br2 = load(HOLDEM_BETTING_RISK)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -4487,6 +4634,7 @@ def build(load) -> dict[str, Any]:
             river_benchmark(rv),
             holdem_betting_model(bm, bc["studies"]["pilot"]),
             holdem_betting_scaled(bs, bc["studies"]["scaled"]),
+            holdem_betting_risk(br2),
         ],
     }
 

@@ -1,0 +1,5102 @@
+{
+ "metadata": {
+  "seed": 2026,
+  "config": {
+   "workers": 4,
+   "mode": "full",
+   "plan": {
+    "train": [
+     32,
+     60
+    ],
+    "val": [
+     4,
+     60
+    ],
+    "play": [
+     24,
+     100
+    ],
+    "pairs": 10,
+    "draws": 32
+   }
+  },
+  "git": {
+   "commit": "93ecfa215ac02cdcec2cac21566ceb81c999feaf",
+   "dirty": false
+  },
+  "timestamp_utc": "2026-12-21T04:26:58+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "packages": {
+   "numpy": "2.1.3",
+   "pandas": "2.3.3",
+   "scipy": "1.16.3",
+   "scikit-learn": "1.6.1",
+   "matplotlib": "3.10.0",
+   "pokerkit": "0.7.7",
+   "phevaluator": "0.6.0",
+   "torch": "2.14.1+cpu"
+  }
+ },
+ "label_seconds": 5013.0928859000005,
+ "play_seconds": 14952.217814430001,
+ "fits": {
+  "round2": [
+   {
+    "epochs": 32,
+    "validation_mse_bb2": 40.812087059020996
+   },
+   {
+    "epochs": 19,
+    "validation_mse_bb2": 40.34583568572998
+   },
+   {
+    "epochs": 22,
+    "validation_mse_bb2": 39.827412366867065
+   },
+   {
+    "epochs": 25,
+    "validation_mse_bb2": 40.97740650177002
+   },
+   {
+    "epochs": 21,
+    "validation_mse_bb2": 40.73313772678375
+   }
+  ],
+  "hybrid": [
+   {
+    "epochs": 28,
+    "validation_mse_bb2": 36.87797486782074
+   },
+   {
+    "epochs": 14,
+    "validation_mse_bb2": 37.14875876903534
+   },
+   {
+    "epochs": 22,
+    "validation_mse_bb2": 36.94564402103424
+   },
+   {
+    "epochs": 12,
+    "validation_mse_bb2": 37.17735707759857
+   },
+   {
+    "epochs": 19,
+    "validation_mse_bb2": 36.835530400276184
+   }
+  ],
+  "risk": [
+   {
+    "epochs": 25,
+    "validation_mse_bb2": 53.236740827560425
+   },
+   {
+    "epochs": 19,
+    "validation_mse_bb2": 53.403401374816895
+   },
+   {
+    "epochs": 22,
+    "validation_mse_bb2": 53.283798694610596
+   },
+   {
+    "epochs": 22,
+    "validation_mse_bb2": 53.959083557128906
+   },
+   {
+    "epochs": 45,
+    "validation_mse_bb2": 53.87917757034302
+   }
+  ],
+  "hybrid_risk": [
+   {
+    "epochs": 28,
+    "validation_mse_bb2": 47.460150718688965
+   },
+   {
+    "epochs": 19,
+    "validation_mse_bb2": 48.5127329826355
+   },
+   {
+    "epochs": 16,
+    "validation_mse_bb2": 48.198720812797546
+   },
+   {
+    "epochs": 20,
+    "validation_mse_bb2": 48.10844957828522
+   },
+   {
+    "epochs": 19,
+    "validation_mse_bb2": 47.691693902015686
+   }
+  ]
+ },
+ "summary": {
+  "bb_per_hand": {
+   "players": {
+    "round1": {
+     "estimate": 1.937130169612795,
+     "lower": 1.6825089885110938,
+     "upper": 2.191751350714496,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "round2": {
+     "estimate": 2.7743826540404037,
+     "lower": 2.349851479435379,
+     "upper": 3.1989138286454284,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid": {
+     "estimate": 3.0237182365319866,
+     "lower": 2.6012144635813215,
+     "upper": 3.4462220094826517,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "risk": {
+     "estimate": 1.975587611952862,
+     "lower": 1.721238069964661,
+     "upper": 2.229937153941063,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid_risk": {
+     "estimate": 2.330767730218855,
+     "lower": 2.0408826183825743,
+     "upper": 2.6206528420551356,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "computed": {
+     "estimate": 1.747648335858586,
+     "lower": 1.5434820009109638,
+     "upper": 1.951814670806208,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "pot_odds": {
+     "estimate": 0.3916188131313131,
+     "lower": 0.1971017248774721,
+     "upper": 0.586135901385154,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "gaps": {
+    "round2_minus_computed": {
+     "estimate": 1.0267343181818183,
+     "lower": 0.7063787440921018,
+     "upper": 1.3470898922715349,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid_minus_computed": {
+     "estimate": 1.2760699006734009,
+     "lower": 0.971103902436836,
+     "upper": 1.5810358989099658,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "round1_minus_computed": {
+     "estimate": 0.18948183375420868,
+     "lower": 0.08245332101639365,
+     "upper": 0.29651034649202374,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "round2_minus_round1": {
+     "estimate": 0.8372524844276094,
+     "lower": 0.5561562103653551,
+     "upper": 1.1183487584898635,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid_minus_round2": {
+     "estimate": 0.24933558249158255,
+     "lower": 0.10681782315998012,
+     "upper": 0.391853341823185,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "round2_minus_pot_odds": {
+     "estimate": 2.382763840909091,
+     "lower": 2.005611357229318,
+     "upper": 2.759916324588864,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "risk_minus_computed": {
+     "estimate": 0.227939276094276,
+     "lower": 0.029053715735190888,
+     "upper": 0.4268248364533611,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid_risk_minus_computed": {
+     "estimate": 0.5831193943602693,
+     "lower": 0.39404478344806526,
+     "upper": 0.7721940052724733,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "risk_minus_round2": {
+     "estimate": -0.7987950420875422,
+     "lower": -1.0383663672668182,
+     "upper": -0.5592237169082661,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid_risk_minus_hybrid": {
+     "estimate": -0.6929505063131314,
+     "lower": -0.8920677995350023,
+     "upper": -0.4938332130912605,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    }
+   }
+  },
+  "win": {
+   "players": {
+    "round1": {
+     "estimate": 0.74375,
+     "lower": 0.7291362911002373,
+     "upper": 0.7583637088997628,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "round2": {
+     "estimate": 0.7166666666666667,
+     "lower": 0.6948932168135401,
+     "upper": 0.7384401165197932,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid": {
+     "estimate": 0.7404166666666666,
+     "lower": 0.7221409115243421,
+     "upper": 0.7586924218089911,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "risk": {
+     "estimate": 0.9149999999999998,
+     "lower": 0.9008135092157559,
+     "upper": 0.9291864907842438,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid_risk": {
+     "estimate": 0.88,
+     "lower": 0.8668270958405548,
+     "upper": 0.8931729041594452,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "computed": {
+     "estimate": 0.7920833333333334,
+     "lower": 0.7734836874812636,
+     "upper": 0.8106829791854031,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "pot_odds": {
+     "estimate": 0.5985416666666666,
+     "lower": 0.5669373380976576,
+     "upper": 0.6301459952356757,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    }
+   },
+   "gaps": {
+    "round2_minus_computed": {
+     "estimate": -0.07541666666666667,
+     "lower": -0.1066808235386221,
+     "upper": -0.04415250979471124,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid_minus_computed": {
+     "estimate": -0.05166666666666667,
+     "lower": -0.07874060980272028,
+     "upper": -0.024592723530613064,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "round1_minus_computed": {
+     "estimate": -0.04833333333333334,
+     "lower": -0.06566993376457962,
+     "upper": -0.03099673290208706,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "round2_minus_round1": {
+     "estimate": -0.027083333333333334,
+     "lower": -0.05443379985762349,
+     "upper": 0.000267133190956826,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid_minus_round2": {
+     "estimate": 0.02375,
+     "lower": 0.005004537211458045,
+     "upper": 0.04249546278854195,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "round2_minus_pot_odds": {
+     "estimate": 0.11812500000000001,
+     "lower": 0.08567058462027301,
+     "upper": 0.15057941537972702,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "risk_minus_computed": {
+     "estimate": 0.12291666666666665,
+     "lower": 0.1051127299043103,
+     "upper": 0.140720603429023,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid_risk_minus_computed": {
+     "estimate": 0.08791666666666666,
+     "lower": 0.06660000174650108,
+     "upper": 0.10923333158683224,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "risk_minus_round2": {
+     "estimate": 0.1983333333333333,
+     "lower": 0.17350778089117,
+     "upper": 0.2231588857754966,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    },
+    "hybrid_risk_minus_hybrid": {
+     "estimate": 0.13958333333333334,
+     "lower": 0.11892404076806307,
+     "upper": 0.1602426258986036,
+     "n": 120,
+     "method": "t",
+     "confidence": 0.95
+    }
+   }
+  }
+ },
+ "played": [
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 1.2721200000000001,
+    "round2": 0.9788080808080808,
+    "hybrid": 0.6138080808080808,
+    "risk": 0.941080808080808,
+    "hybrid_risk": 0.7298308080808081,
+    "computed": 0.4411750000000001,
+    "pot_odds": 0.2825
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.4,
+    "hybrid": 0.7,
+    "risk": 0.85,
+    "hybrid_risk": 0.75,
+    "computed": 0.8,
+    "pot_odds": 0.35
+   },
+   "ms": {
+    "round1": 31.661506700083788,
+    "round2": 35.553207099883366,
+    "hybrid": 101.80193779960973,
+    "risk": 2.93836740002007,
+    "hybrid_risk": 95.31748279978271,
+    "computed": 92.22686244961551,
+    "pot_odds": 1.4385634001882863
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 4
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.552414090909091,
+    "round2": 1.1321565656565655,
+    "hybrid": 1.6473696464646463,
+    "risk": 1.2437828282828283,
+    "hybrid_risk": 1.5637159090909092,
+    "computed": 0.7261413636363636,
+    "pot_odds": -1.275181818181818
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.6,
+    "hybrid": 0.7,
+    "risk": 1.0,
+    "hybrid_risk": 0.9,
+    "computed": 0.9,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 5.65464860032985,
+    "round2": 36.7203167507796,
+    "hybrid": 101.36928100064323,
+    "risk": 36.461601349901684,
+    "hybrid_risk": 102.10283870010244,
+    "computed": 99.42855645072083,
+    "pot_odds": 1.4205544004653348
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.4810106060606063,
+    "round2": 2.062161616161616,
+    "hybrid": 1.0767525252525252,
+    "risk": 0.47593540404040413,
+    "hybrid_risk": 1.451473484848485,
+    "computed": 1.0882229797979799,
+    "pot_odds": 0.6971924242424242
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.8,
+    "hybrid": 0.85,
+    "risk": 1.0,
+    "hybrid_risk": 0.9,
+    "computed": 0.75,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 35.30471879967081,
+    "round2": 36.54099929999575,
+    "hybrid": 104.82585914942318,
+    "risk": 38.05332899992206,
+    "hybrid_risk": 103.95871949986031,
+    "computed": 93.47694314969884,
+    "pot_odds": 1.4407402004508185
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 3.3509100000000003,
+    "round2": 6.729636363636363,
+    "hybrid": 6.59580303030303,
+    "risk": 4.246888888888889,
+    "hybrid_risk": 4.529295454545454,
+    "computed": 2.017913636363636,
+    "pot_odds": 0.76
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.6,
+    "hybrid": 0.6,
+    "risk": 0.85,
+    "hybrid_risk": 0.75,
+    "computed": 0.65,
+    "pot_odds": 0.9
+   },
+   "ms": {
+    "round1": 70.38565699986066,
+    "round2": 70.9675394999067,
+    "hybrid": 143.98167330009528,
+    "risk": 70.82241555008294,
+    "hybrid_risk": 146.98200760049076,
+    "computed": 150.97506529964448,
+    "pot_odds": 1.4535963502112281
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 1
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 5.290658888888889,
+    "round2": 4.564567373737374,
+    "hybrid": 5.328191111111112,
+    "risk": 2.6635672727272723,
+    "hybrid_risk": 3.287223484848485,
+    "computed": 3.5552822222222233,
+    "pot_odds": 3.7826767676767674
+   },
+   "win": {
+    "round1": 0.6,
+    "round2": 0.75,
+    "hybrid": 0.6,
+    "risk": 0.8,
+    "hybrid_risk": 0.95,
+    "computed": 0.5,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 35.38186080077139,
+    "round2": 54.524831799880886,
+    "hybrid": 129.62537224984771,
+    "risk": 38.08780359968296,
+    "hybrid_risk": 99.31901414975073,
+    "computed": 103.34570830027582,
+    "pot_odds": 1.4729669997905146
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 1.3898012626262628,
+    "round2": 0.4786707575757575,
+    "hybrid": 1.2461707575757575,
+    "risk": 1.0997667171717171,
+    "hybrid_risk": 1.379084898989899,
+    "computed": 1.4844982323232323,
+    "pot_odds": 1.0845454545454547
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.65,
+    "hybrid": 0.7,
+    "risk": 0.95,
+    "hybrid_risk": 0.75,
+    "computed": 0.9,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 0.8749632999752066,
+    "round2": 32.04997630045836,
+    "hybrid": 100.34564350007713,
+    "risk": 37.420694099955654,
+    "hybrid_risk": 99.14982914938264,
+    "computed": 89.76791410018447,
+    "pot_odds": 1.4165801003400702
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 1
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.910919191919192,
+    "round2": 0.25604040404040407,
+    "hybrid": 0.9658282828282829,
+    "risk": 0.6198484848484849,
+    "hybrid_risk": 1.6987272727272726,
+    "computed": 0.717919191919192,
+    "pot_odds": -0.23083333333333336
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.75,
+    "hybrid": 0.8,
+    "risk": 1.0,
+    "hybrid_risk": 0.8,
+    "computed": 0.85,
+    "pot_odds": 0.35
+   },
+   "ms": {
+    "round1": 0.8777054003076046,
+    "round2": 35.87943689967687,
+    "hybrid": 93.94392559970584,
+    "risk": 0.8071283997196588,
+    "hybrid_risk": 98.61154109976269,
+    "computed": 83.50024214996665,
+    "pot_odds": 1.4240743000300427
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 2
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 2.118385808080808,
+    "round2": 0.6333001515151515,
+    "hybrid": 2.271785,
+    "risk": 1.2328017171717172,
+    "hybrid_risk": 2.603343434343434,
+    "computed": 1.5393232828282828,
+    "pot_odds": 0.022173030303030493
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.65,
+    "hybrid": 0.75,
+    "risk": 0.95,
+    "hybrid_risk": 0.85,
+    "computed": 0.8,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 38.31122960054926,
+    "round2": 74.1777451004964,
+    "hybrid": 142.8154860000177,
+    "risk": 37.9489799996918,
+    "hybrid_risk": 100.87209719986275,
+    "computed": 88.74059005052003,
+    "pot_odds": 1.463237549569385
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 4.011322171717172,
+    "round2": 8.182136363636365,
+    "hybrid": 7.759163838383838,
+    "risk": 5.008828282828282,
+    "hybrid_risk": 5.874493333333333,
+    "computed": 2.3484709595959594,
+    "pot_odds": 1.1547727272727273
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.7,
+    "hybrid": 0.85,
+    "risk": 0.85,
+    "hybrid_risk": 0.9,
+    "computed": 0.8,
+    "pot_odds": 0.9
+   },
+   "ms": {
+    "round1": 69.3295345999104,
+    "round2": 70.35013619988604,
+    "hybrid": 151.00658759993166,
+    "risk": 70.47665199979747,
+    "hybrid_risk": 153.0219730006138,
+    "computed": 144.95594600066397,
+    "pot_odds": 1.494058599564596
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 2.8793384848484846,
+    "round2": 4.515748787878788,
+    "hybrid": 3.9777639393939395,
+    "risk": 1.998763939393939,
+    "hybrid_risk": 3.2845694444444438,
+    "computed": 3.3740493939393947,
+    "pot_odds": 1.1619966666666668
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.65,
+    "hybrid": 0.75,
+    "risk": 0.85,
+    "hybrid_risk": 0.85,
+    "computed": 0.8,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 36.25716369992915,
+    "round2": 65.5962291006278,
+    "hybrid": 131.38150639988453,
+    "risk": 36.572707000232185,
+    "hybrid_risk": 102.80232339973735,
+    "computed": 101.5285535498151,
+    "pot_odds": 1.450142199973925
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 1.330607121212121,
+    "round2": 0.1395378787878788,
+    "hybrid": 1.3193055555555555,
+    "risk": 1.4545378787878787,
+    "hybrid_risk": 1.6780555555555554,
+    "computed": 0.774985,
+    "pot_odds": 0.010999999999999996
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.7,
+    "hybrid": 0.65,
+    "risk": 0.95,
+    "hybrid_risk": 0.85,
+    "computed": 0.95,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 0.916025349761184,
+    "round2": 2.9101776502102434,
+    "hybrid": 98.1251377497756,
+    "risk": 2.552883700172951,
+    "hybrid_risk": 94.49297274977653,
+    "computed": 78.78308199997264,
+    "pot_odds": 1.429848399675393
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 2
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.7105837878787878,
+    "round2": 0.0702272727272728,
+    "hybrid": 1.3802272727272729,
+    "risk": 0.8397727272727272,
+    "hybrid_risk": 1.1705757575757576,
+    "computed": 0.787145,
+    "pot_odds": -1.4568181818181818
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.7,
+    "hybrid": 0.65,
+    "risk": 0.95,
+    "hybrid_risk": 0.95,
+    "computed": 0.85,
+    "pot_odds": 0.2
+   },
+   "ms": {
+    "round1": 14.287318599689897,
+    "round2": 38.05513940005767,
+    "hybrid": 94.77421799988406,
+    "risk": 1.2358273001154803,
+    "hybrid_risk": 99.19232009924599,
+    "computed": 81.1762532997817,
+    "pot_odds": 1.449181499901897
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 2.1289244949494948,
+    "round2": 0.8548701515151516,
+    "hybrid": 2.0318765151515152,
+    "risk": 1.903294393939394,
+    "hybrid_risk": 2.076245,
+    "computed": 1.6176219696969696,
+    "pot_odds": 0.09659803030303031
+   },
+   "win": {
+    "round1": 0.6,
+    "round2": 0.7,
+    "hybrid": 0.65,
+    "risk": 1.0,
+    "hybrid_risk": 0.8,
+    "computed": 0.8,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 37.290785500317725,
+    "round2": 40.80195764968236,
+    "hybrid": 134.35996589987545,
+    "risk": 38.777440349940655,
+    "hybrid_risk": 116.06192399967767,
+    "computed": 100.1948979498593,
+    "pot_odds": 1.495161450066007
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 4.142851464646464,
+    "round2": 4.903085858585859,
+    "hybrid": 4.839982525252525,
+    "risk": 3.555479797979798,
+    "hybrid_risk": 4.207665555555556,
+    "computed": 3.1413347979797988,
+    "pot_odds": 0.578409090909091
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.9,
+    "hybrid": 0.7,
+    "risk": 0.95,
+    "hybrid_risk": 0.85,
+    "computed": 0.65,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 51.05536440023502,
+    "round2": 70.9868713002379,
+    "hybrid": 148.74651155041647,
+    "risk": 71.99803039966355,
+    "hybrid_risk": 147.31464480046267,
+    "computed": 140.99381870050803,
+    "pot_odds": 1.4131159999578813
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 2.983383282828283,
+    "round2": 5.375493434343435,
+    "hybrid": 6.541739898989899,
+    "risk": 1.961170202020202,
+    "hybrid_risk": 3.8741301010101017,
+    "computed": 2.268542575757576,
+    "pot_odds": 1.1233305050505051
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.85,
+    "hybrid": 0.9,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.85,
+    "pot_odds": 0.75
+   },
+   "ms": {
+    "round1": 38.575661050072085,
+    "round2": 73.47913620014879,
+    "hybrid": 152.88110574997512,
+    "risk": 39.87230650036507,
+    "hybrid_risk": 111.2463378997745,
+    "computed": 100.22449704974858,
+    "pot_odds": 1.463378949802063
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.640909090909091,
+    "round2": 0.4626227272727273,
+    "hybrid": 1.0382222222222222,
+    "risk": 0.9982222222222222,
+    "hybrid_risk": 0.6425404040404041,
+    "computed": 0.6077222222222223,
+    "pot_odds": 0.2925
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.45,
+    "hybrid": 0.45,
+    "risk": 0.9,
+    "hybrid_risk": 0.75,
+    "computed": 1.0,
+    "pot_odds": 0.8
+   },
+   "ms": {
+    "round1": 0.8735044998502417,
+    "round2": 0.769641899933049,
+    "hybrid": 89.65034060056496,
+    "risk": 0.8035450000534183,
+    "hybrid_risk": 97.44112019980093,
+    "computed": 71.56517219973463,
+    "pot_odds": 1.4034838000952732
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 1,
+    "computed": 0,
+    "pot_odds": 3
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": -0.11260121212121216,
+    "round2": 1.3704663636363636,
+    "hybrid": 1.2405168686868688,
+    "risk": 0.7113754545454544,
+    "hybrid_risk": 1.089380505050505,
+    "computed": 0.24061878787878782,
+    "pot_odds": -0.010679999999999978
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.75,
+    "hybrid": 0.85,
+    "risk": 1.0,
+    "hybrid_risk": 1.0,
+    "computed": 0.75,
+    "pot_odds": 0.4
+   },
+   "ms": {
+    "round1": 0.9013884999603761,
+    "round2": 34.369722950259515,
+    "hybrid": 92.90582519975032,
+    "risk": 3.09552460003033,
+    "hybrid_risk": 96.89708210025856,
+    "computed": 75.55657560023974,
+    "pot_odds": 1.4321432002361687
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 1,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.705866212121212,
+    "round2": 1.7185232323232322,
+    "hybrid": 1.9117539393939393,
+    "risk": 1.6437101010101012,
+    "hybrid_risk": 1.2851566666666667,
+    "computed": 0.9536411616161616,
+    "pot_odds": -0.28292636363636364
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.55,
+    "hybrid": 0.75,
+    "risk": 0.9,
+    "hybrid_risk": 0.9,
+    "computed": 0.85,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 37.501876749956864,
+    "round2": 36.667303999638534,
+    "hybrid": 99.29236660027526,
+    "risk": 36.89663400027712,
+    "hybrid_risk": 94.44495960015045,
+    "computed": 94.87219749962605,
+    "pot_odds": 1.4741561001756054
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 4.61926707070707,
+    "round2": 5.147984848484848,
+    "hybrid": 6.862707070707071,
+    "risk": 4.207095959595959,
+    "hybrid_risk": 6.07510606060606,
+    "computed": 4.672957575757575,
+    "pot_odds": 0.3020454545454545
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.85,
+    "hybrid": 0.75,
+    "risk": 0.9,
+    "hybrid_risk": 0.85,
+    "computed": 0.8,
+    "pot_odds": 0.75
+   },
+   "ms": {
+    "round1": 70.26698800018494,
+    "round2": 70.89481614984834,
+    "hybrid": 150.0661482502892,
+    "risk": 73.43449039958614,
+    "hybrid_risk": 147.85337754969984,
+    "computed": 146.4741352497185,
+    "pot_odds": 1.420129400321457
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 1.9172016666666667,
+    "round2": 1.5930007575757577,
+    "hybrid": 2.579894696969697,
+    "risk": 1.7908248484848486,
+    "hybrid_risk": 2.233720757575757,
+    "computed": 1.8074987878787883,
+    "pot_odds": 2.0202860101010103
+   },
+   "win": {
+    "round1": 0.6,
+    "round2": 0.75,
+    "hybrid": 0.7,
+    "risk": 0.8,
+    "hybrid_risk": 0.9,
+    "computed": 0.8,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 37.36465375004627,
+    "round2": 38.1264771998758,
+    "hybrid": 105.87599795007912,
+    "risk": 38.44251389964483,
+    "hybrid_risk": 99.49709060056193,
+    "computed": 96.38746079926932,
+    "pot_odds": 1.4754432007066498
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.2720217676767678,
+    "round2": 0.09377136363636364,
+    "hybrid": -0.05811247474747471,
+    "risk": 0.6181447474747475,
+    "hybrid_risk": 0.7357511616161616,
+    "computed": 0.4370535858585859,
+    "pot_odds": -0.37
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.6,
+    "hybrid": 0.4,
+    "risk": 1.0,
+    "hybrid_risk": 0.85,
+    "computed": 0.9,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 0.8091680998404627,
+    "round2": 0.7602622001286363,
+    "hybrid": 88.94388744929529,
+    "risk": 0.768530300592829,
+    "hybrid_risk": 83.09167800016439,
+    "computed": 40.741827000601916,
+    "pot_odds": 1.4464660000157892
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 1,
+    "pot_odds": 5
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 2.4914516666666664,
+    "round2": 0.6222389898989898,
+    "hybrid": 0.6247389898989898,
+    "risk": 1.4917339393939393,
+    "hybrid_risk": 1.3056026262626261,
+    "computed": 2.193005,
+    "pot_odds": -0.5306303030303031
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.65,
+    "hybrid": 0.7,
+    "risk": 0.9,
+    "hybrid_risk": 0.9,
+    "computed": 0.8,
+    "pot_odds": 0.4
+   },
+   "ms": {
+    "round1": 1.8826112001079067,
+    "round2": 37.6336607491794,
+    "hybrid": 100.27461665131338,
+    "risk": 35.9691891498187,
+    "hybrid_risk": 100.7476646998839,
+    "computed": 86.56364049993498,
+    "pot_odds": 1.4434555498155532
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.1832216161616163,
+    "round2": 2.7669393939393943,
+    "hybrid": 2.7044848484848485,
+    "risk": 1.5919242424242424,
+    "hybrid_risk": 2.61839898989899,
+    "computed": 1.3098045454545453,
+    "pot_odds": -0.54588
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.95,
+    "hybrid": 0.8,
+    "risk": 0.9,
+    "hybrid_risk": 0.8,
+    "computed": 0.75,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 16.959389000111678,
+    "round2": 37.63285574996189,
+    "hybrid": 116.90695449924532,
+    "risk": 38.04530125034944,
+    "hybrid_risk": 97.76612310070048,
+    "computed": 99.57253399952606,
+    "pot_odds": 1.4193190003425116
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 4.640004848484849,
+    "round2": 7.427974747474749,
+    "hybrid": 7.340106060606064,
+    "risk": 4.3095050505050505,
+    "hybrid_risk": 5.934287878787879,
+    "computed": 3.6302908080808085,
+    "pot_odds": 0.6325
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.8,
+    "hybrid": 0.75,
+    "risk": 0.85,
+    "hybrid_risk": 0.8,
+    "computed": 0.85,
+    "pot_odds": 0.9
+   },
+   "ms": {
+    "round1": 72.06035059998612,
+    "round2": 73.32433864912673,
+    "hybrid": 147.62740969990773,
+    "risk": 73.38564079946082,
+    "hybrid_risk": 149.72164040082134,
+    "computed": 152.2206490000826,
+    "pot_odds": 1.4091544999246253
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 2.616631262626263,
+    "round2": 5.881339090909092,
+    "hybrid": 4.903966414141414,
+    "risk": 3.2950330808080808,
+    "hybrid_risk": 3.787913585858586,
+    "computed": 1.6837535858585857,
+    "pot_odds": 2.4165101010101013
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.65,
+    "hybrid": 0.65,
+    "risk": 0.75,
+    "hybrid_risk": 0.85,
+    "computed": 0.8,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 37.58549129961466,
+    "round2": 37.60913865007751,
+    "hybrid": 100.76420294935811,
+    "risk": 37.391972100158455,
+    "hybrid_risk": 93.97318850005831,
+    "computed": 93.34843369997532,
+    "pot_odds": 1.4212635496733126
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.9175,
+    "round2": 1.2152954545454546,
+    "hybrid": 1.2969217171717173,
+    "risk": 1.3265858585858588,
+    "hybrid_risk": 1.0249595959595958,
+    "computed": 1.360925,
+    "pot_odds": 0.1475
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.65,
+    "hybrid": 0.8,
+    "risk": 1.0,
+    "hybrid_risk": 0.9,
+    "computed": 0.8,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 0.8674649994645728,
+    "round2": 37.14256359926367,
+    "hybrid": 97.37263259885367,
+    "risk": 2.019236800333579,
+    "hybrid_risk": 97.31426374901275,
+    "computed": 73.01915455027483,
+    "pot_odds": 1.4289099001871364
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 3
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.43080363636363633,
+    "round2": 0.7425362626262626,
+    "hybrid": 1.3668998989898988,
+    "risk": 2.3061698989898987,
+    "hybrid_risk": 0.7601884848484848,
+    "computed": 0.10049808080808073,
+    "pot_odds": 0.1638080808080808
+   },
+   "win": {
+    "round1": 0.9,
+    "round2": 0.8,
+    "hybrid": 0.8,
+    "risk": 0.95,
+    "hybrid_risk": 0.95,
+    "computed": 0.95,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 0.8359318002476356,
+    "round2": 2.9855022984520496,
+    "hybrid": 100.94876840039433,
+    "risk": 2.608983000754936,
+    "hybrid_risk": 89.8316813002566,
+    "computed": 77.9707668983974,
+    "pot_odds": 1.4938489500309515
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 2.127027525252525,
+    "round2": 1.3377171717171716,
+    "hybrid": 1.3606868686868687,
+    "risk": 0.4783762626262626,
+    "hybrid_risk": 0.5534772222222223,
+    "computed": 2.0661758080808084,
+    "pot_odds": -2.094032828282829
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.75,
+    "hybrid": 0.8,
+    "risk": 0.8,
+    "hybrid_risk": 0.9,
+    "computed": 0.85,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 38.11864180024713,
+    "round2": 38.93503319995942,
+    "hybrid": 114.39599920013276,
+    "risk": 38.42803629959235,
+    "hybrid_risk": 96.61257179977832,
+    "computed": 103.19392400015202,
+    "pot_odds": 1.437183049893065
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 2.4278689393939397,
+    "round2": 7.36378787878788,
+    "hybrid": 6.5175718181818185,
+    "risk": 5.489414141414141,
+    "hybrid_risk": 4.55014393939394,
+    "computed": 1.797064797979798,
+    "pot_odds": 0.8954545454545455
+   },
+   "win": {
+    "round1": 0.55,
+    "round2": 0.75,
+    "hybrid": 0.7,
+    "risk": 0.85,
+    "hybrid_risk": 0.6,
+    "computed": 0.55,
+    "pot_odds": 0.8
+   },
+   "ms": {
+    "round1": 71.94949499953509,
+    "round2": 72.14088795026328,
+    "hybrid": 150.1073565000297,
+    "risk": 72.1977559995139,
+    "hybrid_risk": 151.17679900004077,
+    "computed": 148.2590834993971,
+    "pot_odds": 1.415008299954934
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 1.6906620707070712,
+    "round2": 2.3612082323232326,
+    "hybrid": 2.7762352020202026,
+    "risk": 1.1268976262626262,
+    "hybrid_risk": 1.9303547474747476,
+    "computed": 1.6506034848484847,
+    "pot_odds": -1.1692559595959588
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.7,
+    "hybrid": 0.8,
+    "risk": 1.0,
+    "hybrid_risk": 0.85,
+    "computed": 0.75,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 37.26004170002852,
+    "round2": 38.05112865002229,
+    "hybrid": 106.84036390048276,
+    "risk": 37.77129275013067,
+    "hybrid_risk": 95.5826747494939,
+    "computed": 95.26901105073192,
+    "pot_odds": 1.4698209997732192
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.6263960606060606,
+    "round2": 0.9075,
+    "hybrid": 0.1653838383838384,
+    "risk": 1.1371515151515152,
+    "hybrid_risk": 0.9165227272727273,
+    "computed": 0.3325545454545455,
+    "pot_odds": -0.14227272727272727
+   },
+   "win": {
+    "round1": 0.55,
+    "round2": 0.5,
+    "hybrid": 0.5,
+    "risk": 0.95,
+    "hybrid_risk": 0.8,
+    "computed": 0.8,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 3.0436207506681763,
+    "round2": 37.80203380119928,
+    "hybrid": 100.60274405095696,
+    "risk": 36.087018001126125,
+    "hybrid_risk": 100.24949104945335,
+    "computed": 87.08449474988811,
+    "pot_odds": 1.419181800156366
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 7
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.5324513131313132,
+    "round2": 1.840060606060606,
+    "hybrid": 2.5780909090909088,
+    "risk": 1.9461414141414144,
+    "hybrid_risk": 1.4007121212121212,
+    "computed": 0.4851979797979798,
+    "pot_odds": 0.1461313131313131
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.8,
+    "hybrid": 0.7,
+    "risk": 1.0,
+    "hybrid_risk": 1.0,
+    "computed": 0.8,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 0.9000439497867774,
+    "round2": 37.86500160040305,
+    "hybrid": 100.96248400077457,
+    "risk": 0.7926692000182811,
+    "hybrid_risk": 99.39159030027439,
+    "computed": 91.38367389878111,
+    "pot_odds": 1.4308464997156989
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.5973843939393941,
+    "round2": 0.7514755050505051,
+    "hybrid": 2.8076623737373736,
+    "risk": 1.7498492424242427,
+    "hybrid_risk": 2.4614292424242423,
+    "computed": 1.9235731313131312,
+    "pot_odds": 0.7034806060606063
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.7,
+    "hybrid": 0.7,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 34.589190199403674,
+    "round2": 37.72346489931805,
+    "hybrid": 97.304137899755,
+    "risk": 36.88879240071401,
+    "hybrid_risk": 104.32116219999442,
+    "computed": 100.65627849990047,
+    "pot_odds": 1.4857288002531277
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 0.41155247474747453,
+    "round2": 4.382863636363636,
+    "hybrid": 5.994261969696969,
+    "risk": 1.9768495959595962,
+    "hybrid_risk": 2.6031992929292924,
+    "computed": 0.13120095959595943,
+    "pot_odds": 0.63262
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.85,
+    "hybrid": 0.85,
+    "risk": 0.9,
+    "hybrid_risk": 0.8,
+    "computed": 0.75,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 72.24373849976473,
+    "round2": 72.28250525085969,
+    "hybrid": 149.58532850050688,
+    "risk": 74.09028670090265,
+    "hybrid_risk": 149.18958819944237,
+    "computed": 148.49073249870344,
+    "pot_odds": 1.4176924996718299
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 2.1517890404040405,
+    "round2": 5.049065656565657,
+    "hybrid": 4.397106060606061,
+    "risk": 2.0091277777777776,
+    "hybrid_risk": 2.337600454545454,
+    "computed": 1.8494418181818184,
+    "pot_odds": 3.351045454545454
+   },
+   "win": {
+    "round1": 0.95,
+    "round2": 0.65,
+    "hybrid": 0.8,
+    "risk": 0.85,
+    "hybrid_risk": 1.0,
+    "computed": 0.9,
+    "pot_odds": 0.75
+   },
+   "ms": {
+    "round1": 1.0899635986788723,
+    "round2": 37.01959809950495,
+    "hybrid": 103.98843710081562,
+    "risk": 3.136716350036289,
+    "hybrid_risk": 91.81960660025652,
+    "computed": 76.09360719998222,
+    "pot_odds": 1.4340975003506173
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.882578787878788,
+    "round2": 0.5725,
+    "hybrid": 0.5202,
+    "risk": 0.5500787878787878,
+    "hybrid_risk": 0.265,
+    "computed": 0.765,
+    "pot_odds": 0.3361363636363637
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.6,
+    "hybrid": 0.75,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 0.8980502495433024,
+    "round2": 2.9241911995086407,
+    "hybrid": 90.41956465089243,
+    "risk": 0.888276600744575,
+    "hybrid_risk": 98.11052044924509,
+    "computed": 87.7433024996207,
+    "pot_odds": 1.4078490010433597
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 1,
+    "pot_odds": 3
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.7552372727272727,
+    "round2": 1.0316616161616161,
+    "hybrid": 1.5507525252525252,
+    "risk": 0.9190909090909092,
+    "hybrid_risk": 1.9102272727272724,
+    "computed": 0.71501,
+    "pot_odds": 0.495
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.9,
+    "hybrid": 0.75,
+    "risk": 1.0,
+    "hybrid_risk": 0.9,
+    "computed": 0.8,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 36.57474514893693,
+    "round2": 37.745471150537924,
+    "hybrid": 113.2215708998955,
+    "risk": 37.10252899873012,
+    "hybrid_risk": 97.09100749932986,
+    "computed": 96.49201915117375,
+    "pot_odds": 1.4669520492134325
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 3.167163737373737,
+    "round2": 4.651424242424242,
+    "hybrid": 4.329545454545454,
+    "risk": 1.0356818181818181,
+    "hybrid_risk": 1.7238183838383838,
+    "computed": 2.0278655555555556,
+    "pot_odds": 1.3072954545454545
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.85,
+    "hybrid": 0.9,
+    "risk": 0.95,
+    "hybrid_risk": 0.95,
+    "computed": 0.85,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 0.9385766999912446,
+    "round2": 37.569052999788255,
+    "hybrid": 115.81142400063982,
+    "risk": 36.4942750497903,
+    "hybrid_risk": 103.45166710085323,
+    "computed": 101.3270826498228,
+    "pot_odds": 1.4563380994331963
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 4.916489494949495,
+    "round2": 6.485116161616162,
+    "hybrid": 6.769798383838385,
+    "risk": 5.398196969696969,
+    "hybrid_risk": 7.074479797979799,
+    "computed": 4.508609292929292,
+    "pot_odds": 0.655
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.85,
+    "hybrid": 0.9,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.6,
+    "pot_odds": 0.85
+   },
+   "ms": {
+    "round1": 71.23169739970763,
+    "round2": 71.85081509987867,
+    "hybrid": 148.9331029002642,
+    "risk": 72.3646654996628,
+    "hybrid_risk": 149.96578190020952,
+    "computed": 147.09457280150673,
+    "pot_odds": 1.42227359874596
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 3.770783080808081,
+    "round2": 5.617811313131315,
+    "hybrid": 3.7488968181818194,
+    "risk": 2.4622479797979797,
+    "hybrid_risk": 2.855023383838384,
+    "computed": 2.648344343434343,
+    "pot_odds": 1.276121212121211
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.55,
+    "hybrid": 0.7,
+    "risk": 0.8,
+    "hybrid_risk": 0.8,
+    "computed": 0.75,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 38.37080254998,
+    "round2": 57.84425350066158,
+    "hybrid": 132.3867800001608,
+    "risk": 37.780761900467034,
+    "hybrid_risk": 111.319724599889,
+    "computed": 104.22540009949441,
+    "pot_odds": 1.4229429998522392
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.3248222727272727,
+    "round2": 0.367590909090909,
+    "hybrid": 0.06509090909090907,
+    "risk": 0.3963659090909091,
+    "hybrid_risk": 0.9613659090909091,
+    "computed": 0.49877499999999997,
+    "pot_odds": -0.0075
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.7,
+    "hybrid": 0.65,
+    "risk": 0.95,
+    "hybrid_risk": 0.75,
+    "computed": 0.9,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 0.8389869999518851,
+    "round2": 2.9926574003184223,
+    "hybrid": 92.16281065100702,
+    "risk": 0.8491704496918824,
+    "hybrid_risk": 90.37247559899697,
+    "computed": 40.82185700008267,
+    "pot_odds": 1.4267679998738458
+   },
+   "capped": {
+    "round1": 1,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 4
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.6131344444444444,
+    "round2": 1.441028686868687,
+    "hybrid": 0.9917559595959594,
+    "risk": 1.2758985858585856,
+    "hybrid_risk": 1.3692559595959595,
+    "computed": 0.7353018686868685,
+    "pot_odds": -0.96
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.65,
+    "hybrid": 0.7,
+    "risk": 0.9,
+    "hybrid_risk": 0.95,
+    "computed": 0.7,
+    "pot_odds": 0.25
+   },
+   "ms": {
+    "round1": 37.3870766001346,
+    "round2": 36.83533390103548,
+    "hybrid": 100.01730500016492,
+    "risk": 37.25810074956826,
+    "hybrid_risk": 98.68256254967491,
+    "computed": 77.99139360022308,
+    "pot_odds": 1.4196445499692345
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.6435414141414142,
+    "round2": 0.5348046464646465,
+    "hybrid": 2.5619096969696966,
+    "risk": 1.214285,
+    "hybrid_risk": 2.188801565656566,
+    "computed": 1.637986818181818,
+    "pot_odds": 0.3641278282828283
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.8,
+    "hybrid": 0.85,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.85,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 36.84679269917979,
+    "round2": 37.98781764971861,
+    "hybrid": 108.77117400059433,
+    "risk": 37.69667699998536,
+    "hybrid_risk": 98.52859239854297,
+    "computed": 85.16673220001348,
+    "pot_odds": 1.4656357510830273
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 1.5854662121212117,
+    "round2": 8.116958535353536,
+    "hybrid": 8.205049444444445,
+    "risk": 3.9833322727272726,
+    "hybrid_risk": 6.105332272727273,
+    "computed": 2.0122031313131314,
+    "pot_odds": 0.6613636363636364
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.7,
+    "hybrid": 0.75,
+    "risk": 0.9,
+    "hybrid_risk": 0.9,
+    "computed": 0.55,
+    "pot_odds": 0.85
+   },
+   "ms": {
+    "round1": 70.09801135000087,
+    "round2": 70.96952920037438,
+    "hybrid": 149.6633076009857,
+    "risk": 71.73290659993654,
+    "hybrid_risk": 150.75390409956523,
+    "computed": 143.52523475099588,
+    "pot_odds": 1.449719299125718
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 1
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 3.2134009595959596,
+    "round2": 5.045535151515152,
+    "hybrid": 4.627413939393939,
+    "risk": 2.449383434343434,
+    "hybrid_risk": 3.047949292929293,
+    "computed": 3.5154844949494954,
+    "pot_odds": 2.8368459595959594
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.6,
+    "hybrid": 0.7,
+    "risk": 0.75,
+    "hybrid_risk": 0.8,
+    "computed": 0.7,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 37.67686675018922,
+    "round2": 71.45436859946129,
+    "hybrid": 132.1053051997296,
+    "risk": 38.28780950061628,
+    "hybrid_risk": 99.22725879996504,
+    "computed": 102.81647039992093,
+    "pot_odds": 1.429627450670523
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.8757541414141414,
+    "round2": 1.2543181818181817,
+    "hybrid": 0.7845454545454545,
+    "risk": 1.2993181818181818,
+    "hybrid_risk": 0.9645454545454545,
+    "computed": 0.7001400000000001,
+    "pot_odds": 0.35
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.55,
+    "hybrid": 0.65,
+    "risk": 0.95,
+    "hybrid_risk": 0.85,
+    "computed": 0.9,
+    "pot_odds": 0.475
+   },
+   "ms": {
+    "round1": 0.8271715996670537,
+    "round2": 2.1341430006941207,
+    "hybrid": 98.3289039992087,
+    "risk": 0.7829996999134891,
+    "hybrid_risk": 94.8029404498811,
+    "computed": 74.1721750000579,
+    "pot_odds": 1.4641153993579792
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 6
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.9617080303030302,
+    "round2": 0.15065040404040403,
+    "hybrid": 0.4490291919191919,
+    "risk": 0.07142818181818193,
+    "hybrid_risk": 0.5323221212121212,
+    "computed": 1.0702404545454547,
+    "pot_odds": -0.03059999999999999
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.6,
+    "hybrid": 0.65,
+    "risk": 0.9,
+    "hybrid_risk": 0.9,
+    "computed": 0.85,
+    "pot_odds": 0.2
+   },
+   "ms": {
+    "round1": 0.9208703000695099,
+    "round2": 1.2236226494678681,
+    "hybrid": 99.29441120038973,
+    "risk": 2.0449859510335724,
+    "hybrid_risk": 98.5090101012247,
+    "computed": 75.47013164976306,
+    "pot_odds": 1.426390199958405
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.77276,
+    "round2": 2.1277803030303026,
+    "hybrid": 2.1145934343434347,
+    "risk": 2.1572171717171718,
+    "hybrid_risk": 1.5962373737373736,
+    "computed": 1.2936850000000002,
+    "pot_odds": -0.15437626262626264
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.6,
+    "hybrid": 0.85,
+    "risk": 1.0,
+    "hybrid_risk": 1.0,
+    "computed": 0.9,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 37.06155934905837,
+    "round2": 37.53565939950931,
+    "hybrid": 115.706151800623,
+    "risk": 37.96469260014419,
+    "hybrid_risk": 94.99800790017616,
+    "computed": 93.79198760125288,
+    "pot_odds": 1.412767599686049
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 4.378103737373737,
+    "round2": 9.102010101010102,
+    "hybrid": 9.067439393939397,
+    "risk": 4.969429292929291,
+    "hybrid_risk": 5.634013484848485,
+    "computed": 4.541427474747476,
+    "pot_odds": 0.8175
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.9,
+    "hybrid": 0.8,
+    "risk": 0.95,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 1.0
+   },
+   "ms": {
+    "round1": 73.45724900005735,
+    "round2": 73.56227379968914,
+    "hybrid": 145.10877619941311,
+    "risk": 71.71762210000452,
+    "hybrid_risk": 147.4023546998069,
+    "computed": 144.60666959903392,
+    "pot_odds": 1.4307358000223758
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 2.429439292929293,
+    "round2": 4.2781555050505045,
+    "hybrid": 4.572190858585858,
+    "risk": 2.917584797979798,
+    "hybrid_risk": 2.5767817676767675,
+    "computed": 2.6525469191919195,
+    "pot_odds": 1.4746416161616163
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.75,
+    "hybrid": 0.7,
+    "risk": 0.8,
+    "hybrid_risk": 0.9,
+    "computed": 0.8,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 37.5552829003027,
+    "round2": 41.76963540048744,
+    "hybrid": 109.2630340008327,
+    "risk": 38.48121350029032,
+    "hybrid_risk": 98.96482470021508,
+    "computed": 96.26307139988054,
+    "pot_odds": 1.4584199998353142
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.9345822222222222,
+    "round2": 0.15132323232323217,
+    "hybrid": 0.9838787878787879,
+    "risk": 0.21227272727272728,
+    "hybrid_risk": 0.12968545454545455,
+    "computed": 0.7022772222222221,
+    "pot_odds": 0.445
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.45,
+    "hybrid": 0.65,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.8,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 1.276828049049042,
+    "round2": 38.19017685082144,
+    "hybrid": 105.00792840030029,
+    "risk": 37.54130300003453,
+    "hybrid_risk": 102.63577725017967,
+    "computed": 85.30994040047517,
+    "pot_odds": 1.426419600556983
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 2
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.8546348989898991,
+    "round2": 0.6449949494949494,
+    "hybrid": 0.2810050505050505,
+    "risk": 1.122272727272727,
+    "hybrid_risk": 0.792949494949495,
+    "computed": 0.4501569696969698,
+    "pot_odds": -0.2238636363636364
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.75,
+    "hybrid": 0.75,
+    "risk": 0.95,
+    "hybrid_risk": 0.85,
+    "computed": 0.85,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 6.532578701080441,
+    "round2": 37.61587454919208,
+    "hybrid": 102.59291649981606,
+    "risk": 1.2507135003942957,
+    "hybrid_risk": 100.78550899925176,
+    "computed": 80.37238560063989,
+    "pot_odds": 1.4138758000626694
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 3.3313193939393937,
+    "round2": 1.9762586868686867,
+    "hybrid": 1.6632864646464645,
+    "risk": 2.418157676767677,
+    "hybrid_risk": 2.410950505050505,
+    "computed": 2.8049153535353537,
+    "pot_odds": 0.6420163636363637
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.75,
+    "hybrid": 0.7,
+    "risk": 0.8,
+    "hybrid_risk": 0.9,
+    "computed": 0.9,
+    "pot_odds": 0.35
+   },
+   "ms": {
+    "round1": 38.08902560049319,
+    "round2": 37.842154500503966,
+    "hybrid": 93.74695719998269,
+    "risk": 1.2058161995810153,
+    "hybrid_risk": 97.64781084977585,
+    "computed": 98.75252400015596,
+    "pot_odds": 1.4225870004338503
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 1.436805909090909,
+    "round2": 2.5694292929292932,
+    "hybrid": 3.4326010101010103,
+    "risk": 3.1066717171717175,
+    "hybrid_risk": 2.513,
+    "computed": 2.194348888888889,
+    "pot_odds": -0.18181818181818174
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.8,
+    "hybrid": 0.75,
+    "risk": 0.85,
+    "hybrid_risk": 0.9,
+    "computed": 0.6,
+    "pot_odds": 0.85
+   },
+   "ms": {
+    "round1": 72.73803100124496,
+    "round2": 72.05752809986734,
+    "hybrid": 146.28459450004812,
+    "risk": 73.0183482006396,
+    "hybrid_risk": 152.34578565004995,
+    "computed": 151.86384825028654,
+    "pot_odds": 1.494107799589983
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 2
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 1.0002654545454548,
+    "round2": 2.997863636363637,
+    "hybrid": 4.065777777777778,
+    "risk": 1.9398737373737376,
+    "hybrid_risk": 2.4982929292929295,
+    "computed": 2.0640060101010103,
+    "pot_odds": -1.0329343434343436
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.7,
+    "hybrid": 0.8,
+    "risk": 0.9,
+    "hybrid_risk": 0.9,
+    "computed": 0.65,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 37.348987300356384,
+    "round2": 68.20716055053676,
+    "hybrid": 125.3518592999167,
+    "risk": 39.570372799698816,
+    "hybrid_risk": 98.80272809959935,
+    "computed": 97.1106402004807,
+    "pot_odds": 1.505406500200479
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.7354609090909091,
+    "round2": 0.16068181818181812,
+    "hybrid": -1.1668535353535356,
+    "risk": 0.07477272727272727,
+    "hybrid_risk": 0.6039444444444444,
+    "computed": 0.922590909090909,
+    "pot_odds": 0.4506818181818182
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.55,
+    "hybrid": 0.5,
+    "risk": 0.9,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 0.8921697995901917,
+    "round2": 2.950327750568249,
+    "hybrid": 90.42139124949244,
+    "risk": 0.8059100000537001,
+    "hybrid_risk": 89.32771779927862,
+    "computed": 85.38076900003944,
+    "pot_odds": 1.500608750393439
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 1,
+    "pot_odds": 1
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 1.1009400505050504,
+    "round2": -0.0617468181818181,
+    "hybrid": -0.03586297979797976,
+    "risk": 1.5912683333333333,
+    "hybrid_risk": 1.227217828282828,
+    "computed": 1.142669494949495,
+    "pot_odds": -0.6087525252525252
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.55,
+    "hybrid": 0.7,
+    "risk": 0.95,
+    "hybrid_risk": 0.75,
+    "computed": 0.8,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 37.80434529999184,
+    "round2": 38.11962599866092,
+    "hybrid": 103.91369110075175,
+    "risk": 37.828761299351754,
+    "hybrid_risk": 105.07745660079297,
+    "computed": 104.27407900097023,
+    "pot_odds": 1.4510909995806287
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.3392023232323234,
+    "round2": 0.8628487878787879,
+    "hybrid": 0.5428487878787879,
+    "risk": 1.1873538383838385,
+    "hybrid_risk": 0.8358927272727272,
+    "computed": 1.225,
+    "pot_odds": -0.4724154545454545
+   },
+   "win": {
+    "round1": 0.9,
+    "round2": 0.7,
+    "hybrid": 0.9,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.95,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 3.7773226999888716,
+    "round2": 37.907977999566356,
+    "hybrid": 99.58009650063103,
+    "risk": 1.2236751999807876,
+    "hybrid_risk": 96.52992389856081,
+    "computed": 76.75799149992598,
+    "pot_odds": 1.4394086496395175
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 2.5650525252525256,
+    "round2": 6.66090308080808,
+    "hybrid": 5.530802070707072,
+    "risk": 4.249477626262626,
+    "hybrid_risk": 2.909068535353535,
+    "computed": 2.00265595959596,
+    "pot_odds": 0.4975
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.9,
+    "hybrid": 0.95,
+    "risk": 1.0,
+    "hybrid_risk": 0.9,
+    "computed": 0.8,
+    "pot_odds": 0.9
+   },
+   "ms": {
+    "round1": 73.19093409987545,
+    "round2": 74.605241800964,
+    "hybrid": 148.5355671009529,
+    "risk": 71.85230264958591,
+    "hybrid_risk": 144.42398875034996,
+    "computed": 148.1488116507535,
+    "pot_odds": 1.4232481998988078
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 4.010335757575757,
+    "round2": 3.4584498989898997,
+    "hybrid": 3.646268080808081,
+    "risk": 2.6773681818181827,
+    "hybrid_risk": 2.991250252525252,
+    "computed": 3.8474543939393944,
+    "pot_odds": 1.2729881818181819
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.75,
+    "hybrid": 0.7,
+    "risk": 0.8,
+    "hybrid_risk": 0.9,
+    "computed": 0.65,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 38.46164365013465,
+    "round2": 38.574452048942476,
+    "hybrid": 98.49525020035797,
+    "risk": 38.260405799155706,
+    "hybrid_risk": 100.00451489913758,
+    "computed": 99.16699059976962,
+    "pot_odds": 1.4857025007586344
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.6742575757575758,
+    "round2": 0.45553030303030306,
+    "hybrid": 0.19575757575757577,
+    "risk": 0.4807575757575758,
+    "hybrid_risk": 0.49940909090909097,
+    "computed": 0.6507575757575758,
+    "pot_odds": 0.11
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.7,
+    "hybrid": 0.65,
+    "risk": 1.0,
+    "hybrid_risk": 0.85,
+    "computed": 0.9,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 0.8418057001108536,
+    "round2": 21.92070585024378,
+    "hybrid": 100.31956809943948,
+    "risk": 1.0626502507875557,
+    "hybrid_risk": 98.15649049978673,
+    "computed": 87.65317430079448,
+    "pot_odds": 1.4547264992870623
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 2
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.8068612121212121,
+    "round2": 0.42438535353535356,
+    "hybrid": 1.4998201010101007,
+    "risk": 1.4356915656565656,
+    "hybrid_risk": 1.11631,
+    "computed": 1.1651775252525252,
+    "pot_odds": 0.7529600000000002
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.6,
+    "hybrid": 0.7,
+    "risk": 0.95,
+    "hybrid_risk": 0.8,
+    "computed": 0.85,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 0.9502160010015359,
+    "round2": 38.122220949480834,
+    "hybrid": 93.6561364504996,
+    "risk": 1.16491450116882,
+    "hybrid_risk": 98.08642460120609,
+    "computed": 86.80396379895674,
+    "pot_odds": 1.4160985003400128
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.9896161616161614,
+    "round2": 2.419964646464647,
+    "hybrid": 3.2642222222222226,
+    "risk": 2.0926212121212124,
+    "hybrid_risk": 3.023676767676768,
+    "computed": 1.0232727272727273,
+    "pot_odds": -0.6859090909090909
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.65,
+    "hybrid": 0.7,
+    "risk": 0.95,
+    "hybrid_risk": 0.95,
+    "computed": 0.75,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 37.15971645069658,
+    "round2": 38.442554200810264,
+    "hybrid": 101.30040374997407,
+    "risk": 37.17866180058991,
+    "hybrid_risk": 99.89467940104078,
+    "computed": 102.28894325018702,
+    "pot_odds": 1.4253798492063652
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 1.0747251010101015,
+    "round2": 4.196818181818181,
+    "hybrid": 4.72229292929293,
+    "risk": 4.365138888888889,
+    "hybrid_risk": 3.594782828282829,
+    "computed": 1.7552920202020204,
+    "pot_odds": 0.3452272727272727
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.85,
+    "hybrid": 0.75,
+    "risk": 0.85,
+    "hybrid_risk": 0.95,
+    "computed": 0.75,
+    "pot_odds": 0.95
+   },
+   "ms": {
+    "round1": 72.1213387001626,
+    "round2": 72.31482079951093,
+    "hybrid": 147.05419060010172,
+    "risk": 72.91303020028863,
+    "hybrid_risk": 151.69375190043866,
+    "computed": 153.41294710015063,
+    "pot_odds": 1.5115796000827686
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 3.5812788383838394,
+    "round2": 5.026238636363637,
+    "hybrid": 4.253813535353537,
+    "risk": 1.6618547979797977,
+    "hybrid_risk": 2.1595256565656564,
+    "computed": 2.558523686868687,
+    "pot_odds": 4.150118686868686
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.7,
+    "hybrid": 0.85,
+    "risk": 0.9,
+    "hybrid_risk": 0.95,
+    "computed": 0.65,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 37.01313290021062,
+    "round2": 38.63988400025846,
+    "hybrid": 106.8722506002814,
+    "risk": 38.07524545081833,
+    "hybrid_risk": 97.98186009902564,
+    "computed": 98.83277739972982,
+    "pot_odds": 1.4387895002982987
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.868804696969697,
+    "round2": 1.0194545454545454,
+    "hybrid": 0.8843086868686868,
+    "risk": 1.2602626262626262,
+    "hybrid_risk": 1.0350460606060605,
+    "computed": 1.0756631818181819,
+    "pot_odds": 0.27863636363636357
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.65,
+    "hybrid": 0.65,
+    "risk": 0.9,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 0.3
+   },
+   "ms": {
+    "round1": 38.18212379956094,
+    "round2": 38.06082299888658,
+    "hybrid": 97.3050331002014,
+    "risk": 38.10459919986897,
+    "hybrid_risk": 104.20518765013183,
+    "computed": 98.32298819928837,
+    "pot_odds": 1.4937404001102548
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 1.7075654545454546,
+    "round2": 0.6991464646464647,
+    "hybrid": 0.7910858585858586,
+    "risk": 0.7502159090909091,
+    "hybrid_risk": 0.3631809090909091,
+    "computed": 1.645145,
+    "pot_odds": -0.22786813131313138
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.85,
+    "hybrid": 0.85,
+    "risk": 1.0,
+    "hybrid_risk": 1.0,
+    "computed": 0.9,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 36.90375350015529,
+    "round2": 38.6023542001567,
+    "hybrid": 115.8554155996171,
+    "risk": 37.60392759904789,
+    "hybrid_risk": 105.52888280044485,
+    "computed": 97.00603774954288,
+    "pot_odds": 1.4464763993601077
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.0222125252525254,
+    "round2": 1.08143595959596,
+    "hybrid": 2.811087474747475,
+    "risk": 1.4475959595959598,
+    "hybrid_risk": 1.2220169191919192,
+    "computed": 0.9427068181818182,
+    "pot_odds": 0.0518060606060606
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.7,
+    "hybrid": 0.8,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.9,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 38.602632400034054,
+    "round2": 37.70145899943599,
+    "hybrid": 110.99016829939492,
+    "risk": 37.781869499667664,
+    "hybrid_risk": 103.92210379977769,
+    "computed": 105.57015679987668,
+    "pot_odds": 1.4199141998687992
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 4.013512373737373,
+    "round2": 3.714820707070707,
+    "hybrid": 3.5511386363636364,
+    "risk": 3.4383075252525255,
+    "hybrid_risk": 4.240956818181818,
+    "computed": 3.266363838383837,
+    "pot_odds": 0.95
+   },
+   "win": {
+    "round1": 0.6,
+    "round2": 0.9,
+    "hybrid": 0.85,
+    "risk": 0.95,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 0.75
+   },
+   "ms": {
+    "round1": 71.82318349896377,
+    "round2": 72.89073100073438,
+    "hybrid": 146.19615000083286,
+    "risk": 71.88060379994567,
+    "hybrid_risk": 152.04855549964122,
+    "computed": 144.36461800032706,
+    "pot_odds": 1.4985665007770874
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 4.142431969696969,
+    "round2": 2.837006010101011,
+    "hybrid": 5.494470606060606,
+    "risk": 0.09404262626262624,
+    "hybrid_risk": 2.2108605555555556,
+    "computed": 3.8422153030303035,
+    "pot_odds": 2.603280606060606
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.8,
+    "hybrid": 0.85,
+    "risk": 0.85,
+    "hybrid_risk": 0.8,
+    "computed": 0.85,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 37.87036079957033,
+    "round2": 56.80897165029676,
+    "hybrid": 131.80906799916556,
+    "risk": 38.70629045059104,
+    "hybrid_risk": 107.03721519985264,
+    "computed": 104.3723892504204,
+    "pot_odds": 1.49001485106055
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": -0.4158901515151516,
+    "round2": 0.9515151515151515,
+    "hybrid": 0.2990252525252526,
+    "risk": 0.945,
+    "hybrid_risk": 0.744469696969697,
+    "computed": 0.535,
+    "pot_odds": -0.0075
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.65,
+    "hybrid": 0.8,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 38.25088714920639,
+    "round2": 37.872327498917,
+    "hybrid": 92.41053964915409,
+    "risk": 37.31350830003066,
+    "hybrid_risk": 101.68161599885934,
+    "computed": 101.78043145042466,
+    "pot_odds": 1.4249232001020573
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 5
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": -0.017169090909090946,
+    "round2": 0.5558927272727273,
+    "hybrid": 0.2965290909090909,
+    "risk": 0.5277363636363637,
+    "hybrid_risk": 0.7178927272727273,
+    "computed": 0.3147385858585859,
+    "pot_odds": 0.7102749494949496
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.75,
+    "hybrid": 0.85,
+    "risk": 0.9,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 0.8363110005120689,
+    "round2": 0.833529499686847,
+    "hybrid": 96.54887845008489,
+    "risk": 0.7612420013174415,
+    "hybrid_risk": 91.00675630024851,
+    "computed": 79.90739409997327,
+    "pot_odds": 1.5019676493466245
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 0.7019527777777778,
+    "round2": 0.03997979797979804,
+    "hybrid": 0.6628838383838382,
+    "risk": 0.6656616161616162,
+    "hybrid_risk": 1.0888479292929292,
+    "computed": 1.0931156060606062,
+    "pot_odds": -2.2479588383838385
+   },
+   "win": {
+    "round1": 0.6,
+    "round2": 0.55,
+    "hybrid": 0.7,
+    "risk": 0.85,
+    "hybrid_risk": 0.85,
+    "computed": 0.65,
+    "pot_odds": 0.35
+   },
+   "ms": {
+    "round1": 37.28772024915088,
+    "round2": 36.88970485018217,
+    "hybrid": 98.63711160005546,
+    "risk": 37.19976060074259,
+    "hybrid_risk": 102.3294861503018,
+    "computed": 96.01875950029351,
+    "pot_odds": 1.473436800370109
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 2.7293954545454553,
+    "round2": 4.146917676767676,
+    "hybrid": 5.381392222222223,
+    "risk": 3.5702222222222217,
+    "hybrid_risk": 4.195055555555555,
+    "computed": 2.500834545454546,
+    "pot_odds": -0.19285
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.9,
+    "hybrid": 0.8,
+    "risk": 0.8,
+    "hybrid_risk": 0.8,
+    "computed": 0.85,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 74.15522399969632,
+    "round2": 73.837041751176,
+    "hybrid": 151.49692949944438,
+    "risk": 73.06349440041231,
+    "hybrid_risk": 146.4279649009768,
+    "computed": 144.91526749952754,
+    "pot_odds": 1.5141894991757
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 2
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 2.393714747474748,
+    "round2": 4.994202626262626,
+    "hybrid": 4.822427373737375,
+    "risk": 2.707140303030303,
+    "hybrid_risk": 4.294165757575758,
+    "computed": 1.9490881818181822,
+    "pot_odds": 1.7625432323232326
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.75,
+    "hybrid": 0.8,
+    "risk": 1.0,
+    "hybrid_risk": 0.8,
+    "computed": 0.9,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 38.56484499992803,
+    "round2": 38.843357900350384,
+    "hybrid": 110.30382299941266,
+    "risk": 38.68849989985392,
+    "hybrid_risk": 104.32481079969874,
+    "computed": 102.54627220001566,
+    "pot_odds": 1.4190383500135795
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 1.011915,
+    "round2": 2.033020202020202,
+    "hybrid": 1.5375202020202021,
+    "risk": 1.4639696969696967,
+    "hybrid_risk": 1.9693939393939395,
+    "computed": 0.964290909090909,
+    "pot_odds": -0.09269999999999999
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.65,
+    "hybrid": 0.75,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.9,
+    "pot_odds": 0.35
+   },
+   "ms": {
+    "round1": 37.10879749951346,
+    "round2": 37.099105999459425,
+    "hybrid": 100.06830580023234,
+    "risk": 37.55739714979427,
+    "hybrid_risk": 102.17082945046059,
+    "computed": 100.15108849984244,
+    "pot_odds": 1.4825036009824544
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 1
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 1.1091725757575757,
+    "round2": 3.438091919191919,
+    "hybrid": 3.981960606060605,
+    "risk": 2.3530969696969697,
+    "hybrid_risk": 2.185530303030303,
+    "computed": 1.051104696969697,
+    "pot_odds": -0.32061515151515146
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.75,
+    "hybrid": 0.8,
+    "risk": 0.95,
+    "hybrid_risk": 1.0,
+    "computed": 0.95,
+    "pot_odds": 0.4
+   },
+   "ms": {
+    "round1": 37.72383650039046,
+    "round2": 38.203266549408,
+    "hybrid": 94.43388689969643,
+    "risk": 1.3185138002882,
+    "hybrid_risk": 95.57556219915568,
+    "computed": 82.3280405000332,
+    "pot_odds": 1.4537330007442506
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 2.101380606060606,
+    "round2": 2.4173358585858584,
+    "hybrid": 3.4268813131313136,
+    "risk": 1.4691129292929292,
+    "hybrid_risk": 3.0028907070707076,
+    "computed": 2.146121515151515,
+    "pot_odds": -0.4038636363636364
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.8,
+    "hybrid": 0.8,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.7,
+    "pot_odds": 0.4
+   },
+   "ms": {
+    "round1": 1.3000888994611157,
+    "round2": 37.07409414955691,
+    "hybrid": 100.8630267004264,
+    "risk": 1.0723533509917509,
+    "hybrid_risk": 100.44855780033684,
+    "computed": 97.84416269940266,
+    "pot_odds": 1.418844500403793
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 2.113524898989899,
+    "round2": 5.486055555555555,
+    "hybrid": 5.85005308080808,
+    "risk": 3.846712121212121,
+    "hybrid_risk": 1.6940555555555554,
+    "computed": 2.1221083333333333,
+    "pot_odds": 1.6604545454545454
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.9,
+    "hybrid": 0.9,
+    "risk": 1.0,
+    "hybrid_risk": 0.8,
+    "computed": 0.8,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 71.63990250046481,
+    "round2": 72.71366414970544,
+    "hybrid": 147.02806480054278,
+    "risk": 74.14671659953456,
+    "hybrid_risk": 144.9563850008417,
+    "computed": 147.71055700066427,
+    "pot_odds": 1.4821659494373307
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 1.9864493434343438,
+    "round2": 3.7650379292929306,
+    "hybrid": 5.404863080808079,
+    "risk": 2.0186237373737375,
+    "hybrid_risk": 4.056655101010102,
+    "computed": 2.4808356565656573,
+    "pot_odds": 2.8941313131313144
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.7,
+    "hybrid": 0.8,
+    "risk": 0.8,
+    "hybrid_risk": 0.9,
+    "computed": 0.7,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 37.381510150135,
+    "round2": 38.45655010009068,
+    "hybrid": 111.24666550040274,
+    "risk": 37.57988799952727,
+    "hybrid_risk": 98.7152574501124,
+    "computed": 97.88921299978028,
+    "pot_odds": 1.4949247502045182
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.64908,
+    "round2": 0.13545050505050502,
+    "hybrid": 0.44408686868686864,
+    "risk": 0.9186323232323231,
+    "hybrid_risk": 0.765329292929293,
+    "computed": 0.79268,
+    "pot_odds": 0.06774999999999999
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.7,
+    "hybrid": 0.8,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.95,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 0.8629350000774137,
+    "round2": 2.952075399662135,
+    "hybrid": 92.48890500020934,
+    "risk": 0.8028686998841295,
+    "hybrid_risk": 96.42696999908365,
+    "computed": 82.26959324956624,
+    "pot_odds": 1.4284561995737022
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 4
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.4839823232323232,
+    "round2": 1.3788181818181817,
+    "hybrid": 1.6490619191919191,
+    "risk": 1.4936818181818183,
+    "hybrid_risk": 1.106111919191919,
+    "computed": 0.7596690404040403,
+    "pot_odds": -0.88591
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.7,
+    "hybrid": 0.9,
+    "risk": 0.9,
+    "hybrid_risk": 0.9,
+    "computed": 0.75,
+    "pot_odds": 0.3
+   },
+   "ms": {
+    "round1": 30.196867199264815,
+    "round2": 20.70784619991209,
+    "hybrid": 98.425497999051,
+    "risk": 6.415229200682987,
+    "hybrid_risk": 99.90375775023494,
+    "computed": 74.50670100042768,
+    "pot_odds": 1.517684549980913
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.7234123232323233,
+    "round2": 3.392545,
+    "hybrid": 3.249238181818182,
+    "risk": 1.7545311111111113,
+    "hybrid_risk": 2.4295311111111113,
+    "computed": 1.7175909595959595,
+    "pot_odds": 0.4269161616161615
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.75,
+    "hybrid": 0.8,
+    "risk": 0.95,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 0.35
+   },
+   "ms": {
+    "round1": 38.31339495000066,
+    "round2": 38.71747419871099,
+    "hybrid": 99.16587849984353,
+    "risk": 37.17340380062524,
+    "hybrid_risk": 99.84761509931559,
+    "computed": 100.41256040058215,
+    "pot_odds": 1.4424903987674043
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 7.608581565656567,
+    "round2": 9.451881313131311,
+    "hybrid": 9.450267676767679,
+    "risk": 6.171832474747475,
+    "hybrid_risk": 7.872868686868688,
+    "computed": 5.561392272727273,
+    "pot_odds": 0.7511363636363636
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.75,
+    "hybrid": 0.8,
+    "risk": 0.85,
+    "hybrid_risk": 0.85,
+    "computed": 0.6,
+    "pot_odds": 0.95
+   },
+   "ms": {
+    "round1": 72.06148900004337,
+    "round2": 73.57519500073977,
+    "hybrid": 147.99045845038563,
+    "risk": 74.28779570000188,
+    "hybrid_risk": 152.99497240084744,
+    "computed": 153.31145080090207,
+    "pot_odds": 1.4387812495442631
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 2.4507901010101016,
+    "round2": 2.71651898989899,
+    "hybrid": 4.105,
+    "risk": 1.7039208080808081,
+    "hybrid_risk": 2.629670505050505,
+    "computed": 2.9086239898989907,
+    "pot_odds": 0.8117741414141415
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.7,
+    "hybrid": 0.7,
+    "risk": 0.8,
+    "hybrid_risk": 0.9,
+    "computed": 0.65,
+    "pot_odds": 0.75
+   },
+   "ms": {
+    "round1": 37.72428764996221,
+    "round2": 38.846348799415864,
+    "hybrid": 106.88889339999147,
+    "risk": 38.81967110064579,
+    "hybrid_risk": 98.59297300099568,
+    "computed": 99.82625374932468,
+    "pot_odds": 1.4417188514926238
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.9975,
+    "round2": 0.9543636363636364,
+    "hybrid": 0.7399595959595959,
+    "risk": 1.104959595959596,
+    "hybrid_risk": 0.9170050505050505,
+    "computed": 1.0691666666666666,
+    "pot_odds": -0.12904545454545452
+   },
+   "win": {
+    "round1": 0.9,
+    "round2": 0.6,
+    "hybrid": 0.6,
+    "risk": 1.0,
+    "hybrid_risk": 0.8,
+    "computed": 1.0,
+    "pot_odds": 0.75
+   },
+   "ms": {
+    "round1": 1.1239064009714634,
+    "round2": 3.3314830006020184,
+    "hybrid": 93.34328355016623,
+    "risk": 3.002808000019286,
+    "hybrid_risk": 89.65863499906845,
+    "computed": 75.6176052003866,
+    "pot_odds": 1.455223002267303
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 4
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 1.645817575757576,
+    "round2": 2.292838383838384,
+    "hybrid": 3.33989898989899,
+    "risk": 2.1548484848484843,
+    "hybrid_risk": 3.0326136363636365,
+    "computed": 1.3739139393939395,
+    "pot_odds": -0.5827777777777777
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.7,
+    "hybrid": 0.75,
+    "risk": 0.9,
+    "hybrid_risk": 0.85,
+    "computed": 0.75,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 0.9770908986865823,
+    "round2": 21.668471149312893,
+    "hybrid": 94.79524165217299,
+    "risk": 0.904583998817543,
+    "hybrid_risk": 97.32631375027267,
+    "computed": 82.53842550111584,
+    "pot_odds": 1.4298857993708223
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 2.1505645454545457,
+    "round2": 2.7807748989898986,
+    "hybrid": 2.821274898989899,
+    "risk": 1.0202849999999999,
+    "hybrid_risk": 2.1166789393939394,
+    "computed": 2.47128898989899,
+    "pot_odds": -0.5188650000000001
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.6,
+    "hybrid": 0.8,
+    "risk": 0.95,
+    "hybrid_risk": 0.8,
+    "computed": 0.8,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 37.11441919995195,
+    "round2": 72.32570879987179,
+    "hybrid": 130.19174700093572,
+    "risk": 37.190251499851,
+    "hybrid_risk": 100.15900000144029,
+    "computed": 96.87936919890487,
+    "pot_odds": 1.4225705996068427
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 3.790963787878788,
+    "round2": 7.903344949494948,
+    "hybrid": 7.125410606060607,
+    "risk": 5.567703535353535,
+    "hybrid_risk": 6.175860101010101,
+    "computed": 2.784430757575758,
+    "pot_odds": 0.5171681818181818
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.75,
+    "hybrid": 0.75,
+    "risk": 0.9,
+    "hybrid_risk": 0.9,
+    "computed": 0.7,
+    "pot_odds": 0.75
+   },
+   "ms": {
+    "round1": 72.6598187982745,
+    "round2": 73.50069910098682,
+    "hybrid": 146.0750886990354,
+    "risk": 72.46236834907904,
+    "hybrid_risk": 145.94296500072232,
+    "computed": 146.74780900168116,
+    "pot_odds": 1.424532050259586
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 3.629486565656565,
+    "round2": 4.661638080808082,
+    "hybrid": 4.8641683838383845,
+    "risk": 3.1818469191919196,
+    "hybrid_risk": 3.3660632323232322,
+    "computed": 3.195281565656565,
+    "pot_odds": -0.670561616161616
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.75,
+    "hybrid": 0.65,
+    "risk": 0.85,
+    "hybrid_risk": 0.85,
+    "computed": 0.7,
+    "pot_odds": 0.65
+   },
+   "ms": {
+    "round1": 37.98455510077474,
+    "round2": 40.19452780121355,
+    "hybrid": 115.92506830002085,
+    "risk": 38.96398100096121,
+    "hybrid_risk": 101.39125169916953,
+    "computed": 105.82195814859006,
+    "pot_odds": 1.4166612003464252
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.8375,
+    "round2": 0.8788333333333332,
+    "hybrid": 0.5488333333333333,
+    "risk": 0.7175,
+    "hybrid_risk": 0.8738333333333332,
+    "computed": 0.8975,
+    "pot_odds": 0.16749000000000003
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.6,
+    "hybrid": 0.7,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.85,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 0.7751510020170826,
+    "round2": 0.7692141014558729,
+    "hybrid": 96.73365129856393,
+    "risk": 0.7697745499172015,
+    "hybrid_risk": 94.53035980150162,
+    "computed": 47.81671999808127,
+    "pot_odds": 1.4362525980686769
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 6
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.879090909090909,
+    "round2": 1.3116540404040404,
+    "hybrid": 1.6384974747474745,
+    "risk": 1.2510858585858586,
+    "hybrid_risk": 1.5083232323232323,
+    "computed": 1.0156016666666667,
+    "pot_odds": -0.17914141414141413
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.8,
+    "hybrid": 0.75,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.95,
+    "pot_odds": 0.8
+   },
+   "ms": {
+    "round1": 0.8208482002373784,
+    "round2": 0.785703499786905,
+    "hybrid": 91.4846680003393,
+    "risk": 0.8137530014209915,
+    "hybrid_risk": 95.81116425033542,
+    "computed": 82.33776579963887,
+    "pot_odds": 1.4641958005086053
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 1,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.0077534848484848,
+    "round2": 1.6274977777777775,
+    "hybrid": 1.3073526767676764,
+    "risk": 0.7458311111111111,
+    "hybrid_risk": 1.6332108585858587,
+    "computed": 0.8978612121212122,
+    "pot_odds": -0.07827252525252519
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.65,
+    "hybrid": 0.7,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.75,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 2.8886008014523865,
+    "round2": 37.63249234943942,
+    "hybrid": 101.14561264981599,
+    "risk": 23.412530401401263,
+    "hybrid_risk": 99.56845170145242,
+    "computed": 85.24760239888565,
+    "pot_odds": 1.4262599017456523
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 5.086873484848486,
+    "round2": 7.682156565656566,
+    "hybrid": 8.28545575757576,
+    "risk": 6.361705959595959,
+    "hybrid_risk": 5.517407979797979,
+    "computed": 4.0946559595959595,
+    "pot_odds": 1.2614393939393937
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.85,
+    "hybrid": 0.8,
+    "risk": 0.9,
+    "hybrid_risk": 0.9,
+    "computed": 0.55,
+    "pot_odds": 0.9
+   },
+   "ms": {
+    "round1": 72.88654840158415,
+    "round2": 73.6086159995466,
+    "hybrid": 153.58589439747445,
+    "risk": 73.39673099886568,
+    "hybrid_risk": 150.35964510134363,
+    "computed": 148.00096124781703,
+    "pot_odds": 1.4263605982705485
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 1.72516398989899,
+    "round2": 4.077651616161616,
+    "hybrid": 3.406789393939394,
+    "risk": 3.164363737373738,
+    "hybrid_risk": 2.3464661616161617,
+    "computed": 1.4140753535353532,
+    "pot_odds": 0.20048333333333332
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.75,
+    "hybrid": 0.65,
+    "risk": 0.75,
+    "hybrid_risk": 0.9,
+    "computed": 0.6,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 37.99687659993651,
+    "round2": 40.02099279787216,
+    "hybrid": 122.15489860027438,
+    "risk": 39.14022149929223,
+    "hybrid_risk": 100.17667069878371,
+    "computed": 99.31233299903397,
+    "pot_odds": 1.4639115994214067
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": -0.3381504040404042,
+    "round2": 0.3533030303030303,
+    "hybrid": 0.43846616161616153,
+    "risk": 1.2391464646464647,
+    "hybrid_risk": 1.0431864646464646,
+    "computed": 0.40568222222222217,
+    "pot_odds": 0.1475
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.85,
+    "hybrid": 0.65,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.8,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 0.854017200617818,
+    "round2": 2.965445997688221,
+    "hybrid": 102.25907380008721,
+    "risk": 1.1605033510932103,
+    "hybrid_risk": 100.79990200028988,
+    "computed": 81.51881000139838,
+    "pot_odds": 1.4556152011209633
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 1
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.97994,
+    "round2": 1.4291464646464647,
+    "hybrid": 1.719318181818182,
+    "risk": 1.02,
+    "hybrid_risk": 1.385121212121212,
+    "computed": 0.89994,
+    "pot_odds": 0.032340909090909115
+   },
+   "win": {
+    "round1": 0.9,
+    "round2": 0.85,
+    "hybrid": 0.8,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.85,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 0.8530910008630599,
+    "round2": 2.982613898529962,
+    "hybrid": 100.07159330216382,
+    "risk": 0.8161607993315556,
+    "hybrid_risk": 101.85586999905354,
+    "computed": 76.55380040123418,
+    "pot_odds": 1.5346429479905055
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 2.3719715656565654,
+    "round2": 2.886475,
+    "hybrid": 2.242997424242424,
+    "risk": 0.8790666161616164,
+    "hybrid_risk": 2.2425226767676762,
+    "computed": 1.8987997474747473,
+    "pot_odds": -0.7470404040404042
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.9,
+    "hybrid": 0.85,
+    "risk": 0.95,
+    "hybrid_risk": 0.85,
+    "computed": 0.9,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 37.89877439994597,
+    "round2": 38.41617860016413,
+    "hybrid": 114.07826370159451,
+    "risk": 38.39501199872756,
+    "hybrid_risk": 101.96976995030126,
+    "computed": 101.30995299987262,
+    "pot_odds": 1.4317979994302732
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 2.574176464646465,
+    "round2": 6.545669191919193,
+    "hybrid": 5.487606666666667,
+    "risk": 4.037099090909091,
+    "hybrid_risk": 3.819674242424242,
+    "computed": 1.3792448989898989,
+    "pot_odds": 0.610909090909091
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.7,
+    "hybrid": 0.65,
+    "risk": 0.8,
+    "hybrid_risk": 0.85,
+    "computed": 0.75,
+    "pot_odds": 0.95
+   },
+   "ms": {
+    "round1": 73.26030500043997,
+    "round2": 74.88373129854153,
+    "hybrid": 149.44372589907283,
+    "risk": 73.8899212981778,
+    "hybrid_risk": 149.3313942017265,
+    "computed": 144.35052999906475,
+    "pot_odds": 1.4993842010881049
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 1.9575047474747476,
+    "round2": 4.503186767676767,
+    "hybrid": 4.7418381818181805,
+    "risk": 1.6259790404040404,
+    "hybrid_risk": 2.2580181818181817,
+    "computed": 1.3608007070707069,
+    "pot_odds": 0.49943020202020194
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.8,
+    "hybrid": 0.75,
+    "risk": 0.85,
+    "hybrid_risk": 0.85,
+    "computed": 0.75,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 37.828000950867136,
+    "round2": 42.414439998538,
+    "hybrid": 111.73217919749715,
+    "risk": 38.80489400035003,
+    "hybrid_risk": 97.32898779893729,
+    "computed": 96.31922350054083,
+    "pot_odds": 1.4389392017619684
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 1.3765200000000002,
+    "round2": 0.8913636363636362,
+    "hybrid": 0.44731818181818184,
+    "risk": 0.6770454545454545,
+    "hybrid_risk": 0.815959595959596,
+    "computed": 1.25406,
+    "pot_odds": 0.0075
+   },
+   "win": {
+    "round1": 0.85,
+    "round2": 0.55,
+    "hybrid": 0.45,
+    "risk": 1.0,
+    "hybrid_risk": 1.0,
+    "computed": 0.9,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 3.01756960034254,
+    "round2": 38.21788679888414,
+    "hybrid": 94.18657624883053,
+    "risk": 37.13084099945263,
+    "hybrid_risk": 97.84599849863298,
+    "computed": 86.71385275192733,
+    "pot_odds": 1.4522628000122493
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 2
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 1.3030190909090908,
+    "round2": 1.4460858585858585,
+    "hybrid": 1.7129040404040403,
+    "risk": 1.184040404040404,
+    "hybrid_risk": 1.4829040404040403,
+    "computed": 1.229765,
+    "pot_odds": -0.9813636363636364
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.85,
+    "hybrid": 0.65,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.95,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 1.97342869760175,
+    "round2": 37.6691852005024,
+    "hybrid": 99.03624040089198,
+    "risk": 1.3473247508954955,
+    "hybrid_risk": 98.92780400114134,
+    "computed": 78.74818499840327,
+    "pot_odds": 1.405312999850139
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 2.5374918686868693,
+    "round2": 3.804141414141414,
+    "hybrid": 4.728302727272728,
+    "risk": 2.3928633333333336,
+    "hybrid_risk": 2.577818181818182,
+    "computed": 1.6882036868686867,
+    "pot_odds": -0.23508141414141412
+   },
+   "win": {
+    "round1": 0.6,
+    "round2": 0.8,
+    "hybrid": 0.8,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.85,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 38.39193479907408,
+    "round2": 39.03474384878791,
+    "hybrid": 110.31725949942484,
+    "risk": 40.234684250208375,
+    "hybrid_risk": 102.51808300236007,
+    "computed": 98.265041000559,
+    "pot_odds": 1.4253009016101714
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 1.0392411616161619,
+    "round2": 2.2663838383838386,
+    "hybrid": 3.7490353535353536,
+    "risk": 1.4511414141414138,
+    "hybrid_risk": 2.6694040404040407,
+    "computed": 1.7079065656565657,
+    "pot_odds": 0.78
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.85,
+    "hybrid": 0.8,
+    "risk": 0.85,
+    "hybrid_risk": 0.8,
+    "computed": 0.75,
+    "pot_odds": 0.95
+   },
+   "ms": {
+    "round1": 72.34385840056349,
+    "round2": 73.05369549976604,
+    "hybrid": 150.26568215034786,
+    "risk": 72.23517799902766,
+    "hybrid_risk": 152.19695845134993,
+    "computed": 144.69157040111895,
+    "pot_odds": 1.4251668006181717
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 4.727835252525252,
+    "round2": 5.287700252525251,
+    "hybrid": 6.122584090909092,
+    "risk": 4.31802808080808,
+    "hybrid_risk": 4.12383803030303,
+    "computed": 3.457837272727273,
+    "pot_odds": 2.9332246969696967
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.6,
+    "hybrid": 0.7,
+    "risk": 0.65,
+    "hybrid_risk": 0.8,
+    "computed": 0.75,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 2.8116419998696074,
+    "round2": 37.87404124886962,
+    "hybrid": 100.91298229890525,
+    "risk": 37.14599410050141,
+    "hybrid_risk": 100.05499160033649,
+    "computed": 89.33258050165021,
+    "pot_odds": 1.530496502709866
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.5794555555555555,
+    "round2": 1.4456810101010102,
+    "hybrid": 0.36363555555555555,
+    "risk": 0.8090345454545453,
+    "hybrid_risk": -0.09463535353535356,
+    "computed": 0.533200101010101,
+    "pot_odds": 0.010172727272727257
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.45,
+    "hybrid": 0.6,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.9,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 0.8547799989173654,
+    "round2": 0.8215350990212755,
+    "hybrid": 91.68194644862524,
+    "risk": 0.7978732021001633,
+    "hybrid_risk": 88.07067870038733,
+    "computed": 80.30231130105676,
+    "pot_odds": 1.4371736006069114
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 1,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 3
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 1.0428580808080807,
+    "round2": 1.0975,
+    "hybrid": 1.257409090909091,
+    "risk": 0.61,
+    "hybrid_risk": 0.7364282828282828,
+    "computed": 0.73057,
+    "pot_odds": -0.6532575757575758
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.5,
+    "hybrid": 0.7,
+    "risk": 0.85,
+    "hybrid_risk": 0.75,
+    "computed": 0.7,
+    "pot_odds": 0.35
+   },
+   "ms": {
+    "round1": 0.8821639989037067,
+    "round2": 0.8079605002421885,
+    "hybrid": 90.31614500054275,
+    "risk": 0.7895276494309655,
+    "hybrid_risk": 97.38795950124768,
+    "computed": 44.81641640049929,
+    "pot_odds": 1.4145744999041199
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.5358110606060604,
+    "round2": 4.315470808080809,
+    "hybrid": 4.227541515151516,
+    "risk": 1.4453319191919192,
+    "hybrid_risk": 2.9462940404040396,
+    "computed": 1.1403750000000001,
+    "pot_odds": 0.5449242424242425
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.9,
+    "hybrid": 0.95,
+    "risk": 0.95,
+    "hybrid_risk": 0.85,
+    "computed": 0.75,
+    "pot_odds": 0.8
+   },
+   "ms": {
+    "round1": 0.9938809998857322,
+    "round2": 38.61117974975059,
+    "hybrid": 104.41058509859431,
+    "risk": 37.13599100065039,
+    "hybrid_risk": 100.7065090978358,
+    "computed": 80.20557780109812,
+    "pot_odds": 1.4461728529568063
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 3.6046063636363646,
+    "round2": 6.548345959595958,
+    "hybrid": 7.135469696969696,
+    "risk": 4.334838383838384,
+    "hybrid_risk": 5.217235353535353,
+    "computed": 2.4377104545454547,
+    "pot_odds": 0.4488636363636364
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.85,
+    "hybrid": 0.85,
+    "risk": 0.95,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 0.75
+   },
+   "ms": {
+    "round1": 71.46601980057312,
+    "round2": 72.3086260002674,
+    "hybrid": 150.32208900083788,
+    "risk": 72.20539940099115,
+    "hybrid_risk": 154.09238199936226,
+    "computed": 145.39111589911045,
+    "pot_odds": 1.4743247502337908
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 2.269641414141414,
+    "round2": 1.0448826262626267,
+    "hybrid": 2.945862626262626,
+    "risk": 0.9441333333333334,
+    "hybrid_risk": 2.5597115151515157,
+    "computed": 3.148641919191919,
+    "pot_odds": 1.484772727272727
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.9,
+    "hybrid": 0.85,
+    "risk": 0.95,
+    "hybrid_risk": 0.7,
+    "computed": 0.85,
+    "pot_odds": 0.7
+   },
+   "ms": {
+    "round1": 37.820679099604604,
+    "round2": 71.41268769810267,
+    "hybrid": 130.2870622021146,
+    "risk": 37.309079499027575,
+    "hybrid_risk": 98.4343493490087,
+    "computed": 101.2839607978094,
+    "pot_odds": 1.447935499891173
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.9675967676767678,
+    "round2": 0.9240454545454546,
+    "hybrid": 0.9445454545454546,
+    "risk": 1.3027272727272727,
+    "hybrid_risk": 1.2922727272727275,
+    "computed": 0.9946317676767678,
+    "pot_odds": -0.12242000000000001
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.75,
+    "hybrid": 0.7,
+    "risk": 0.9,
+    "hybrid_risk": 0.9,
+    "computed": 0.7,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 0.9317377498518908,
+    "round2": 37.335532000724925,
+    "hybrid": 94.39821300038602,
+    "risk": 3.048612999191389,
+    "hybrid_risk": 97.68505074935089,
+    "computed": 84.86481399904733,
+    "pot_odds": 1.4300593005827977
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 3
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 0.37157212121212113,
+    "round2": 0.5101060606060607,
+    "hybrid": 0.6938989898989899,
+    "risk": 1.1345020202020202,
+    "hybrid_risk": 1.3690909090909091,
+    "computed": 0.4990424242424243,
+    "pot_odds": -1.8088686868686867
+   },
+   "win": {
+    "round1": 0.8,
+    "round2": 0.5,
+    "hybrid": 0.7,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.9,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 37.44215275219176,
+    "round2": 37.62168789835414,
+    "hybrid": 104.4505078003567,
+    "risk": 38.132202749511634,
+    "hybrid_risk": 92.98970904965245,
+    "computed": 97.821308849052,
+    "pot_odds": 1.4294201988377608
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 1.5021193939393942,
+    "round2": 2.5077830303030306,
+    "hybrid": 2.898419393939394,
+    "risk": 1.4458777777777774,
+    "hybrid_risk": 1.894780808080808,
+    "computed": 2.100373333333333,
+    "pot_odds": 0.09802101010101014
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.7,
+    "hybrid": 0.8,
+    "risk": 0.85,
+    "hybrid_risk": 0.95,
+    "computed": 0.8,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 37.89344639953924,
+    "round2": 36.913057900528656,
+    "hybrid": 101.53664205008681,
+    "risk": 37.4113497995495,
+    "hybrid_risk": 99.9665900995751,
+    "computed": 98.08571075082,
+    "pot_odds": 1.5201539990812307
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 5.4355393939393934,
+    "round2": 6.576681818181816,
+    "hybrid": 7.004959595959597,
+    "risk": 3.8480303030303027,
+    "hybrid_risk": 4.861351010101011,
+    "computed": 3.7646834848484847,
+    "pot_odds": 1.755818181818182
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.95,
+    "hybrid": 0.7,
+    "risk": 1.0,
+    "hybrid_risk": 0.9,
+    "computed": 0.6,
+    "pot_odds": 0.85
+   },
+   "ms": {
+    "round1": 72.7299826019589,
+    "round2": 72.69961720085121,
+    "hybrid": 154.33696849868284,
+    "risk": 74.61783559701871,
+    "hybrid_risk": 147.99028799825464,
+    "computed": 145.55390519963115,
+    "pot_odds": 1.4206105999619467
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 2.090077878787879,
+    "round2": 3.1196492929292923,
+    "hybrid": 3.6632833333333332,
+    "risk": 1.1003866666666664,
+    "hybrid_risk": 1.7353737373737372,
+    "computed": 2.582521767676768,
+    "pot_odds": 0.025103080808080946
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.8,
+    "hybrid": 0.75,
+    "risk": 0.8,
+    "hybrid_risk": 0.9,
+    "computed": 0.7,
+    "pot_odds": 0.55
+   },
+   "ms": {
+    "round1": 36.80976279829337,
+    "round2": 38.175826099541155,
+    "hybrid": 119.28352369832251,
+    "risk": 38.93956520005304,
+    "hybrid_risk": 100.54607099955318,
+    "computed": 103.4394702004647,
+    "pot_odds": 1.5567897980872654
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "nit",
+   "bb_per_hand": {
+    "round1": 0.74756,
+    "round2": 1.4147727272727273,
+    "hybrid": 1.594838383838384,
+    "risk": 1.1625,
+    "hybrid_risk": 1.4668333333333334,
+    "computed": 0.74256,
+    "pot_odds": 0.185
+   },
+   "win": {
+    "round1": 0.95,
+    "round2": 0.5,
+    "hybrid": 0.55,
+    "risk": 1.0,
+    "hybrid_risk": 0.95,
+    "computed": 0.95,
+    "pot_odds": 0.5
+   },
+   "ms": {
+    "round1": 0.8184235999578958,
+    "round2": 0.7877121483033989,
+    "hybrid": 97.5374488009038,
+    "risk": 0.7507100988732417,
+    "hybrid_risk": 98.9092090021586,
+    "computed": 39.427297000656836,
+    "pot_odds": 1.4172459987094044
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 5
+   }
+  },
+  {
+   "archetype": "tag",
+   "bb_per_hand": {
+    "round1": 1.9910290909090906,
+    "round2": 1.2540538383838384,
+    "hybrid": 1.1624326262626261,
+    "risk": 0.5336851515151517,
+    "hybrid_risk": 0.8066700000000001,
+    "computed": 1.5834758585858586,
+    "pot_odds": 0.41272727272727283
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.85,
+    "hybrid": 0.75,
+    "risk": 1.0,
+    "hybrid_risk": 0.8,
+    "computed": 0.7,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 37.87106050094735,
+    "round2": 38.02834529997199,
+    "hybrid": 110.39272124799027,
+    "risk": 38.05072480063245,
+    "hybrid_risk": 100.69007130241516,
+    "computed": 105.03634524866357,
+    "pot_odds": 1.4608902978579863
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "lag",
+   "bb_per_hand": {
+    "round1": 2.254687474747475,
+    "round2": 2.2398611111111113,
+    "hybrid": 3.622573232323232,
+    "risk": 1.927512626262626,
+    "hybrid_risk": 1.657558080808081,
+    "computed": 1.5461316666666667,
+    "pot_odds": 0.1687219191919192
+   },
+   "win": {
+    "round1": 0.75,
+    "round2": 0.75,
+    "hybrid": 0.9,
+    "risk": 0.95,
+    "hybrid_risk": 0.9,
+    "computed": 0.8,
+    "pot_odds": 0.45
+   },
+   "ms": {
+    "round1": 37.91772860204219,
+    "round2": 39.61391800003184,
+    "hybrid": 100.4203005979434,
+    "risk": 38.18886640274286,
+    "hybrid_risk": 95.8018910994724,
+    "computed": 85.19243699993238,
+    "pot_odds": 1.430008800161886
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "calling_station",
+   "bb_per_hand": {
+    "round1": 2.1714373232323227,
+    "round2": 2.77610101010101,
+    "hybrid": 3.901808080808081,
+    "risk": 3.0004954545454545,
+    "hybrid_risk": 3.3557166666666665,
+    "computed": 2.7617957070707075,
+    "pot_odds": 1.0225
+   },
+   "win": {
+    "round1": 0.7,
+    "round2": 0.7,
+    "hybrid": 0.7,
+    "risk": 0.75,
+    "hybrid_risk": 0.75,
+    "computed": 0.7,
+    "pot_odds": 0.9
+   },
+   "ms": {
+    "round1": 72.67781790142179,
+    "round2": 72.21609259868274,
+    "hybrid": 150.6298254500507,
+    "risk": 72.26017165285157,
+    "hybrid_risk": 150.09749220153026,
+    "computed": 143.2143793997966,
+    "pot_odds": 1.4851264986646129
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  },
+  {
+   "archetype": "maniac",
+   "bb_per_hand": {
+    "round1": 3.060183535353536,
+    "round2": 2.6775454545454545,
+    "hybrid": 2.6254801010101017,
+    "risk": 1.611873787878788,
+    "hybrid_risk": 2.391020757575757,
+    "computed": 4.038855808080808,
+    "pot_odds": 2.5644848484848484
+   },
+   "win": {
+    "round1": 0.65,
+    "round2": 0.65,
+    "hybrid": 0.65,
+    "risk": 0.7,
+    "hybrid_risk": 0.85,
+    "computed": 0.7,
+    "pot_odds": 0.6
+   },
+   "ms": {
+    "round1": 37.60448609973537,
+    "round2": 39.38391419869731,
+    "hybrid": 132.2080528518199,
+    "risk": 38.41014115096186,
+    "hybrid_risk": 98.71812509754818,
+    "computed": 61.7618070982644,
+    "pot_odds": 1.4357482508785324
+   },
+   "capped": {
+    "round1": 0,
+    "round2": 0,
+    "hybrid": 0,
+    "risk": 0,
+    "hybrid_risk": 0,
+    "computed": 0,
+    "pot_odds": 0
+   }
+  }
+ ]
+}
