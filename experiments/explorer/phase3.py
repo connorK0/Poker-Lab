@@ -26,6 +26,7 @@ from experiments.explorer.spec import (
     tile,
     view,
 )
+from poker_lab.evaluation.intervals import t_interval
 
 PUSHFOLD = "experiments/results/phase3/pushfold/pushfold.json"
 EXPLOIT = "experiments/results/phase3/exploit/exploit.json"
@@ -52,6 +53,8 @@ HOLDEM_BETTING_MODEL = "experiments/results/phase3/holdem_betting_model/report.j
 HOLDEM_BETTING_SCALED = "experiments/results/phase3/holdem_betting_scaled/report.json"
 HOLDEM_BETTING_CORRECTION = "experiments/results/phase3/holdem_betting_correction/report.json"
 HOLDEM_BETTING_RISK = "experiments/results/phase3/holdem_betting_risk/report.json"
+HOLDEM_QUALIFICATION = "experiments/results/phase3/holdem_qualification/report.json"
+HOLDEM_QUALIFICATION_STEP65 = "experiments/results/phase3/holdem_qualification/step65.json"
 SCHEMA = "experiments/results/phase3/schema/schema.json"
 ADAPTIVE = "experiments/results/phase3/adaptive/adaptive.json"
 SOURCES = (
@@ -4520,6 +4523,164 @@ def holdem_betting_risk(result: dict[str, Any]) -> dict[str, Any]:
         "development seed 99 showed chip-trained networks losing matches; seed 2026 was run once "
         "with everything frozen. The opponents are parametric bots of the family the networks "
         "train against.",
+    )
+
+
+def holdem_qualification(result: dict[str, Any], baseline: dict[str, Any]) -> dict[str, Any]:
+    report, step65 = result["qualification"], baseline["qualification"]
+    metadata, decision = result["metadata"], result["decision"]
+    plan = metadata["config"]["plan"]
+    cohorts = (("stationary", "Stationary bots", "c1"), ("adapting", "Adapting bots", "c2"))
+    round3_name, step65_name, computed_name = "Round-3 network", "Step 65 network", "Computed"
+    gap_key = "risk_minus_computed"
+    duel_key = "risk_vs_computed"
+
+    def cell(c: dict[str, Any]) -> tuple[float, float, float]:
+        return c["estimate"], c["lower"], c["upper"]
+
+    def words(c: dict[str, Any]) -> str:
+        return f"{c['estimate']:.1%} (95% interval {c['lower']:.1%} to {c['upper']:.1%})"
+
+    differences = {cohort: [] for cohort, _, _ in cohorts}
+    for row, earlier in zip(report["played"], step65["played"], strict=True):
+        differences[row["cohort"]].append(row["win"]["risk"] - earlier["win"]["risk"])
+    paired = {cohort: t_interval(values).as_dict() for cohort, values in differences.items()}
+
+    levels, gaps, styles = [], [], []
+    labels = []
+    for cohort, name, color in cohorts:
+        current, earlier = report["cohorts"][cohort], step65["cohorts"][cohort]
+        players, earlier_players = current["players"], earlier["players"]
+        levels.append(
+            dot_series(
+                name,
+                color,
+                [
+                    cell(players["risk"]),
+                    cell(earlier_players["risk"]),
+                    cell(players["computed"]),
+                    cell(players["pot_odds"]),
+                ],
+            )
+        )
+        gaps.append(
+            dot_series(
+                name,
+                color,
+                [
+                    cell(current["gaps"][gap_key]),
+                    cell(paired[cohort]),
+                    cell(earlier["gaps"][gap_key]),
+                ],
+            )
+        )
+        for label, wins in current["by_label"].items():
+            labels.append(" to ".join(ARCHETYPE_LABELS[part] for part in label.split("_to_")))
+            styles.append((wins["risk"], earlier["by_label"][label]["risk"], wins["computed"]))
+
+    share = axis("Share of matches won", fmt="pct")
+    bot_wins = dots_chart(
+        "Match wins against bots",
+        [round3_name, step65_name, computed_name, "Pot odds"],
+        share,
+        levels,
+        subtitle=f"Each player plays {plan['pairs']} decks from both seats against each bot. "
+        "Means across opponents with 95% intervals.",
+    )
+    bot_gaps = dots_chart(
+        "Paired differences against the same bots",
+        ["Round 3 minus computed", "Round 3 minus Step 65", "Step 65 minus computed"],
+        axis("Difference in match-win share", fmt="signed"),
+        gaps,
+        subtitle="Q1 for adapting bots and Q4 for stationary bots require the lower 95% bound "
+        "for round 3 minus computed to be above zero.",
+        refs=[ref(0, "No difference", axis_name="x")],
+    )
+    duels = report["duels"]["first_player_share"]
+    step65_duels = step65["duels"]["first_player_share"]
+    head_to_head = dots_chart(
+        "Full matches head to head",
+        [
+            "Round 3 vs computed",
+            "Round 3 vs pot odds",
+            "Step 65 vs computed",
+            "Step 65 vs pot odds",
+            "Computed vs pot odds",
+        ],
+        axis("First player's share of matches won", fmt="pct"),
+        [
+            dot_series(
+                "95% interval",
+                "c1",
+                [
+                    cell(duels[duel_key]),
+                    cell(duels["risk_vs_pot_odds"]),
+                    cell(step65_duels[duel_key]),
+                    cell(step65_duels["risk_vs_pot_odds"]),
+                    cell(duels["computed_vs_pot_odds"]),
+                ],
+            )
+        ],
+        subtitle=f"Each pairing plays {plan['duels']} decks from both seats. Q2 against computed "
+        "and Q3 against pot odds require round 3's lower 95% bound to be above 50%.",
+        refs=[ref(0.5, "Even share", axis_name="x")],
+    )
+    by_opponent = dots_chart(
+        "Match wins by opponent style",
+        labels,
+        share,
+        [
+            dot_series(name, color, [(row[i],) for row in styles])
+            for i, (name, color) in enumerate(
+                ((round3_name, "c1"), (step65_name, "c2"), (computed_name, "c3"))
+            )
+        ],
+        subtitle=f"Means across {plan['stationary']} bots per stationary style and "
+        f"{plan['adapting']} bots per adapting pair.",
+    )
+
+    checks = ", ".join(
+        f"{q} {'held' if decision['checks'][q] else 'failed'}" for q in ("Q1", "Q2", "Q3", "Q4")
+    )
+    outcome = "qualified" if decision["qualified"] else "failed to qualify"
+    bot_differences = " and ".join(
+        f"{paired[cohort]['estimate'] * 100:+.1f} percentage points against {name.lower()} "
+        f"(95% interval {paired[cohort]['lower'] * 100:+.1f} to "
+        f"{paired[cohort]['upper'] * 100:+.1f})"
+        for cohort, name, _ in cohorts
+    )
+    return section(
+        "holdem-qualification",
+        "Does the betting network hold up in full matches and head to head?",
+        "The round-3 betting network plays full matches against new stationary and adapting bots "
+        "and faces the computed opponent and pot odds directly. The Step 65 network plays the "
+        "same opponents on the same decks.",
+        sources=[HOLDEM_QUALIFICATION, HOLDEM_QUALIFICATION_STEP65],
+        controls=[
+            control(
+                "question",
+                "Show",
+                (("bots", "Against bots"), ("duels", "Head to head"), ("style", "By opponent")),
+            )
+        ],
+        views={
+            "bots": view(bot_wins, bot_gaps),
+            "duels": view(head_to_head),
+            "style": view(by_opponent),
+        },
+        takeaways=[
+            f"Registered on seed {metadata['seed']} and run once. {checks}. The round-3 network "
+            f"{outcome}.",
+            "Against the computed opponent head to head, round 3's match-win share was "
+            f"{words(duels[duel_key])}. Step 65's was {words(step65_duels[duel_key])}.",
+            f"Round 3's match-win share minus Step 65's was {bot_differences}.",
+            "The bots come from the family used in training, and the duel opponents are the "
+            "players the network trained against. Each player starts at 100 bb and matches "
+            "are capped at 400 hands. No humans played.",
+        ],
+        method="All four checks must hold to qualify. Average over both seats on shared decks. "
+        "The 95% t intervals use one mean per opponent against bots and one mean per deck pair "
+        "in duels. The chip leader wins at the cap, and equal stacks count as half a win each.",
     )
 
 
