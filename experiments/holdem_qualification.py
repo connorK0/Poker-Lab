@@ -37,7 +37,13 @@ from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from experiments.common import derive_seeds, positive_int, run_metadata, save_json
+from experiments.common import (
+    RESULTS_ROOT,
+    derive_seeds,
+    positive_int,
+    run_metadata,
+    save_json,
+)
 from experiments.holdem_betting_model import practice_engine
 from experiments.holdem_betting_round2 import HAND_CAP, START_BB, NetworkAgent
 from experiments.holdem_value_audit import (
@@ -57,6 +63,8 @@ from poker_lab.exploit.lbr.models import ParametricBotModel
 from poker_lab.schema import FULL_DECK
 
 SALT = 2412
+REGISTERED = RESULTS_ROOT / "phase3" / "holdem_qualification" / "report.json"
+RISK_SHA256 = "8ab9572bdcb14f37b3adb72372448d223b0c98f3277ece99539d43591bfb1639"
 PLAYERS = ("risk", "computed", "pot_odds")
 GAPS = (("risk", "computed"), ("risk", "pot_odds"), ("computed", "pot_odds"))
 DUELS = GAPS  # first player sits at HERO in the first match of each pair
@@ -65,6 +73,7 @@ DEPTHS = ((10, "<10"), (25, "10-25"), (50, "25-50"), (100, "50-100"), (float("in
 COUNTS = ("decisions", "no_raise", "raises", "all_in", "folds")
 PLANS = {  # opponents per archetype or adaptive pair, match decks per opponent, duel decks
     "full": {"stationary": 24, "adapting": 60, "pairs": 10, "duels": 400, "chunk": 10},
+    "small": {"stationary": 4, "adapting": 10, "pairs": 2, "duels": 60, "chunk": 5},
     "quick": {"stationary": 1, "adapting": 1, "pairs": 1, "duels": 2, "chunk": 1},
 }
 
@@ -305,16 +314,46 @@ def run(seed, network_path, workers, mode):
     }
 
 
+def decide(report):
+    """The registered questions Q1-Q4; the network qualifies only if all four hold."""
+    gaps = {c: report["cohorts"][c]["gaps"]["risk_minus_computed"] for c in report["cohorts"]}
+    duels = report["duels"]["share_minus_half"]
+    checks = {
+        "Q1": gaps["adapting"]["lower"] > 0,
+        "Q2": duels["risk_vs_computed"]["lower"] > 0,
+        "Q3": duels["risk_vs_pot_odds"]["lower"] > 0,
+        "Q4": gaps["stationary"]["lower"] > 0,
+    }
+    return checks, all(checks.values())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, required=True, choices=(98, 99))
+    parser.add_argument("--seed", type=int, required=True, choices=(98, 99, 2026))
     parser.add_argument("--network", type=Path, required=True)
     parser.add_argument("--workers", type=positive_int, default=4)
     parser.add_argument("--quick", action="store_true")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--small", action="store_true", help="a small development check")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    mode = "quick" if args.quick else "small" if args.small else "full"
+    if args.seed == 2026:
+        if args.quick:
+            parser.error("the registered seed requires the registered configuration")
+        if hashlib.sha256(args.network.read_bytes()).hexdigest() != RISK_SHA256:
+            parser.error("the registered run uses the Step 65 risk network")
+        args.out = args.out or REGISTERED
+        if args.out.exists():
+            parser.error("the registered result already exists")
+        mode = "registered"
+    elif args.out is None:
+        parser.error("provide --out for development results")
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    report = run(args.seed, args.network, args.workers, "quick" if args.quick else "full")
+    report = run(args.seed, args.network, args.workers, mode)
+    if mode == "registered":
+        checks, qualified = decide(report)
+        report["decision"] = {"checks": checks, "qualified": qualified}
+        print(f"Decision: {checks}, qualified: {qualified}")
     for cohort, cell in report["cohorts"].items():
         for name, c in {**cell["players"], **cell["gaps"]}.items():
             print(

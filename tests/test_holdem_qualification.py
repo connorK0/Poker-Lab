@@ -69,3 +69,30 @@ def test_match_seeds_are_fixed_and_distinct():
     assert len(set(seeds)) == 4
     assert qual.match_seeds(7, 4) == seeds
     assert random.Random(seeds[1]).random() != random.Random(seeds[2]).random()
+
+
+def test_decision_needs_all_four_questions():
+    def cell(lower):
+        return {"estimate": lower + 0.05, "lower": lower, "upper": lower + 0.1}
+
+    def report(adapting, duel_computed, duel_pot_odds, stationary):
+        return {
+            "cohorts": {
+                "stationary": {"gaps": {"risk_minus_computed": cell(stationary)}},
+                "adapting": {"gaps": {"risk_minus_computed": cell(adapting)}},
+            },
+            "duels": {
+                "share_minus_half": {
+                    "risk_vs_computed": cell(duel_computed),
+                    "risk_vs_pot_odds": cell(duel_pot_odds),
+                }
+            },
+        }
+
+    assert qual.decide(report(0.01, 0.01, 0.01, 0.01)) == (
+        {"Q1": True, "Q2": True, "Q3": True, "Q4": True},
+        True,
+    )
+    checks, qualified = qual.decide(report(0.01, -0.01, 0.01, 0.01))
+    assert not qualified
+    assert checks["Q2"] is False
