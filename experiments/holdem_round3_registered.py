@@ -1,13 +1,54 @@
-"""Runner for the round-3 study: train the betting network on duels, then qualify it in matches.
+"""The registered round-3 study: train the betting network on duels, then qualify it in matches.
 
-Prepared, not yet registered: the predictions and the decision to run seed 2026 wait for the
-development rerun on seeds 98 and 99.
+Step 65's risk network beat the computed opponent against bots, but the full-match
+qualification's development runs found it losing about 86% of head-to-head matches to that
+opponent (first-player share 0.136 and 0.144 on seeds 98 and 99). Round 3
+(``experiments.holdem_betting_round3``) adds training decisions from duels against an equal mix of
+the computed player, pot odds and the network itself. Its design was chosen post hoc on seed 98.
+A first full development run on both seeds was set aside for a flaw in how decisions were picked
+(see that module); the corrected full runs at commit 47d169f gave, for seeds 98 and 99:
 
-``--part round3`` trains two iterations of ``experiments.holdem_betting_round3`` from Step 65's
-registered risk network and its bot rows, then qualifies the second iteration's network with
-``experiments.holdem_qualification``. ``--part step65`` runs the same qualification, with the same
-opponents and decks, for Step 65's network. In the reports the player named ``risk`` is the
-network under test.
+* match wins, round 3 minus computed: +0.077 [+0.057, +0.097] and +0.104 [+0.083, +0.125]
+  against adapting bots, +0.084 [+0.063, +0.106] and +0.080 [+0.061, +0.099] against stationary;
+* duel share against the computed opponent 0.779 [0.751, 0.806] and 0.611 [0.578, 0.644], and
+  against pot odds 0.655 [0.624, 0.686] and 0.736 [0.707, 0.765];
+* match wins, round 3 minus Step 65's network against the same bots: -0.068 and -0.067
+  (stationary), -0.075 and -0.067 (adapting).
+
+Everything is frozen from here on. Registered for seed 2026, once, in the full configuration:
+
+* ``--part round3`` starts from Step 65's registered risk network and its bot rows (SHA-256
+  below), trains two round-3 iterations (1,500 training and 249 validation duel decisions each, 16
+  draws, the second keeping the first's rows), and qualifies the second iteration's network. No
+  other network is tried, and the first iteration's is not evaluated.
+* ``--part step65`` runs the same qualification, with the same opponents and decks, for Step
+  65's network, as a reference.
+
+The qualification (``experiments.holdem_qualification``, full plan) plays whole matches from 100
+bb: 120 stationary and 120 adapting opponents, 10 decks from both seats each, and 400 duel decks
+from both seats. Opponents, or duel decks, are the units; 95% t intervals. In the reports the
+player named ``risk`` is the network under test. At the development standard deviations (0.11 to
+0.12 per opponent, 0.28 to 0.33 per deck) the standard errors are about 0.011 and 0.016.
+
+Q1. Adapting bots, match wins, round 3 minus computed: lower bound above 0 (predicted +0.09).
+Q2. Duel share against the computed opponent: lower bound above 0.5 (predicted 0.70; the least
+    certain, since the two development networks differ by 0.17).
+Q3. Duel share against pot odds: lower bound above 0.5 (predicted 0.70).
+Q4. Stationary bots, match wins, round 3 minus computed: lower bound above 0 (predicted +0.08).
+The network qualifies as the practice page's learned opponent only if all four hold.
+
+Secondary, with no decision attached: round 3 minus Step 65 in match wins, paired by opponent
+(predicted about -0.07 in both cohorts, upper bound below 0: robustness has a price against
+bots); Step 65's duel share against the computed opponent (about 0.14, upper bound below 0.5);
+wins by opponent style; decisions by street and depth; decision times; capped matches.
+
+Limits: the bots are the family the networks train against; the computed opponent and pot odds
+are also training opponents, so Q2 and Q3 show the weakness is repaired, not that no other
+opponent can find a new one; matches start at 100 bb and stop at 400 hands; no human plays.
+
+Run with ``python -m experiments.holdem_round3_registered --part round3 --network <risk.npz>
+--rows <rows.npz>`` and ``--part step65 --network <risk.npz>``, which write to
+``experiments/results/phase3/holdem_qualification/``.
 """
 
 from __future__ import annotations
