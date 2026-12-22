@@ -20,7 +20,7 @@ Players: ``risk`` (the network), ``computed`` (the practice page's opponent) and
 Opponents are the units for the cohorts and deck pairs for the duels; 95% t intervals.
 
 Development only (seeds 98 and 99, each with the risk network its own development run trained).
-A registered version needs the owner's approval first.
+The registered run is ``experiments.holdem_round3_registered``.
 """
 
 from __future__ import annotations
@@ -37,13 +37,7 @@ from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from experiments.common import (
-    RESULTS_ROOT,
-    derive_seeds,
-    positive_int,
-    run_metadata,
-    save_json,
-)
+from experiments.common import derive_seeds, positive_int, run_metadata, save_json
 from experiments.holdem_betting_model import practice_engine
 from experiments.holdem_betting_round2 import HAND_CAP, START_BB, NetworkAgent
 from experiments.holdem_value_audit import (
@@ -63,8 +57,6 @@ from poker_lab.exploit.lbr.models import ParametricBotModel
 from poker_lab.schema import FULL_DECK
 
 SALT = 2412
-REGISTERED = RESULTS_ROOT / "phase3" / "holdem_qualification" / "report.json"
-RISK_SHA256 = "8ab9572bdcb14f37b3adb72372448d223b0c98f3277ece99539d43591bfb1639"
 PLAYERS = ("risk", "computed", "pot_odds")
 GAPS = (("risk", "computed"), ("risk", "pot_odds"), ("computed", "pot_odds"))
 DUELS = GAPS  # first player sits at HERO in the first match of each pair
@@ -123,7 +115,7 @@ def play_match(hero, villain, seed, button):
     """(hero wins, hands, capped) for one match from equal stacks."""
     stack = START_BB * TABLE.big_blind
     sim = table(hero, villain, seed, button=button, starting_stacks={HERO: stack, VILLAIN: stack})
-    decks = random.Random(seed)
+    decks = random.Random(derive_seeds([seed, SALT, 3], 1)[0])  # apart from the players' rng
     for n in range(1, HAND_CAP + 1):
         deck = list(FULL_DECK)
         decks.shuffle(deck)
@@ -329,31 +321,16 @@ def decide(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, required=True, choices=(98, 99, 2026))
+    parser.add_argument("--seed", type=int, required=True, choices=(98, 99))
     parser.add_argument("--network", type=Path, required=True)
     parser.add_argument("--workers", type=positive_int, default=4)
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--small", action="store_true", help="a small development check")
-    parser.add_argument("--out", type=Path)
+    parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     mode = "quick" if args.quick else "small" if args.small else "full"
-    if args.seed == 2026:
-        if args.quick:
-            parser.error("the registered seed requires the registered configuration")
-        if hashlib.sha256(args.network.read_bytes()).hexdigest() != RISK_SHA256:
-            parser.error("the registered run uses the Step 65 risk network")
-        args.out = args.out or REGISTERED
-        if args.out.exists():
-            parser.error("the registered result already exists")
-        mode = "registered"
-    elif args.out is None:
-        parser.error("provide --out for development results")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     report = run(args.seed, args.network, args.workers, mode)
-    if mode == "registered":
-        checks, qualified = decide(report)
-        report["decision"] = {"checks": checks, "qualified": qualified}
-        print(f"Decision: {checks}, qualified: {qualified}")
     for cohort, cell in report["cohorts"].items():
         for name, c in {**cell["players"], **cell["gaps"]}.items():
             print(

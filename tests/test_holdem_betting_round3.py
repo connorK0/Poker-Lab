@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -19,6 +21,20 @@ def test_duel_spot_is_a_raise_decision_with_the_real_hidden_cards(arrays):
     hidden = set(combo_cards(int(combo)))
     assert not hidden & {*spot.hole_cards, *spot.public.board}
     assert len(cards_to_ids(tuple(hidden))) == 2
+
+
+def test_the_kept_decision_is_chosen_by_its_number_in_the_hand():
+    """Fixed before the deal, so later play cannot affect which decision is kept."""
+
+    class Checks:
+        def act(self, view, rng):
+            return "check"
+
+    views = [SimpleNamespace(n=n, legal=SimpleNamespace(can_bet_or_raise=n != 1)) for n in range(4)]
+    for index, kept in ((0, 0), (1, 2), (2, 3), (3, None)):
+        hero = r3.CaptureNth(Checks(), index)
+        assert [hero.act(v, None) for v in views] == ["check"] * 4
+        assert (hero.spot and hero.spot.n) == kept
 
 
 def test_duel_label_scores_every_legal_head(arrays):

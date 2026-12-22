@@ -14,8 +14,9 @@ x - 0.004 x^2, the network finishing the hand) and adds decisions met in duels. 
 comes from a hand the network or pot odds plays against a duel opponent at a random stack split;
 the label replays each menu action with that opponent continuing. Its hidden cards are the ones it
 was really dealt: one draw from the right posterior, since the hand was played by the policy being
-labeled against. Boards still to come are drawn afresh per replay. Training uses round 2's bot
-rows plus the duel rows, and an iteration keeps the earlier iterations' duel rows.
+labeled against and the decision to keep was drawn before the deal. Boards still to come are drawn
+afresh per replay. Training uses round 2's bot rows plus the duel rows, and an iteration keeps the
+earlier iterations' duel rows.
 
 Development so far (seed 98, small plan: 1,200 duel decisions per iteration, 8 draws; all post
 hoc). Duels against the computed player alone fixed the duel and broke the rest: after two
@@ -26,6 +27,11 @@ player, pot odds and the finishing network itself (a step of fictitious self-pla
 after two iterations, match wins minus the computed player's +0.087 [+0.030, +0.145] (stationary)
 and +0.087 [+0.000, +0.175] (adapting), duel shares 0.77 against the computed player and 0.65
 against pot odds (small qualification plan). The full plan keeps that ratio of duel to bot rows.
+
+A first full development run (commit 1abea98) passed the qualification's four questions on both
+seeds, but it chose each decision after its hand was over, which tilts the opponent's cards (its
+mean equity against a random hand moved by +0.012, +0.003 and -0.004 for the three opponents).
+The review before registration found this; it is fixed here and development was rerun.
 
 Development only, seeds 98 and 99. Run with
 ``python -m experiments.holdem_betting_round3 --seed 98 --network <risk.npz> --rows <rows.npz>
@@ -77,6 +83,7 @@ from poker_lab.exploit.lbr.match import lbr_result
 
 SALT = 3127
 OPPONENTS = ("computed", "pot_odds", "self")
+MAX_DECISIONS = 8  # raise decisions considered per hand (at most 7 seen in 5,534 hands)
 
 
 def build_villain(name, arrays, seed):
@@ -95,22 +102,30 @@ PLANS = {  # duel decisions (train, val), draws per decision
 }
 
 
-class CaptureAll(Agent):
-    """Keep every decision with a legal raise; play through ``policy``."""
+class CaptureNth(Agent):
+    """Keep the hand's decision number ``index`` (from 0) with a legal raise; play ``policy``."""
 
-    def __init__(self, policy):
-        self.policy, self.spots = policy, []
+    def __init__(self, policy, index):
+        self.policy, self.index, self.met, self.spot = policy, index, 0, None
 
     def act(self, view, rng):
         if view.legal.can_bet_or_raise:
-            self.spots.append(view)
+            if self.met == self.index:
+                self.spot = view
+            self.met += 1
         return self.policy.act(view, rng)
 
 
 def duel_spot(arrays, rng, opponent="computed"):
-    """One raise decision met against ``opponent``, and the opponent's real hole cards."""
+    """One raise decision met against ``opponent``, and the opponent's real hole cards.
+
+    Which decision to keep is drawn before the deal, and hands that never reach it are skipped,
+    so every decision met is equally likely. Choosing among a finished hand's decisions instead
+    would favor hands that ended early, which tilts the opponent's cards by its later play.
+    """
     while True:
-        hero = CaptureAll(source_player(arrays, int(rng.integers(2**32))))
+        index = int(rng.integers(MAX_DECISIONS))
+        hero = CaptureNth(source_player(arrays, int(rng.integers(2**32))), index)
         hero_bb = int(rng.integers(MIN_BB, TOTAL_BB - MIN_BB + 1))
         bb = TABLE.big_blind
         stacks = {HERO: hero_bb * bb, VILLAIN: (TOTAL_BB - hero_bb) * bb}
@@ -122,10 +137,9 @@ def duel_spot(arrays, rng, opponent="computed"):
             button=button,
             starting_stacks=stacks,
         ).play_hand()
-        if hero.spots:
-            spot = hero.spots[int(rng.integers(len(hero.spots)))]
+        if hero.spot is not None:
             cards = [o.card for o in hand.hole_cards_of(VILLAIN).cards]
-            return spot, combo_index(*cards_to_ids(cards))
+            return hero.spot, combo_index(*cards_to_ids(cards))
 
 
 def replay_vs(spot, action, deck, seed, arrays, opponent="computed"):
