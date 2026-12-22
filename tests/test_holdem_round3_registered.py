@@ -1,3 +1,4 @@
+import json
 import sys
 
 import numpy as np
@@ -59,7 +60,8 @@ def test_study_trains_two_chained_iterations_then_qualifies_the_last(tmp_path, m
 
 
 def test_the_run_accepts_only_the_registered_inputs(tmp_path, monkeypatch, capsys):
-    assert reg.RISK_SHA256 == WEIGHTS_SHA256
+    # The shipped network stands in for Step 65's, which is not in the repository.
+    monkeypatch.setattr(reg, "RISK_SHA256", WEIGHTS_SHA256)
     other = tmp_path / "other.npz"
     np.savez(other, x=np.zeros(1))
     base = ["prog", "--out", str(tmp_path)]
@@ -77,3 +79,16 @@ def test_the_run_accepts_only_the_registered_inputs(tmp_path, monkeypatch, capsy
     with pytest.raises(SystemExit):
         reg.main()
     assert "already exists" in capsys.readouterr().err
+
+
+def test_the_page_ships_the_network_that_qualified():
+    report = json.loads((reg.OUT / "report.json").read_text(encoding="utf-8"))
+    reference = json.loads((reg.OUT / "step65.json").read_text(encoding="utf-8"))
+    assert report["metadata"]["seed"] == reference["metadata"]["seed"] == reg.SEED
+    for part in (report, reference):
+        assert part["inputs"]["network_sha256"] == reg.RISK_SHA256
+    checks, qualified = reg.qualification.decide(report["qualification"])
+    assert report["decision"] == {"checks": checks, "qualified": qualified}
+    assert qualified is True
+    assert report["qualification"]["network_sha256"] == WEIGHTS_SHA256
+    assert report["iterations"][-1]["files"]["round3"] == WEIGHTS_SHA256

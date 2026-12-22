@@ -130,5 +130,5 @@ def test_holdem_qualification(qualified):
     else:
         assert "Q1 failed, Q2 failed" in decision
         assert "network failed to qualify" in decision
-    assert f"was {'100.0%' if qualified else '12.5%'}" in duel_summary
-    assert "Step 65's was 12.5%" in duel_summary
+    assert f"was {'100.00%' if qualified else '12.50%'}" in duel_summary
+    assert "Step 65's was 12.50%" in duel_summary

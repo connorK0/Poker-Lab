@@ -8742,6 +8742,186 @@ judged on. Chips per hand was the natural label and it was the wrong target
 for matches. One extra term, derived from how the target depends on the mean
 and variance, fixed it without changing the replays.
 
+## Step 66: Learning from the opponents that beat it
+
+Step 65's network won more matches than the computed opponent *against bots*.
+The practice page needs more than that, so this step plays the players against
+each other as well. The network failed that test badly, and most of the step is
+about why, and about how to train that weakness away without losing to someone
+else. The code is
+[`experiments/holdem_betting_round3.py`](../experiments/holdem_betting_round3.py)
+(training),
+[`experiments/holdem_qualification.py`](../experiments/holdem_qualification.py)
+(the matches) and
+[`experiments/holdem_round3_registered.py`](../experiments/holdem_round3_registered.py)
+(the registered run).
+
+**The qualification.** Whole matches from 100 bb, with three parts: 120 new
+stationary bots; 120 *adapting* bots, which start as a maniac or a
+loose-aggressive player and switch to a calling station or a tight-aggressive
+one while at least 40% of the hero's recent decisions are aggressive (they
+switch back at 26%); and *duels*, in which the network, the
+computed opponent and pot odds meet head to head on 400 shared decks, each
+played from both seats.
+
+**Beating the same bots does not order two players.** On development seeds 98
+and 99 the Step 65 network won about 0.14 to 0.16 more of its matches against
+bots than the computed opponent did, and only 0.136 [0.114, 0.159] and
+0.144 [0.120, 0.167] of its duels against that same opponent. Poker is not
+transitive: A can beat every C by more than B does and still lose to B. A
+probe (post hoc, 60 duels on one seed) points to the cause. The computed
+opponent re-raised almost every preflop raise, which the bots the network
+trained against rarely do, and 73% of the hands ended with the network folding
+before the flop. The likely reading is that it had learned to treat a re-raise
+as a very strong hand.
+
+**First attempt: train against the player that wins.** Two small rounds of
+labels from duels against the computed opponent alone (seed 98) fixed that
+duel, 0.77, and broke the rest. The network fell to 0.79 of its matches
+against bots, level with the computed opponent, and to 0.41 of its duels
+against pot odds. Its inputs describe the hand, not who is across the table, so
+it cannot play one way against this opponent and another way against the rest.
+
+**Fictitious self-play.** Chasing the current opponent can cycle, as in
+rock-paper-scissors: a best response to rock is paper, to paper scissors, and
+the sequence never settles. *Fictitious play* replies to the *average* of the
+opponents met so far instead of the latest one. If $\sigma_1, \dots, \sigma_k$
+are those opponents, the next policy is
+$$
+\pi_{k+1} = \arg\max_\pi \; \frac{1}{k} \sum_{j=1}^{k} u(\pi, \sigma_j),
+$$
+and when both players of a finite two-player zero-sum game do this, their
+average strategies approach the set of equilibria (Robinson, 1951). Round 3
+borrows the idea, not the guarantee: the opponent of each duel decision is the
+computed player, pot odds or the network itself, a third each, and the second
+iteration keeps the first one's rows. The labels are Step 65's: every menu
+action is replayed on the same 16 decks, the current network finishes the hand,
+and each result scores its all-in-adjusted value minus $0.004x^2$ for the $x$
+bb really won or lost. The target is the mean gain over checking or calling.
+Each iteration adds 1,500 training and 249 validation decisions from duels to
+Step 65's 9,600 and 1,200 from bots.
+
+**One dealt hand gives an unbiased label.** A replay needs the opponent's hidden
+cards $h$. The right distribution is the posterior
+$P(h \mid \text{history})$ under the opponent's own policy, where the history
+is everything the hero knows (its own cards and the public actions), which is
+expensive for the computed player. It is also unnecessary: the hand was really
+played by that policy, so the cards it was really dealt are one exact draw
+from that posterior. For the value $v(a, h)$ of an action,
+$$
+E\big[v(a, h_{\text{dealt}}) \mid \text{history}\big]
+= \sum_h P(h \mid \text{history})\, v(a, h).
+$$
+The label is noisier than one that averages over many hands, but it is right on
+average for the replayed quantity: this action, then the current network.
+Boards still to come are dealt afresh for each replay.
+
+**The bug: choosing with hindsight.** That argument needs the choice of
+decision to depend only on what had happened by then. The first version played
+the hand to its end and then picked one of the network's decisions at random
+(counting decisions where a raise is legal). A hand with $n$ decisions gives
+each a chance of $1/n$, and $n$ depends on what the opponent did *later*, which
+depends on its cards. So the kept cards came from a reweighted posterior,
+$$
+P(h \mid \text{history}, \text{kept}) \;\propto\;
+P(h \mid \text{history})\; E\!\left[\tfrac{1}{n} \,\middle|\, h, \text{history}\right].
+$$
+Hands with few decisions are over-represented. Measured on the opponent's
+equity against a random hand, the shift was about +0.012 for the computed
+player, +0.003 for pot odds and −0.004 for the network itself (a separate local
+probe, noted in the training module; its output is not in the reports). The fix
+draws the index of the decision *before* the deal and throws the hand away if
+it never gets that far, which no longer depends on anything after the kept
+decision. An independent review found the same bug before registration. The
+development runs had already passed with the biased labels; they were set aside
+and rerun.
+
+**Registration.** The corrected development runs passed all four questions on
+both seeds. The study was then frozen at `113bf73` for one run on seed 2026,
+starting from Step 65's registered network, checked by SHA-256. "Computed" is
+the page's look-ahead opponent, and each duel share is the first player's share
+of matches won. The network qualifies only if every rule holds:
+
+* **Q1.** Match wins against adapting bots, round 3 minus computed: lower bound
+  above 0 (predicted +0.09).
+* **Q2.** Duel share against the computed opponent: lower bound above 0.5
+  (predicted 0.70, the least certain, since the two development networks gave
+  0.779 and 0.611).
+* **Q3.** Duel share against pot odds: lower bound above 0.5 (predicted 0.70).
+* **Q4.** Match wins against stationary bots, round 3 minus computed: lower
+  bound above 0 (predicted +0.08).
+
+The same run gave Step 65's network the same opponents and decks, as a reference.
+
+**Result.** All four held, and the network qualified. The two parts ran on
+4-worker Kaggle CPU notebooks. Labeling took 1,694 s and 1,520 s for the two
+iterations, and the matches took 8,820 s for round 3 and 8,379 s for the
+reference. The reports record no commit, because the notebooks ran a verified
+snapshot of the clean commit `113bf73` without its git history. Every number
+below comes from the [round-3
+report](../experiments/results/phase3/holdem_qualification/report.json) and the
+[Step 65
+reference](../experiments/results/phase3/holdem_qualification/step65.json).
+
+| Rule, seed 2026 | Round 3 | Predicted | Step 65's network |
+| --- | ---: | ---: | ---: |
+| Q1: adapting bots, wins minus computed | +0.116 [+0.097, +0.135] | +0.09 | +0.123 [+0.103, +0.144] |
+| Q2: duel share against computed | 0.7025 [0.672, 0.733] | 0.70 | 0.180 [0.155, 0.205] |
+| Q3: duel share against pot odds | 0.600 [0.568, 0.632] | 0.70 | 0.718 [0.688, 0.747] |
+| Q4: stationary bots, wins minus computed | +0.105 [+0.083, +0.127] | +0.08 | +0.129 [+0.108, +0.150] |
+
+| Share of matches won | Stationary bots | Adapting bots |
+| --- | ---: | ---: |
+| Round-3 network | 0.893 [0.876, 0.911] | 0.900 [0.887, 0.913] |
+| Step 65's network | 0.917 [0.903, 0.932] | 0.907 [0.892, 0.922] |
+| Computed opponent | 0.788 [0.769, 0.807] | 0.784 [0.768, 0.800] |
+| Pot odds | 0.598 [0.564, 0.632] | 0.532 [0.510, 0.554] |
+
+**The rules held; most forecasts missed.** Passing a rule is not the same as
+predicting its size. Only Q2's forecast lies inside the measured interval. The
+gains against bots (Q1 and Q4) came out a little larger than predicted, and the
+share against pot odds (Q3) clearly smaller, 0.600 instead of 0.70.
+
+**What the repair cost.** The registration predicted that round 3 would win
+about 0.07 fewer of its matches against bots than Step 65's network, with the
+interval below zero in both cohorts. Paired by opponent, the difference was
+−0.024 [−0.039, −0.009] against stationary bots and −0.007 [−0.022, +0.008]
+against adapting ones. So the cost was much smaller than predicted, and half of
+the prediction failed: against adapting bots no loss can be told from zero. The
+other cost was not predicted. The share of duels won against pot odds is 0.600,
+where Step 65's network had 0.718. As predicted,
+Step 65's network lost its duels with the computed opponent, but its share of
+0.180 [0.155, 0.205] was above the predicted 0.14.
+
+**By opponent style** (means over 24 stationary bots each, no intervals), round
+3 won more matches than the computed opponent against every style, by least
+against maniacs: 0.775 against 0.754. That is also where it gave up the most to
+Step 65's network, which won 0.831. Round 3's network decided faster than the
+computed opponent: the median over stationary bots of the 95th-percentile
+decision time was 42 ms against 104 ms. Two of its 2,400 matches against
+stationary bots and one of its 2,400 against adapting bots reached the 400-hand
+cap, and no duel did.
+
+**Limits.** The bots are the family the networks train against. The computed
+opponent and pot odds are training opponents too, so Q2 and Q3 show that this
+weakness is repaired, not that no other opponent can find a new one. A best
+response to this network has not been computed. Matches start at 100 bb, and
+no person has been measured against it.
+
+**On the practice page.** The qualified network is now the recommended heads-up
+opponent. The page's player
+([`betting_network.py`](../poker_lab/strategy/betting_network.py)) uses NumPy
+alone. Its weights ship with the package and are checked against a pinned
+SHA-256, and a test compares its features, predictions and actions with the
+experiment's own player. It sees only public information and its own cards. If
+its weights cannot be read, the computed opponent plays instead. It does not
+adapt to you.
+
+**Lesson.** "Wins more against the same field" and "wins against you" are
+different claims, and only playing the second one tests it. When a policy's
+training field is missing a kind of opponent, its confident answer to that
+opponent is a guess. Add the opponent to the field, and keep the old ones in.
+
 # Part C: cross-cutting engineering
 
 ## C.1 Testing strategy

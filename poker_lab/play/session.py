@@ -653,10 +653,11 @@ class Session:
                     if played:
                         report["network"] = played[0].summary()
                         notes.append(
-                            "The learned opponent is the risk-adjusted betting network of Step "
-                            "65, trained on simulated matches against bots. It plays pot odds "
-                            "when no bet or raise is legal; its full-match qualification is "
-                            "still under way."
+                            "The learned opponent is the betting network of Step 66, trained on "
+                            "simulated hands against bots, the computed opponent, pot odds and "
+                            "itself. It qualified in full matches against bots and those two "
+                            "players, not against people. It plays pot odds when no bet or raise "
+                            "is legal."
                         )
                     else:
                         notes.append(

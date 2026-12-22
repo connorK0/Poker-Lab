@@ -878,6 +878,40 @@ commit `10aff6e`;
   bb/hand more than refitting on all hands against slow adapters, and 0.001 and 0.002 less
   against fast and calls-only adapters (paired 95% intervals exclude zero).
 
+**A neural heads-up opponent (Steps 63-66).** Five small MLPs read a decision (the cards, the
+board, the pot, the stacks and the betting so far) and predict what each fold or raise gains over
+checking or calling. The training labels replay simulated decisions with the network itself
+finishing the hand, and charge for the size of the swing, because the goal is to win matches, not
+only chips. Two pre-registered studies, each run once on seed 2026, tested it.
+
+* **It wins more matches against bots than the computed look-ahead opponent.** The first network
+  won 91.5% of 2,400 matches from 100 bb against 79.2%, a paired difference of +0.123
+  [+0.105, +0.141] over 120 opponents (commit `93ecfa2`;
+  [report](experiments/results/phase3/holdem_betting_risk/report.json)).
+* **It then lost to that opponent head to head.** The same network won only 18.0% [15.5%, 20.5%]
+  of its matches against the computed opponent, which re-raises far more than the bots it had
+  trained on.
+* **Training on duels repaired that, and the new network qualified.** It trained on extra decisions
+  against an equal mix of the computed opponent, pot odds and itself, and had to pass four rules
+  (commit `113bf73`; reports in
+  [`holdem_qualification/`](experiments/results/phase3/holdem_qualification/)):
+
+| Seed 2026, share of matches won | New network | Computed opponent | Difference or share, 95% interval |
+|---|---|---|---|
+| 120 new stationary bots | 89.3% | 78.8% | +0.105 [+0.083, +0.127] |
+| 120 bots that adapt to aggression | 90.0% | 78.4% | +0.116 [+0.097, +0.135] |
+| Head to head with the computed opponent | 70.25% | 29.75% | 0.7025 [0.672, 0.733] |
+| Head to head with pot odds | 60.0% | | 0.600 [0.568, 0.632] |
+
+* **The repair had a price.** Against stationary bots the new network wins 0.024 [0.009, 0.039]
+  fewer of its matches than the first one. That is less than the predicted 0.07, and against
+  adapting bots the difference (−0.007 [−0.022, +0.008]) cannot be told from zero, so that part of
+  the prediction failed. It also wins fewer duels against pot odds (0.600, where the first network
+  had 0.718).
+* **Limits.** The bots come from the family it trained on, and both duel opponents were training
+  opponents, so another kind of player may still find a weakness. Its exploitability has not been
+  measured, and neither has its play against people.
+
 ## Quickstart
 
 Requires Python ≥ 3.11 (developed on 3.13, Windows 11).
@@ -947,8 +981,11 @@ A local web page (Python's standard library, vanilla JS, nothing loaded from out
 
 Select **Heads-up match** under **No-limit hold'em** to start with 100 bb per player and carry
 chips across hands at fixed blinds. The match ends when one player busts. **Rematch** starts both
-players at 100 bb again. Select **Computed model (experimental)** to play against the fixed-prior
-action-value mixture from the heads-up research.
+players at 100 bb again. Heads-up, **Learned network (recommended)** is the neural opponent that
+qualified in full matches (Step 66). It decides from public information and its own cards, does
+not adapt to you, and falls back to the computed opponent if its weights cannot be read. Select
+**Computed model (experimental)** to play against the fixed-prior action-value mixture from the
+heads-up research.
 
 The heads-up baseline comparison at 100 bb retained pot odds. It won 65.8 bb/100 against
 an equal-weight synthetic bot population. TAG, nit and their 50/50 mix each conceded less

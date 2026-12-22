@@ -1,7 +1,8 @@
-"""The learned betting network as a heads-up hold'em player (Phase 3, Step 65).
+"""The learned betting network as a heads-up hold'em player (Phase 3, Steps 65 and 66).
 
-The network is the risk-adjusted ensemble of the registered seed-2026 study (Step 65): five
-small MLPs read 27 features of a decision and predict, for four heads (fold, half pot, pot,
+The network is the round-3 ensemble of the registered seed-2026 study (Step 66), which qualified
+it in full matches against bots, the computed opponent and pot odds. It is five
+small MLPs that read 27 features of a decision and predict, for four heads (fold, half pot, pot,
 all-in), the gain in big blinds over checking or calling. The player takes the menu action with
 the largest predicted gain, checking or calling when none is positive, and plays pot odds where
 no bet or raise is legal. That is the player the study measured; this module reproduces the
@@ -34,7 +35,7 @@ from poker_lab.strategy.base import StrategyAgent
 from poker_lab.strategy.baselines import PotOddsStrategy
 
 WEIGHTS = Path(__file__).parent / "data" / "betting_network.npz"
-WEIGHTS_SHA256 = "8ab9572bdcb14f37b3adb72372448d223b0c98f3277ece99539d43591bfb1639"
+WEIGHTS_SHA256 = "be1904e1d4e2286e2a2b99075a91b54dce62bc0600c6d4c6ccec22fdb73f0fea"
 BIG_BLIND = 2  # the network was trained at blinds 1/2 with 100 bb stacks
 HEADS = ("fold", "half", "pot", "all_in")
 STREETS = (Street.PREFLOP, Street.FLOP, Street.TURN, Street.RIVER)

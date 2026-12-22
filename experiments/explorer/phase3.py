@@ -4539,7 +4539,7 @@ def holdem_qualification(result: dict[str, Any], baseline: dict[str, Any]) -> di
         return c["estimate"], c["lower"], c["upper"]
 
     def words(c: dict[str, Any]) -> str:
-        return f"{c['estimate']:.1%} (95% interval {c['lower']:.1%} to {c['upper']:.1%})"
+        return f"{c['estimate']:.2%} (95% interval {c['lower']:.1%} to {c['upper']:.1%})"
 
     differences = {cohort: [] for cohort, _, _ in cohorts}
     for row, earlier in zip(report["played"], step65["played"], strict=True):
@@ -4678,7 +4678,9 @@ def holdem_qualification(result: dict[str, Any], baseline: dict[str, Any]) -> di
             "players the network trained against. Each player starts at 100 bb and matches "
             "are capped at 400 hands. No humans played.",
         ],
-        method="All four checks must hold to qualify. Average over both seats on shared decks. "
+        method="Run from a verified snapshot of the clean commit 113bf73; the reports themselves "
+        "record no commit. All four checks must hold to qualify. Average over both seats on "
+        "shared decks. "
         "The 95% t intervals use one mean per opponent against bots and one mean per deck pair "
         "in duels. The chip leader wins at the cap, and equal stacks count as half a win each.",
     )
@@ -4712,6 +4714,8 @@ def build(load) -> dict[str, Any]:
     bs = load(HOLDEM_BETTING_SCALED)
     bc = load(HOLDEM_BETTING_CORRECTION)
     br2 = load(HOLDEM_BETTING_RISK)
+    hq = load(HOLDEM_QUALIFICATION)
+    hq65 = load(HOLDEM_QUALIFICATION_STEP65)
     head = overview(r, ex, br, rc, fc, im, pr, sq, sc, ad)
     return {
         "id": "phase3",
@@ -4747,6 +4751,8 @@ def build(load) -> dict[str, Any]:
             provenance(HOLDEM_BETTING_MODEL, {"meta": bm["metadata"]}),
             provenance(HOLDEM_BETTING_SCALED, {"meta": bs["metadata"]}),
             provenance(HOLDEM_BETTING_CORRECTION, {"meta": bc["metadata"]}),
+            provenance(HOLDEM_QUALIFICATION, {"meta": hq["metadata"]}),
+            provenance(HOLDEM_QUALIFICATION_STEP65, {"meta": hq65["metadata"]}),
         ],
         "sections": [
             charts(r),
@@ -4796,6 +4802,7 @@ def build(load) -> dict[str, Any]:
             holdem_betting_model(bm, bc["studies"]["pilot"]),
             holdem_betting_scaled(bs, bc["studies"]["scaled"]),
             holdem_betting_risk(br2),
+            holdem_qualification(hq, hq65),
         ],
     }
 

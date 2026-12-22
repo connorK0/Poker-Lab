@@ -5,7 +5,7 @@ The table is heads-up or six-handed, blinds 1/2, and starts at 100 bb. A heads-u
 carries stacks forward, while practice deals reset the stacks. Opponents include Phase 1's
 archetype bots and advisors using pot odds and the exploit slot. Heads-up tables also offer
 a computed opponent that averages action values across a fixed policy bank, and the learned
-betting network of Step 65 (``poker_lab.strategy.betting_network``), which falls back to the
+betting network of Step 66 (``poker_lab.strategy.betting_network``), which falls back to the
 computed opponent when its weights cannot be loaded.
 
 The read is Phase 1's profile of you: shrunk stats with 95% intervals (empirical-Bayes priors
